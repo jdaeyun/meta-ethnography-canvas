@@ -1,14 +1,15 @@
 {
   "aiGenerated": true,
-  "notice": "AI-GENERATED FICTIONAL DEMO DATA. The four papers (PDFs in the same folder), their authors, participants, quotations and every note, theme and rating in this file were written by an AI for the Meta-Ethnography Canvas demo. They do not describe a real study. Not for citation or for use as evidence.",
+  "notice": "AI-GENERATED FICTIONAL DEMO DATA. The four papers (PDFs in the same folder), their authors, participants, quotations and every note, interpretation and rating in this file were written by an AI for the Meta-Ethnography Canvas demo. They do not describe a real study. Not for citation or for use as evidence.",
   "version": 6,
-  "appVersion": "1.3.0",
+  "formatVersion": 1,
+  "appVersion": "1.4.16",
   "projectCode": "AI-DEMO-NIGHTSHIFT",
   "reviewerId": "Reviewer A",
-  "exportedAt": "2026-11-15T10:33:59.259Z",
+  "exportedAt": "2026-11-29T11:13:47.222Z",
   "docs": [
     {
-      "id": "doc_1794738756926_gdra",
+      "id": "doc_1795950741079_bss1",
       "name": "AI-GENERATED_Hartwell-2018_staff-nurses-UK.pdf",
       "hasBinary": true,
       "author": "Hartwell",
@@ -24,19 +25,7 @@
       "contextNote": "",
       "studyOverview": "",
       "order": 0,
-      "addedAt": "2026-11-15T10:32:36.926Z",
-      "group": "Nurses' views",
-      "funder": "",
-      "companionOf": "",
-      "conceptLinks": [
-        {
-          "id": "cl_demo_0",
-          "from": "a_1794738771731_cdif",
-          "to": "a_1794738768730_1gd5",
-          "type": "leads",
-          "note": "Discussion: because night work is not seen, its risks are left to the nurse on shift."
-        }
-      ],
+      "addedAt": "2026-11-29T11:12:21.079Z",
       "appraisalItems": {
         "CASP": {
           "q1": {
@@ -87,10 +76,25 @@
           "neg": "",
           "unk": "Ethics and the effect of the researcher are not reported."
         }
-      }
+      },
+      "sha256": "dd3a89c37b7a3b6ac58e886ea279c3fced591f53920d1b2152bb1b1635583630",
+      "doi": "",
+      "fpDone": true,
+      "group": "Nurses' views",
+      "funder": "",
+      "companionOf": "",
+      "conceptLinks": [
+        {
+          "id": "cl_demo_0",
+          "from": "a_1795950755590_ebvt",
+          "to": "a_1795950752624_6qy8",
+          "type": "leads",
+          "note": "Discussion: because night work is not seen, its risks are left to the nurse on shift."
+        }
+      ]
     },
     {
-      "id": "doc_1794738756931_88n0",
+      "id": "doc_1795950741083_s8cx",
       "name": "AI-GENERATED_Sato-2020_staff-nurses-Japan.pdf",
       "hasBinary": true,
       "author": "Sato",
@@ -106,19 +110,7 @@
       "contextNote": "",
       "studyOverview": "",
       "order": 1,
-      "addedAt": "2026-11-15T10:32:36.931Z",
-      "group": "Nurses' views",
-      "funder": "",
-      "companionOf": "",
-      "conceptLinks": [
-        {
-          "id": "cl_demo_1",
-          "from": "a_1794738784497_ktnf",
-          "to": "a_1794738782998_d4bd",
-          "type": "contradicts",
-          "note": "Nurses accept tiredness as normal, yet feel a rest is owed to them that never comes."
-        }
-      ],
+      "addedAt": "2026-11-29T11:12:21.083Z",
       "appraisalItems": {
         "CASP": {
           "q1": {
@@ -169,10 +161,25 @@
           "neg": "Thin description of sampling and analysis.",
           "unk": "Researcher role; ethics."
         }
-      }
+      },
+      "sha256": "e9be810664b06643214794991e23a73c9ad9c8b85802dc0e8ae13fa987cdd64c",
+      "doi": "",
+      "fpDone": true,
+      "group": "Nurses' views",
+      "funder": "",
+      "companionOf": "",
+      "conceptLinks": [
+        {
+          "id": "cl_demo_1",
+          "from": "a_1795950768240_w9v2",
+          "to": "a_1795950766757_sa63",
+          "type": "contradicts",
+          "note": "Nurses accept tiredness as normal, yet feel a rest is owed to them that never comes."
+        }
+      ]
     },
     {
-      "id": "doc_1794738756933_r99q",
+      "id": "doc_1795950741085_8fz6",
       "name": "AI-GENERATED_Nguyen-2021_nurse-managers-Canada.pdf",
       "hasBinary": true,
       "author": "Nguyen",
@@ -188,11 +195,7 @@
       "contextNote": "",
       "studyOverview": "",
       "order": 2,
-      "addedAt": "2026-11-15T10:32:36.933Z",
-      "group": "Managers' views",
-      "funder": "",
-      "companionOf": "",
-      "conceptLinks": [],
+      "addedAt": "2026-11-29T11:12:21.085Z",
       "appraisalItems": {
         "CASP": {
           "q1": {
@@ -243,10 +246,17 @@
           "neg": "Analysis not described.",
           "unk": "Recruitment; ethics; researcher role."
         }
-      }
+      },
+      "sha256": "5a576b7bb03c587b404a1ae884890340fa4ecf20f9b647edc9cd8632c896c25e",
+      "doi": "",
+      "fpDone": true,
+      "group": "Managers' views",
+      "funder": "",
+      "companionOf": "",
+      "conceptLinks": []
     },
     {
-      "id": "doc_1794738756936_l6w6",
+      "id": "doc_1795950741088_1g8m",
       "name": "AI-GENERATED_Reyes-2022_unit-managers-Australia.pdf",
       "hasBinary": true,
       "author": "Reyes",
@@ -262,19 +272,7 @@
       "contextNote": "",
       "studyOverview": "",
       "order": 3,
-      "addedAt": "2026-11-15T10:32:36.936Z",
-      "group": "Managers' views",
-      "funder": "",
-      "companionOf": "",
-      "conceptLinks": [
-        {
-          "id": "cl_demo_2",
-          "from": "a_1794738807412_czav",
-          "to": "a_1794738804396_ejth",
-          "type": "leads",
-          "note": "Managers link not seeing nights to staff having no one to escalate to."
-        }
-      ],
+      "addedAt": "2026-11-29T11:12:21.088Z",
       "appraisalItems": {
         "CASP": {
           "q1": {
@@ -325,13 +323,28 @@
           "neg": "",
           "unk": "Researcher role; ethics."
         }
-      }
+      },
+      "sha256": "4154f2aa0e3a60dfe9eab778f19b92cadbac7c8d85b5be2e130cefdac0606c9a",
+      "doi": "",
+      "fpDone": true,
+      "group": "Managers' views",
+      "funder": "",
+      "companionOf": "",
+      "conceptLinks": [
+        {
+          "id": "cl_demo_2",
+          "from": "a_1795950790988_1s7p",
+          "to": "a_1795950788006_r6sm",
+          "type": "leads",
+          "note": "Managers link not seeing nights to staff having no one to escalate to."
+        }
+      ]
     }
   ],
   "annotations": [
     {
-      "id": "a_1794738768730_1gd5",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950752624_6qy8",
+      "docId": "doc_1795950741079_bss1",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as solitary accountability: responsibility that is not only heavy but also carried alone, with no one to check a judgement against.",
@@ -364,19 +377,18 @@
       "concordanceStatus": "agreed",
       "concordanceNote": "[Peer @Reviewer B label: Lone responsibility]",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
-      "clusterRelations": {
-        "cl_1794738819720_9rdc": "reciprocal"
-      },
+      "clusterRelations": {},
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738770230_pkty",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950754108_ao7v",
+      "docId": "doc_1795950741079_bss1",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as working against the body clock: a bodily cost that nurses manage privately and rarely raise at work.",
@@ -403,19 +415,18 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
-      "clusterRelations": {
-        "cl_1794738822700_jdwp": "reciprocal"
-      },
+      "clusterRelations": {},
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738771731_cdif",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950755590_ebvt",
+      "docId": "doc_1795950741079_bss1",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as invisibility to the day team, a gap in the organisation’s view of its own night work.",
@@ -442,19 +453,18 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
-      "clusterRelations": {
-        "cl_1794738825700_8t6b": "reciprocal"
-      },
+      "clusterRelations": {},
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738773231_hlaa",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950757091_xsoh",
+      "docId": "doc_1795950741079_bss1",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "After midnight it’s me and one healthcare assistant for thirty-two patients. If something goes wrong, there’s no one to ask.",
@@ -483,12 +493,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738768730_1gd5"
+        "a_1795950752624_6qy8"
       ]
     },
     {
-      "id": "a_1794738774998_xbwe",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950758841_wbec",
+      "docId": "doc_1795950741079_bss1",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "You make the call, and you carry it home with you.",
@@ -511,12 +521,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738768730_1gd5"
+        "a_1795950752624_6qy8"
       ]
     },
     {
-      "id": "a_1794738776762_c86x",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950760590_5rcm",
+      "docId": "doc_1795950741079_bss1",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "Around four in the morning my brain just stops. You check the chart three times and still don’t trust it.",
@@ -539,12 +549,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738770230_pkty"
+        "a_1795950754108_ao7v"
       ]
     },
     {
-      "id": "a_1794738778530_7tsx",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950762339_r464",
+      "docId": "doc_1795950741079_bss1",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "Days see the tidy ward in the morning. They never see how it got that way.",
@@ -567,12 +577,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738771731_cdif"
+        "a_1795950755590_ebvt"
       ]
     },
     {
-      "id": "a_1794738780296_51iv",
-      "docId": "doc_1794738756926_gdra",
+      "id": "a_1795950764089_vvef",
+      "docId": "doc_1795950741079_bss1",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "Nobody from management has ever come on at night.",
@@ -595,12 +605,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738771731_cdif"
+        "a_1795950755590_ebvt"
       ]
     },
     {
-      "id": "a_1794738782998_d4bd",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950766757_sa63",
+      "docId": "doc_1795950741083_s8cx",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as fatigue as the price of the job: tiredness is accepted as normal, so it is not treated as a problem for the organisation to solve.",
@@ -639,19 +649,20 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738822700_jdwp": "reciprocal"
+        "cl_1795950807681_64xe": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738784497_ktnf",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950768240_w9v2",
+      "docId": "doc_1795950741083_s8cx",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as owed recovery: the rest that nurses are due, but which is absorbed by the rest of life.",
@@ -684,17 +695,18 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {},
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738785996_fwzh",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950769723_la4p",
+      "docId": "doc_1795950741083_s8cx",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as a life out of step: night work separates nurses from the rhythm of daily life at home.",
@@ -727,19 +739,20 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738822700_jdwp": "reciprocal"
+        "cl_1795950807681_64xe": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738787495_5dgt",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950771224_yo7o",
+      "docId": "doc_1795950741083_s8cx",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "Everyone is tired. If you say it out loud it sounds like you are not suited to the job.",
@@ -768,12 +781,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738782998_d4bd"
+        "a_1795950766757_sa63"
       ]
     },
     {
-      "id": "a_1794738789245_s97d",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950772973_1tr9",
+      "docId": "doc_1795950741083_s8cx",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "After a night shift I tell myself I will sleep all day, but then the laundry, then the shopping, and it is evening.",
@@ -808,12 +821,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738784497_ktnf"
+        "a_1795950768240_w9v2"
       ]
     },
     {
-      "id": "a_1794738790997_c15c",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950774723_lro8",
+      "docId": "doc_1795950741083_s8cx",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "My children are going to school when I get home. We pass each other at the door.",
@@ -842,12 +855,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738785996_fwzh"
+        "a_1795950769723_la4p"
       ]
     },
     {
-      "id": "a_1794738793680_ozmo",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950777388_vtti",
+      "docId": "doc_1795950741085_8fz6",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as autonomy in the quiet hours: what staff may experience as being alone, managers read as being trusted.",
@@ -886,21 +899,22 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ],
       "clusterComments": {
-        "cl_1794738819720_9rdc": "Same night conditions, read differently: managers (not staff) call it trust and autonomy. Both hospitals had a night coordinator on every floor, so nights may feel safer from the manager’s seat."
+        "cl_1795950803323_s9y7": "Same night conditions, read differently: managers (not staff) call it trust and autonomy. Both hospitals had a night coordinator on every floor, so nights may feel safer from the manager’s seat."
       },
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738819720_9rdc": "refutational"
+        "cl_1795950803323_s9y7": "refutational"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738795177_lmhg",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950778872_hphp",
+      "docId": "doc_1795950741085_8fz6",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as support at a distance: help that exists on paper but arrives late or in the form of a phone call.",
@@ -933,19 +947,20 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738825700_8t6b": "reciprocal"
+        "cl_1795950811598_7zgh": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738796678_lwhd",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950780355_8xhm",
+      "docId": "doc_1795950741085_8fz6",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as fatigue as an individual matter: the organisation provides the roster, and the nurse is expected to cope with the rest.",
@@ -984,21 +999,22 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ],
       "clusterComments": {
-        "cl_1794738822700_jdwp": "The manager’s version of the same idea: the roster is fair, the tiredness is yours."
+        "cl_1795950807681_64xe": "The manager’s version of the same idea: the roster is fair, the tiredness is yours."
       },
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738822700_jdwp": "reciprocal"
+        "cl_1795950807681_64xe": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738798179_p3ct",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950781840_y35k",
+      "docId": "doc_1795950741085_8fz6",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "At night they run their own ship. I trust them to.",
@@ -1021,12 +1037,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738793680_ozmo"
+        "a_1795950777388_vtti"
       ]
     },
     {
-      "id": "a_1794738799945_57zh",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950783589_4g5m",
+      "docId": "doc_1795950741085_8fz6",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "I’m on the phone from home if they need me, but I can’t be on the ward.",
@@ -1055,12 +1071,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738795177_lmhg"
+        "a_1795950778872_hphp"
       ]
     },
     {
-      "id": "a_1794738801694_jqzy",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950785338_qrz9",
+      "docId": "doc_1795950741085_8fz6",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "I can roster fairly, but I can’t roster away tiredness. That’s on them to manage.",
@@ -1089,12 +1105,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738796678_lwhd"
+        "a_1795950780355_8xhm"
       ]
     },
     {
-      "id": "a_1794738804396_ejth",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950788006_r6sm",
+      "docId": "doc_1795950741088_1g8m",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as escalation without back-up: a duty to act that is not matched by someone to act with.",
@@ -1121,21 +1137,22 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ],
       "clusterComments": {
-        "cl_1794738819720_9rdc": "Managers confirm what staff describe: a duty to act with nobody to act with."
+        "cl_1795950803323_s9y7": "Managers confirm what staff describe: a duty to act with nobody to act with."
       },
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738819720_9rdc": "reciprocal"
+        "cl_1795950803323_s9y7": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738805896_m3v6",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950789507_ib2z",
+      "docId": "doc_1795950741088_1g8m",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as rostering as a hidden inequity: the burden of night work falls most on the people with the least say.",
@@ -1162,17 +1179,18 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {},
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738807412_czav",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950790988_1s7p",
+      "docId": "doc_1795950741088_1g8m",
       "type": "second_order",
       "by": "Reviewer A",
       "text": "We interpret this as nights outside our line of sight: the organisation cannot fix what it does not see.",
@@ -1199,19 +1217,20 @@
       "concordanceStatus": "pending",
       "concordanceNote": "",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ],
       "clusterComments": {},
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {
-        "cl_1794738825700_8t6b": "reciprocal"
+        "cl_1795950811598_7zgh": "reciprocal"
       },
+      "notTranslatedNote": "",
       "passages": []
     },
     {
-      "id": "a_1794738808912_c1yi",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950792472_xwi1",
+      "docId": "doc_1795950741088_1g8m",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "We say ‘just escalate’, but escalate to whom? There is nobody.",
@@ -1234,12 +1253,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738804396_ejth"
+        "a_1795950788006_r6sm"
       ]
     },
     {
-      "id": "a_1794738810661_g2g6",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950794221_701k",
+      "docId": "doc_1795950741088_1g8m",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "Nights go to whoever can’t say no. Usually the new grads and the casuals.",
@@ -1262,12 +1281,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738805896_m3v6"
+        "a_1795950789507_ib2z"
       ]
     },
     {
-      "id": "a_1794738812410_ykgi",
-      "docId": "doc_1794738756936_l6w6",
+      "id": "a_1795950795971_2g6o",
+      "docId": "doc_1795950741088_1g8m",
       "type": "first_order",
       "by": "Reviewer A",
       "text": "I find out about a bad night from the incident report on Monday.",
@@ -1290,12 +1309,12 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738807412_czav"
+        "a_1795950790988_1s7p"
       ]
     },
     {
-      "id": "a_1794738710732_8c5x",
-      "docId": "doc_1794738756931_88n0",
+      "id": "a_1795950467069_dwtz",
+      "docId": "doc_1795950741083_s8cx",
       "type": "second_order",
       "by": "Reviewer B",
       "text": "Nurses spoke about exhaustion as something that simply comes with nursing. Complaining was seen as weak, and the word gaman (enduring quietly) came up in all three groups.",
@@ -1338,12 +1357,12 @@
       "origin": "author_passage",
       "noteSource": "author",
       "clusterRelations": {},
-      "passages": [],
-      "notTranslatedNote": "Reviewer B’s reading of the same passage as “Fatigue as the price of the job”; kept for the team discussion rather than placed twice."
+      "notTranslatedNote": "Reviewer B’s reading of the same passage as “Fatigue as the price of the job”; kept for the team discussion rather than placed twice.",
+      "passages": []
     },
     {
-      "id": "a_1794738716183_z6ug",
-      "docId": "doc_1794738756933_r99q",
+      "id": "a_1795950472469_peuo",
+      "docId": "doc_1795950741085_8fz6",
       "type": "first_order",
       "by": "Reviewer B",
       "text": "The best nurses I have grow on nights. Nobody is looking over their shoulder.",
@@ -1372,13 +1391,13 @@
       "clusterIds": [],
       "clusterComments": {},
       "parentIds": [
-        "a_1794738793680_ozmo"
+        "a_1795950777388_vtti"
       ]
     }
   ],
   "clusters": [
     {
-      "id": "cl_1794738819720_9rdc",
+      "id": "cl_1795950803323_s9y7",
       "by": "Reviewer A",
       "thirdOrderTitle": "Responsibility without back-up",
       "translationSummary": "Hartwell’s “solitary accountability” and Reyes’s “escalation without back-up” describe the same thing from two sides: a nurse who must decide alone. Nguyen’s “autonomy in the quiet hours” describes the same conditions but reads them as trust, so it is translated refutationally.",
@@ -1396,17 +1415,20 @@
       "cerqualAdeqNote": "Three studies with rich quotes, but the managers' reading of autonomy rests on one study (Nguyen).",
       "cerqualRelNote": "Hospital wards in three countries; relevant to the review question.",
       "order": 0,
-      "createdAt": 1794738819720,
+      "createdAt": 1795950803323,
+      "baseDocId": "doc_1795950741079_bss1",
       "seedConfirmed": false,
       "cellStatus": {
-        "doc_1794738756931_88n0": {
+        "doc_1795950741083_s8cx": {
           "status": "other_aspect",
           "note": "Sato’s nurses describe the same nights through fatigue and recovery, not through who carries decisions: a different side of the topic for the line of argument."
         }
-      }
+      },
+      "reflexiveNote": "",
+      "historyFrom": []
     },
     {
-      "id": "cl_1794738822700_jdwp",
+      "id": "cl_1795950807681_64xe",
       "by": "Reviewer A",
       "thirdOrderTitle": "Fatigue is normalised and left to the individual",
       "translationSummary": "Hartwell’s “working against the body clock” matches Sato’s “fatigue as the price of the job”: tiredness is expected and managed privately. Sato’s “owed recovery” and “a life out of step” extend this into days off and home life. Nguyen’s “fatigue as an individual matter” shows managers holding the same view.",
@@ -1424,17 +1446,20 @@
       "cerqualAdeqNote": "Three studies with good quotes.",
       "cerqualRelNote": "Relevant to the review question.",
       "order": 1,
-      "createdAt": 1794738822700,
+      "createdAt": 1795950807681,
+      "baseDocId": "doc_1795950741079_bss1",
       "seedConfirmed": false,
       "cellStatus": {
-        "doc_1794738756936_l6w6": {
+        "doc_1795950741088_1g8m": {
           "status": "absent",
           "note": "Read the whole account again: managers in Reyes do not speak about staff fatigue."
         }
-      }
+      },
+      "reflexiveNote": "",
+      "historyFrom": []
     },
     {
-      "id": "cl_1794738825700_8t6b",
+      "id": "cl_1795950811598_7zgh",
       "by": "Reviewer A",
       "thirdOrderTitle": "Night work sits outside the organisation’s view",
       "translationSummary": "Hartwell’s “invisibility to the day team” corresponds to Reyes’s “nights outside our line of sight”: nurses and managers both say nights are not seen. Nguyen’s “support at a distance” and Reyes’s “rostering as a hidden inequity” show what follows when no one is looking.",
@@ -1452,240 +1477,158 @@
       "cerqualAdeqNote": "Fewer quotes for the rostering idea (one study only).",
       "cerqualRelNote": "Relevant to the review question.",
       "order": 2,
-      "createdAt": 1794738825700,
-      "seedConfirmed": false
+      "createdAt": 1795950811598,
+      "baseDocId": "doc_1795950741079_bss1",
+      "seedConfirmed": false,
+      "cellStatus": {},
+      "reflexiveNote": "",
+      "historyFrom": []
     }
   ],
   "logs": [
     {
-      "id": "log_demo_10_1794739492345",
-      "timestamp": 1794739492345,
-      "isoTime": "2026-11-15T10:44:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "",
-      "rationale": "",
-      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
-      "category": "context_appraisal",
-      "action": "Appraisal (CASP) for Reyes et al. (2022): judgement and reason recorded for each of the 10 questions"
-    },
-    {
-      "id": "log_demo_9_1794739432345",
-      "timestamp": 1794739432345,
-      "isoTime": "2026-11-15T10:43:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "",
-      "rationale": "",
-      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
-      "category": "context_appraisal",
-      "action": "Appraisal (CASP) for Nguyen et al. (2021): judgement and reason recorded for each of the 10 questions"
-    },
-    {
-      "id": "log_demo_8_1794739372345",
-      "timestamp": 1794739372345,
-      "isoTime": "2026-11-15T10:42:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "",
-      "rationale": "",
-      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
-      "category": "context_appraisal",
-      "action": "Appraisal (CASP) for Sato et al. (2020): judgement and reason recorded for each of the 10 questions"
-    },
-    {
-      "id": "log_demo_7_1794739312345",
-      "timestamp": 1794739312345,
-      "isoTime": "2026-11-15T10:41:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "",
-      "rationale": "",
-      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
-      "category": "context_appraisal",
-      "action": "Appraisal (CASP) for Hartwell et al. (2018): judgement and reason recorded for each of the 10 questions"
-    },
-    {
-      "id": "log_demo_6_1794739252345",
-      "timestamp": 1794739252345,
-      "isoTime": "2026-11-15T10:40:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "Reviewer B’s reading of the same passage as “Fatigue as the price of the job”; kept for the team discussion rather than placed twice.",
-      "rationale": "",
-      "detail": "Sato et al. (2020) (p.1): Exhaustion is part of nursing",
-      "category": "translation_process",
-      "action": "Noted why a 2nd Order construct was not translated into any 3rd Order row"
-    },
-    {
-      "id": "log_demo_5_1794739192345",
-      "timestamp": 1794739192345,
-      "isoTime": "2026-11-15T10:39:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "Nights outside our line of sight ➔ Escalation without back-up",
-      "rationale": "",
-      "detail": "Managers link not seeing nights to staff having no one to escalate to.",
-      "category": "reading_extraction",
-      "action": "Recorded how two concepts relate within Reyes et al. (2022)"
-    },
-    {
-      "id": "log_demo_4_1794739132345",
-      "timestamp": 1794739132345,
-      "isoTime": "2026-11-15T10:38:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "Owed recovery ⚡ Fatigue as the price of the job",
-      "rationale": "",
-      "detail": "Nurses accept tiredness as normal, yet feel a rest is owed to them that never comes.",
-      "category": "reading_extraction",
-      "action": "Recorded how two concepts relate within Sato et al. (2020)"
-    },
-    {
-      "id": "log_demo_3_1794739072345",
-      "timestamp": 1794739072345,
-      "isoTime": "2026-11-15T10:37:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "",
-      "toVal": "Invisibility to the day team ➔ Solitary accountability",
-      "rationale": "",
-      "detail": "Discussion: because night work is not seen, its risks are left to the nurse on shift.",
-      "category": "reading_extraction",
-      "action": "Recorded how two concepts relate within Hartwell et al. (2018)"
-    },
-    {
-      "id": "log_demo_2_1794739012345",
-      "timestamp": 1794739012345,
-      "isoTime": "2026-11-15T10:36:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "Not yet checked",
-      "toVal": "Checked: not addressed in this study",
-      "rationale": "",
-      "detail": "Read the whole account again: managers in Reyes do not speak about staff fatigue.",
-      "category": "relating_studies",
-      "clusterIds": [
-        "cl_1794738822700_jdwp"
-      ],
-      "action": "Reyes et al. (2022) in \"Fatigue is normalised and left to the individual\": Checked: not addressed in this study"
-    },
-    {
-      "id": "log_demo_1_1794738952345",
-      "timestamp": 1794738952345,
-      "isoTime": "2026-11-15T10:35:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "Not yet checked",
-      "toVal": "Addresses a different aspect of the topic",
-      "rationale": "",
-      "detail": "Sato’s nurses describe the same nights through fatigue and recovery, not through who carries decisions: a different side of the topic for the line of argument.",
-      "category": "relating_studies",
-      "clusterIds": [
-        "cl_1794738819720_9rdc"
-      ],
-      "action": "Sato et al. (2020) in \"Responsibility without back-up\": Addresses a different aspect of the topic"
-    },
-    {
-      "id": "log_demo_0_1794738892345",
-      "timestamp": 1794738892345,
-      "isoTime": "2026-11-15T10:34:52.345Z",
-      "reviewer": "Reviewer A",
-      "fromVal": "(not decided)",
-      "toVal": "Empty matrix",
-      "rationale": "Hartwell was the first account we read, not a chosen index paper; we wanted each concept compared with all the others before any row existed.",
-      "detail": "",
-      "category": "translation_process",
-      "action": "Rows are created by the reviewer: study #1 is not placed automatically"
-    },
-    {
-      "id": "log_1794738832345_03x8",
-      "timestamp": 1794738832345,
-      "isoTime": "2026-11-15T10:33:52.345Z",
+      "id": "log_1795950820303_coxr",
+      "timestamp": 1795950820303,
+      "isoTime": "2026-11-29T11:13:40.303Z",
       "reviewer": "Reviewer A",
       "category": "reflexive_memo",
-      "action": "[Refutational Tension] — Cluster: Responsibility without back-up",
+      "action": "[Refutational Tension] — 3rd Order Row: Responsibility without back-up",
       "detail": "Nguyen’s “autonomy” reading is the main tension. I did not treat it as a mistake: it may show how managers see nights from where they sit.",
       "fromVal": "",
       "toVal": "",
       "rationale": "",
+      "kind": "memo",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738831894_3k9a",
-      "timestamp": 1794738831894,
-      "isoTime": "2026-11-15T10:33:51.894Z",
+      "id": "log_1795950819854_4xgw",
+      "timestamp": 1795950819854,
+      "isoTime": "2026-11-29T11:13:39.854Z",
       "reviewer": "Reviewer A",
       "category": "reflexive_memo",
       "action": "[Reflexivity (Positionality)] ",
       "detail": "I have worked night shifts as a ward nurse. I expected the “alone” theme to dominate, so I looked harder at the manager papers for views that challenge it.",
       "fromVal": "",
       "toVal": "",
-      "rationale": ""
+      "rationale": "",
+      "kind": "memo"
     },
     {
-      "id": "log_1794738830365_ixxh",
-      "timestamp": 1794738830365,
-      "isoTime": "2026-11-15T10:33:50.365Z",
+      "id": "log_1795950818190_8s1q",
+      "timestamp": 1795950818190,
+      "isoTime": "2026-11-29T11:13:38.190Z",
+      "reviewer": "Reviewer A",
+      "category": "translation_process",
+      "action": "Updated Translation process (Item 13)",
+      "detail": "",
+      "fromVal": "(empty)",
+      "toVal": "Reviewer A translated study by study, starting from Hartwell (index paper: richest account). Reviewer B’s extraction was compared and merged before translation.",
+      "rationale": "",
+      "kind": "writeup",
+      "targetLabel": "translationProcess"
+    },
+    {
+      "id": "log_1795950818179_gnfv",
+      "timestamp": 1795950818179,
+      "isoTime": "2026-11-29T11:13:38.179Z",
+      "reviewer": "Reviewer A",
+      "category": "translation_process",
+      "action": "Updated Working definitions (Item 13)",
+      "detail": "",
+      "fromVal": "(empty)",
+      "toVal": "Reciprocal: concepts that describe the same idea in different words. Refutational: concepts that describe the same conditions but disagree about what they mean.",
+      "rationale": "",
+      "kind": "writeup",
+      "targetLabel": "translationDefinitions"
+    },
+    {
+      "id": "log_1795950818171_53ou",
+      "timestamp": 1795950818171,
+      "isoTime": "2026-11-29T11:13:38.171Z",
       "reviewer": "Reviewer A",
       "category": "relating_studies",
-      "action": "Updated Phase 4: Process / Outcome of Relating Studies (eMERGe items 11–12)",
-      "detail": "Process: Studies were compared by their main concepts and by who was speaking (staff nurses or managers) and where.\nOutcome: Staff and manager studies agree on fatigue and on nights being unseen. They differ on whether working alone is isolation or autonomy.",
-      "fromVal": "(Initial Draft)",
-      "toVal": "Studies were compared by their main concepts and by who was speaking (...",
-      "rationale": ""
+      "action": "Updated Process of relating studies (Item 11)",
+      "detail": "",
+      "fromVal": "(empty)",
+      "toVal": "Studies were compared by their main concepts and by who was speaking (staff nurses or managers) and where.",
+      "rationale": "",
+      "kind": "writeup",
+      "targetLabel": "relateProcess"
     },
     {
-      "id": "log_1794738830365_ijr6",
-      "timestamp": 1794738830365,
-      "isoTime": "2026-11-15T10:33:50.365Z",
+      "id": "log_1795950816709_vz8p",
+      "timestamp": 1795950816709,
+      "isoTime": "2026-11-29T11:13:36.709Z",
+      "reviewer": "Reviewer A",
+      "category": "relating_studies",
+      "action": "Updated Phase 4: Outcome of Relating Studies (eMERGe item 12)",
+      "detail": "Outcome: Staff and manager studies agree on fatigue and on nights being unseen. They differ on whether working alone is isolation or autonomy.",
+      "fromVal": "(Initial Draft)",
+      "toVal": "Staff and manager studies agree on fatigue and on nights being unseen....",
+      "rationale": "",
+      "kind": "relate_outcome"
+    },
+    {
+      "id": "log_1795950816708_et3d",
+      "timestamp": 1795950816708,
+      "isoTime": "2026-11-29T11:13:36.708Z",
       "reviewer": "Reviewer A",
       "category": "team_model",
       "action": "Updated How independent models were merged",
       "detail": "How independent models were merged: Reviewer A and Reviewer B extracted independently. Differences were discussed and merged in the Compare step.",
       "fromVal": "(Initial Draft)",
       "toVal": "Reviewer A and Reviewer B extracted independently. Differences were discussed and merged i",
-      "rationale": ""
+      "rationale": "",
+      "kind": "team_merge_note",
+      "targetLabel": "teamMergeNote"
     },
     {
-      "id": "log_1794738830364_e1j3",
-      "timestamp": 1794738830364,
-      "isoTime": "2026-11-15T10:33:50.364Z",
+      "id": "log_1795950816707_s0xn",
+      "timestamp": 1795950816707,
+      "isoTime": "2026-11-29T11:13:36.707Z",
       "reviewer": "Reviewer A",
       "category": "line_of_argument",
       "action": "Updated Context where the model applies (Item 16)",
       "detail": "Context where the model applies (Item 16): Applies to hospital wards with small night teams. It may not apply where a senior nurse is always on the ward.",
       "fromVal": "(Initial Draft)",
       "toVal": "Applies to hospital wards with small night teams. It may not apply where a senior nurse is",
-      "rationale": ""
+      "rationale": "",
+      "kind": "model_context",
+      "targetLabel": "modelContext"
     },
     {
-      "id": "log_1794738830361_s59q",
-      "timestamp": 1794738830361,
-      "isoTime": "2026-11-15T10:33:50.361Z",
+      "id": "log_1795950816706_nwxc",
+      "timestamp": 1795950816706,
+      "isoTime": "2026-11-29T11:13:36.706Z",
       "reviewer": "Reviewer A",
       "category": "translation_process",
-      "action": "Updated Working definitions (Item 13) / Translation process (Item 13) / Alternative interpretations (Items 13/15)",
-      "detail": "Working definitions (Item 13): Reciprocal: concepts that describe the same idea in different words. Refutational: concepts that describe the same conditions but disagree about what they mean.\nTranslation process (Item 13): Reviewer A translated study by study, starting from Hartwell (index paper: richest account). Reviewer B’s extraction was compared and merged before translation.\nAlternative interpretations (Items 13/15): We considered whether the “autonomy” reading reflects role (manager) or setting (night coordinator on every floor). The papers cannot separate the two.",
+      "action": "Updated Alternative interpretations (Items 13/15)",
+      "detail": "Alternative interpretations (Items 13/15): We considered whether the “autonomy” reading reflects role (manager) or setting (night coordinator on every floor). The papers cannot separate the two.",
       "fromVal": "(Initial Draft)",
-      "toVal": "Reciprocal: concepts that describe the same idea in different words. Refutational: concept",
-      "rationale": ""
+      "toVal": "We considered whether the “autonomy” reading reflects role (manager) or setting (night coo",
+      "rationale": "",
+      "kind": "alternative_interpretations",
+      "targetLabel": "alternativeInterpretations"
     },
     {
-      "id": "log_1794738830359_am8j",
-      "timestamp": 1794738830359,
-      "isoTime": "2026-11-15T10:33:50.359Z",
+      "id": "log_1795950816705_vf93",
+      "timestamp": 1795950816705,
+      "isoTime": "2026-11-29T11:13:36.705Z",
       "reviewer": "Reviewer A",
       "category": "line_of_argument",
       "action": "Updated Line of Argument Synthesis: \"Night work as an unseen, individually carried burden\"",
       "detail": "Model Flow: [Night work is out of view] ➔ [Responsibility without back-up] + [Fatigue left to the individual] ➔ [Nurses endure alone]\nNarrative: Night work sits outside the organisation’s view. Because it is not seen, nurses carry responsibility with little back-up and manage their own fatigue. Staff describe this as isolation, while managers describe it as trust: the same conditions, two readings.",
       "fromVal": "(Initial Draft)",
       "toVal": "Night work as an unseen, individually carried burden — Night work sits outside the organisation’s view. Because it is not see...",
-      "rationale": ""
+      "rationale": "",
+      "kind": "line_of_argument"
     },
     {
-      "id": "log_1794738830039_a3qc",
-      "timestamp": 1794738830039,
-      "isoTime": "2026-11-15T10:33:50.039Z",
+      "id": "log_1795950816386_hpi9",
+      "timestamp": 1795950816386,
+      "isoTime": "2026-11-29T11:13:36.386Z",
       "reviewer": "Reviewer A",
       "category": "line_of_argument",
       "action": "Added relation: \"Responsibility without back-up\" ⇄ \"Fatigue is normalised and left to the individual\"",
@@ -1693,15 +1636,16 @@
       "fromVal": "",
       "toVal": "",
       "rationale": "",
+      "kind": "map_relation",
       "clusterIds": [
-        "cl_1794738819720_9rdc",
-        "cl_1794738822700_jdwp"
+        "cl_1795950803323_s9y7",
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738829689_d59n",
-      "timestamp": 1794738829689,
-      "isoTime": "2026-11-15T10:33:49.689Z",
+      "id": "log_1795950816037_f8v7",
+      "timestamp": 1795950816037,
+      "isoTime": "2026-11-29T11:13:36.037Z",
       "reviewer": "Reviewer A",
       "category": "line_of_argument",
       "action": "Added relation: \"Night work sits outside the organisation’s view\" ➔ \"Fatigue is normalised and left to the individual\"",
@@ -1709,15 +1653,16 @@
       "fromVal": "",
       "toVal": "",
       "rationale": "",
+      "kind": "map_relation",
       "clusterIds": [
-        "cl_1794738825700_8t6b",
-        "cl_1794738822700_jdwp"
+        "cl_1795950811598_7zgh",
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738829340_3ep5",
-      "timestamp": 1794738829340,
-      "isoTime": "2026-11-15T10:33:49.340Z",
+      "id": "log_1795950815687_296w",
+      "timestamp": 1795950815687,
+      "isoTime": "2026-11-29T11:13:35.687Z",
       "reviewer": "Reviewer A",
       "category": "line_of_argument",
       "action": "Added relation: \"Night work sits outside the organisation’s view\" ➔ \"Responsibility without back-up\"",
@@ -1725,15 +1670,16 @@
       "fromVal": "",
       "toVal": "",
       "rationale": "",
+      "kind": "map_relation",
       "clusterIds": [
-        "cl_1794738825700_8t6b",
-        "cl_1794738819720_9rdc"
+        "cl_1795950811598_7zgh",
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738827947_hh1o",
-      "timestamp": 1794738827947,
-      "isoTime": "2026-11-15T10:33:47.947Z",
+      "id": "log_1795950814286_ta1i",
+      "timestamp": 1795950814286,
+      "isoTime": "2026-11-29T11:13:34.286Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1741,14 +1687,16 @@
       "fromVal": "Moderate [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "toVal": "Moderate [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827929_x0v5",
-      "timestamp": 1794738827929,
-      "isoTime": "2026-11-15T10:33:47.929Z",
+      "id": "log_1795950814274_rqj1",
+      "timestamp": 1795950814274,
+      "isoTime": "2026-11-29T11:13:34.274Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1756,14 +1704,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "toVal": "Moderate [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827925_qjwg",
-      "timestamp": 1794738827925,
-      "isoTime": "2026-11-15T10:33:47.925Z",
+      "id": "log_1795950814266_rhje",
+      "timestamp": 1795950814266,
+      "isoTime": "2026-11-29T11:13:34.266Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1771,14 +1721,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827916_h5zg",
-      "timestamp": 1794738827916,
-      "isoTime": "2026-11-15T10:33:47.916Z",
+      "id": "log_1795950814260_rntl",
+      "timestamp": 1795950814260,
+      "isoTime": "2026-11-29T11:13:34.260Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1786,14 +1738,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827906_6ot7",
-      "timestamp": 1794738827906,
-      "isoTime": "2026-11-15T10:33:47.906Z",
+      "id": "log_1795950814253_c33g",
+      "timestamp": 1795950814253,
+      "isoTime": "2026-11-29T11:13:34.253Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1801,14 +1755,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827895_jwfv",
-      "timestamp": 1794738827895,
-      "isoTime": "2026-11-15T10:33:47.895Z",
+      "id": "log_1795950814241_yjrh",
+      "timestamp": 1795950814241,
+      "isoTime": "2026-11-29T11:13:34.241Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1816,14 +1772,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827884_fof2",
-      "timestamp": 1794738827884,
-      "isoTime": "2026-11-15T10:33:47.884Z",
+      "id": "log_1795950814233_ru5a",
+      "timestamp": 1795950814233,
+      "isoTime": "2026-11-29T11:13:34.233Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1831,14 +1789,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Moderate, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827879_atgk",
-      "timestamp": 1794738827879,
-      "isoTime": "2026-11-15T10:33:47.879Z",
+      "id": "log_1795950814228_dpzc",
+      "timestamp": 1795950814228,
+      "isoTime": "2026-11-29T11:13:34.228Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1846,14 +1806,16 @@
       "fromVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738827872_muaq",
-      "timestamp": 1794738827872,
-      "isoTime": "2026-11-15T10:33:47.872Z",
+      "id": "log_1795950814221_tbuz",
+      "timestamp": 1795950814221,
+      "isoTime": "2026-11-29T11:13:34.221Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Night work sits outside the organisation’s view\"",
@@ -1861,56 +1823,98 @@
       "fromVal": "Not assessed [L:Not assessed, C:Not assessed, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738826604_4qc7",
-      "timestamp": 1794738826604,
-      "isoTime": "2026-11-15T10:33:46.604Z",
+      "id": "log_1795950812955_kiyq",
+      "timestamp": 1795950812955,
+      "isoTime": "2026-11-29T11:13:32.955Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Night work sits outside the organisation’s view\"",
+      "detail": "Reyes et al. (2022) (p.1): Nights outside our line of sight",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950811598_7zgh"
+      ]
+    },
+    {
+      "id": "log_1795950812934_3khp",
+      "timestamp": 1795950812934,
+      "isoTime": "2026-11-29T11:13:32.934Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Night work sits outside the organisation’s view\"",
+      "detail": "Nguyen et al. (2021) (p.1): Support at a distance",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950811598_7zgh"
+      ]
+    },
+    {
+      "id": "log_1795950812527_rbk2",
+      "timestamp": 1795950812527,
+      "isoTime": "2026-11-29T11:13:32.527Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Updated Step B 3rd Order Definition & Interpretation for \"Night work sits outside the organisation’s view\"",
+      "detail": "",
       "fromVal": "(Empty)",
       "toVal": "The organisation cannot see night work, so support arrives late and the burden falls on those with the least say.",
       "rationale": "",
+      "kind": "step_b",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738826592_8orb",
-      "timestamp": 1794738826592,
-      "isoTime": "2026-11-15T10:33:46.592Z",
+      "id": "log_1795950812514_6i2b",
+      "timestamp": 1795950812514,
+      "isoTime": "2026-11-29T11:13:32.514Z",
       "reviewer": "Reviewer A",
       "category": "translation_process",
       "action": "Updated Step A Translation Summary for \"Night work sits outside the organisation’s view\"",
+      "detail": "",
       "fromVal": "(Empty)",
       "toVal": "Hartwell’s “invisibility to the day team” corresponds to Reyes’s “nights outside our line of sight”: nurses and managers both say nights are not seen. Nguyen’s “support at a distance” and Reyes’s “rostering as a hidden inequity” show what follows when no one is looking.",
       "rationale": "",
+      "kind": "step_a",
+      "targetLabel": "Night work sits outside the organisation’s view",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738825702_nv8p",
-      "timestamp": 1794738825702,
-      "isoTime": "2026-11-15T10:33:45.702Z",
+      "id": "log_1795950811598_lsxn",
+      "timestamp": 1795950811598,
+      "isoTime": "2026-11-29T11:13:31.598Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Created New 3rd Order Row",
+      "detail": "",
       "fromVal": "",
       "toVal": "Night work sits outside the organisation’s view",
       "rationale": "",
+      "kind": "row_create",
       "clusterIds": [
-        "cl_1794738825700_8t6b"
+        "cl_1795950811598_7zgh"
       ]
     },
     {
-      "id": "log_1794738824976_391k",
-      "timestamp": 1794738824976,
-      "isoTime": "2026-11-15T10:33:44.976Z",
+      "id": "log_1795950810863_6a6x",
+      "timestamp": 1795950810863,
+      "isoTime": "2026-11-29T11:13:30.863Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1918,14 +1922,16 @@
       "fromVal": "High [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "toVal": "High [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824959_072p",
-      "timestamp": 1794738824959,
-      "isoTime": "2026-11-15T10:33:44.959Z",
+      "id": "log_1795950810848_skdx",
+      "timestamp": 1795950810848,
+      "isoTime": "2026-11-29T11:13:30.848Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1933,14 +1939,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "toVal": "High [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824952_7fm2",
-      "timestamp": 1794738824952,
-      "isoTime": "2026-11-15T10:33:44.952Z",
+      "id": "log_1795950810842_6eu5",
+      "timestamp": 1795950810842,
+      "isoTime": "2026-11-29T11:13:30.842Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1948,14 +1956,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824944_bj7c",
-      "timestamp": 1794738824944,
-      "isoTime": "2026-11-15T10:33:44.944Z",
+      "id": "log_1795950810825_448t",
+      "timestamp": 1795950810825,
+      "isoTime": "2026-11-29T11:13:30.825Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1963,14 +1973,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824935_n1w2",
-      "timestamp": 1794738824935,
-      "isoTime": "2026-11-15T10:33:44.935Z",
+      "id": "log_1795950810813_bcut",
+      "timestamp": 1795950810813,
+      "isoTime": "2026-11-29T11:13:30.813Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1978,14 +1990,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824921_z1jo",
-      "timestamp": 1794738824921,
-      "isoTime": "2026-11-15T10:33:44.921Z",
+      "id": "log_1795950810803_tize",
+      "timestamp": 1795950810803,
+      "isoTime": "2026-11-29T11:13:30.803Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -1993,14 +2007,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824911_gzyz",
-      "timestamp": 1794738824911,
-      "isoTime": "2026-11-15T10:33:44.911Z",
+      "id": "log_1795950810797_lpkt",
+      "timestamp": 1795950810797,
+      "isoTime": "2026-11-29T11:13:30.797Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -2008,14 +2024,16 @@
       "fromVal": "Not assessed [L:Minor, C:No/Very minor, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Minor, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824902_1jzl",
-      "timestamp": 1794738824902,
-      "isoTime": "2026-11-15T10:33:44.902Z",
+      "id": "log_1795950810792_n2da",
+      "timestamp": 1795950810792,
+      "isoTime": "2026-11-29T11:13:30.792Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -2023,14 +2041,16 @@
       "fromVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:No/Very minor, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738824898_c1x3",
-      "timestamp": 1794738824898,
-      "isoTime": "2026-11-15T10:33:44.898Z",
+      "id": "log_1795950810786_q7sk",
+      "timestamp": 1795950810786,
+      "isoTime": "2026-11-29T11:13:30.786Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Fatigue is normalised and left to the individual\"",
@@ -2038,56 +2058,130 @@
       "fromVal": "Not assessed [L:Not assessed, C:Not assessed, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738823604_k9jj",
-      "timestamp": 1794738823604,
-      "isoTime": "2026-11-15T10:33:43.604Z",
+      "id": "log_1795950809531_2x9p",
+      "timestamp": 1795950809531,
+      "isoTime": "2026-11-29T11:13:29.531Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Updated note on how a concept fits \"Fatigue is normalised and left to the individual\" (Nguyen et al. (2021), p.1)",
+      "detail": "",
+      "fromVal": "(Empty)",
+      "toVal": "The manager’s version of the same idea: the roster is fair, the tiredness is yours.",
+      "rationale": "",
+      "kind": "cell_note",
+      "clusterIds": [
+        "cl_1795950807681_64xe"
+      ]
+    },
+    {
+      "id": "log_1795950809060_qdrj",
+      "timestamp": 1795950809060,
+      "isoTime": "2026-11-29T11:13:29.060Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Fatigue is normalised and left to the individual\"",
+      "detail": "Nguyen et al. (2021) (p.1): Fatigue as an individual matter",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950807681_64xe"
+      ]
+    },
+    {
+      "id": "log_1795950809034_z9d4",
+      "timestamp": 1795950809034,
+      "isoTime": "2026-11-29T11:13:29.034Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Fatigue is normalised and left to the individual\"",
+      "detail": "Sato et al. (2020) (p.1): A life out of step",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950807681_64xe"
+      ]
+    },
+    {
+      "id": "log_1795950809019_xt4t",
+      "timestamp": 1795950809019,
+      "isoTime": "2026-11-29T11:13:29.019Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Fatigue is normalised and left to the individual\"",
+      "detail": "Sato et al. (2020) (p.1): Fatigue as the price of the job",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950807681_64xe"
+      ]
+    },
+    {
+      "id": "log_1795950808612_qdyy",
+      "timestamp": 1795950808612,
+      "isoTime": "2026-11-29T11:13:28.612Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Updated Step B 3rd Order Definition & Interpretation for \"Fatigue is normalised and left to the individual\"",
+      "detail": "",
       "fromVal": "(Empty)",
       "toVal": "Staff nurses and managers both treat the costs of night work as normal and as the individual’s to manage, so fatigue is rarely raised as an organisational problem.",
       "rationale": "",
+      "kind": "step_b",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738823586_g0g7",
-      "timestamp": 1794738823586,
-      "isoTime": "2026-11-15T10:33:43.586Z",
+      "id": "log_1795950808599_buwd",
+      "timestamp": 1795950808599,
+      "isoTime": "2026-11-29T11:13:28.599Z",
       "reviewer": "Reviewer A",
       "category": "translation_process",
       "action": "Updated Step A Translation Summary for \"Fatigue is normalised and left to the individual\"",
+      "detail": "",
       "fromVal": "(Empty)",
       "toVal": "Hartwell’s “working against the body clock” matches Sato’s “fatigue as the price of the job”: tiredness is expected and managed privately. Sato’s “owed recovery” and “a life out of step” extend this into days off and home life. Nguyen’s “fatigue as an individual matter” shows managers holding the same view.",
       "rationale": "",
+      "kind": "step_a",
+      "targetLabel": "Fatigue is normalised and left to the individual",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738822701_r264",
-      "timestamp": 1794738822701,
-      "isoTime": "2026-11-15T10:33:42.701Z",
+      "id": "log_1795950807681_f8g2",
+      "timestamp": 1795950807681,
+      "isoTime": "2026-11-29T11:13:27.681Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Created New 3rd Order Row",
+      "detail": "",
       "fromVal": "",
       "toVal": "Fatigue is normalised and left to the individual",
       "rationale": "",
+      "kind": "row_create",
       "clusterIds": [
-        "cl_1794738822700_jdwp"
+        "cl_1795950807681_64xe"
       ]
     },
     {
-      "id": "log_1794738821978_l3ty",
-      "timestamp": 1794738821978,
-      "isoTime": "2026-11-15T10:33:41.978Z",
+      "id": "log_1795950806945_m7h6",
+      "timestamp": 1795950806945,
+      "isoTime": "2026-11-29T11:13:26.945Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2095,14 +2189,16 @@
       "fromVal": "Moderate [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "toVal": "Moderate [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821946_tnot",
-      "timestamp": 1794738821946,
-      "isoTime": "2026-11-15T10:33:41.946Z",
+      "id": "log_1795950806931_barj",
+      "timestamp": 1795950806931,
+      "isoTime": "2026-11-29T11:13:26.931Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2110,14 +2206,16 @@
       "fromVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "toVal": "Moderate [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821936_wijv",
-      "timestamp": 1794738821936,
-      "isoTime": "2026-11-15T10:33:41.936Z",
+      "id": "log_1795950806927_8tm7",
+      "timestamp": 1795950806927,
+      "isoTime": "2026-11-29T11:13:26.927Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2125,14 +2223,16 @@
       "fromVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821930_55qt",
-      "timestamp": 1794738821930,
-      "isoTime": "2026-11-15T10:33:41.930Z",
+      "id": "log_1795950806921_josd",
+      "timestamp": 1795950806921,
+      "isoTime": "2026-11-29T11:13:26.921Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2140,14 +2240,16 @@
       "fromVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821918_y866",
-      "timestamp": 1794738821918,
-      "isoTime": "2026-11-15T10:33:41.918Z",
+      "id": "log_1795950806915_g8mk",
+      "timestamp": 1795950806915,
+      "isoTime": "2026-11-29T11:13:26.915Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2155,14 +2257,16 @@
       "fromVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "toVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821904_jl5s",
-      "timestamp": 1794738821904,
-      "isoTime": "2026-11-15T10:33:41.904Z",
+      "id": "log_1795950806905_7e63",
+      "timestamp": 1795950806905,
+      "isoTime": "2026-11-29T11:13:26.905Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2170,44 +2274,50 @@
       "fromVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Minor]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821897_q0x2",
-      "timestamp": 1794738821897,
-      "isoTime": "2026-11-15T10:33:41.897Z",
+      "id": "log_1795950806898_9m8r",
+      "timestamp": 1795950806898,
+      "isoTime": "2026-11-29T11:13:26.898Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
       "detail": "Updated component ratings.",
-      "fromVal": "Not assessed [L:Minor, C:Moderate, A:Not assessed, R:Not assessed]",
+      "fromVal": "Not assessed [L:Minor, C:Minor, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:Minor, A:Moderate, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821893_goly",
-      "timestamp": 1794738821893,
-      "isoTime": "2026-11-15T10:33:41.893Z",
+      "id": "log_1795950806893_smrp",
+      "timestamp": 1795950806893,
+      "isoTime": "2026-11-29T11:13:26.893Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
       "detail": "Updated component ratings.",
       "fromVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
-      "toVal": "Not assessed [L:Minor, C:Moderate, A:Not assessed, R:Not assessed]",
+      "toVal": "Not assessed [L:Minor, C:Minor, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738821886_aga3",
-      "timestamp": 1794738821886,
-      "isoTime": "2026-11-15T10:33:41.886Z",
+      "id": "log_1795950806887_cc1h",
+      "timestamp": 1795950806887,
+      "isoTime": "2026-11-29T11:13:26.887Z",
       "reviewer": "Reviewer A",
       "category": "cerqual",
       "action": "Updated GRADE-CERQual Assessment for \"Responsibility without back-up\"",
@@ -2215,417 +2325,950 @@
       "fromVal": "Not assessed [L:Not assessed, C:Not assessed, A:Not assessed, R:Not assessed]",
       "toVal": "Not assessed [L:Minor, C:Not assessed, A:Not assessed, R:Not assessed]",
       "rationale": "",
+      "kind": "row_cerqual",
+      "targetLabel": "Responsibility without back-up",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738820621_jcwu",
-      "timestamp": 1794738820621,
-      "isoTime": "2026-11-15T10:33:40.621Z",
+      "id": "log_1795950805631_z82y",
+      "timestamp": 1795950805631,
+      "isoTime": "2026-11-29T11:13:25.631Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
-      "action": "Updated Step B 3rd Order Definition & Interpretation for \"Responsibility without back-up\"",
+      "action": "Updated note on how a concept fits \"Responsibility without back-up\" (Reyes et al. (2022), p.1)",
+      "detail": "",
       "fromVal": "(Empty)",
-      "toVal": "At night, responsibility is carried by one person with little back-up. Whether this is felt as isolation or as autonomy depends on who is speaking: staff nurses report isolation, managers report trust.",
+      "toVal": "Managers confirm what staff describe: a duty to act with nobody to act with.",
       "rationale": "",
+      "kind": "cell_note",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738820609_6lyy",
-      "timestamp": 1794738820609,
-      "isoTime": "2026-11-15T10:33:40.609Z",
+      "id": "log_1795950805166_trfw",
+      "timestamp": 1795950805166,
+      "isoTime": "2026-11-29T11:13:25.166Z",
       "reviewer": "Reviewer A",
-      "category": "translation_process",
-      "action": "Updated Step A Translation Summary for \"Responsibility without back-up\"",
+      "category": "third_order",
+      "action": "Updated note on how a concept fits \"Responsibility without back-up\" (Nguyen et al. (2021), p.1)",
+      "detail": "",
       "fromVal": "(Empty)",
-      "toVal": "Hartwell’s “solitary accountability” and Reyes’s “escalation without back-up” describe the same thing from two sides: a nurse who must decide alone. Nguyen’s “autonomy in the quiet hours” describes the same conditions but reads them as trust, so it is translated refutationally.",
+      "toVal": "Same night conditions, read differently: managers (not staff) call it trust and autonomy. Both hospitals had a night coordinator on every floor, so nights may feel safer from the manager’s seat.",
       "rationale": "",
+      "kind": "cell_note",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738820594_ukgs",
-      "timestamp": 1794738820594,
-      "isoTime": "2026-11-15T10:33:40.594Z",
+      "id": "log_1795950804676_zo93",
+      "timestamp": 1795950804676,
+      "isoTime": "2026-11-29T11:13:24.676Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Judged construct as Refutational in \"Responsibility without back-up\"",
-      "fromVal": "🤝 Reciprocal",
+      "detail": "Nguyen et al. (2021) (p.1): Autonomy in the quiet hours",
+      "fromVal": "○ Not yet judged",
       "toVal": "⚡ Refutational",
       "rationale": "",
+      "kind": "judgement",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738819721_am6q",
-      "timestamp": 1794738819721,
-      "isoTime": "2026-11-15T10:33:39.721Z",
+      "id": "log_1795950804650_c2fz",
+      "timestamp": 1795950804650,
+      "isoTime": "2026-11-29T11:13:24.650Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Judged construct as Reciprocal in \"Responsibility without back-up\"",
+      "detail": "Reyes et al. (2022) (p.1): Escalation without back-up",
+      "fromVal": "○ Not yet judged",
+      "toVal": "🤝 Reciprocal",
+      "rationale": "",
+      "kind": "judgement",
+      "clusterIds": [
+        "cl_1795950803323_s9y7"
+      ]
+    },
+    {
+      "id": "log_1795950804245_4ng9",
+      "timestamp": 1795950804245,
+      "isoTime": "2026-11-29T11:13:24.245Z",
+      "reviewer": "Reviewer A",
+      "category": "third_order",
+      "action": "Updated Step B 3rd Order Definition & Interpretation for \"Responsibility without back-up\"",
+      "detail": "",
+      "fromVal": "(Empty)",
+      "toVal": "At night, responsibility is carried by one person with little back-up. Whether this is felt as isolation or as autonomy depends on who is speaking: staff nurses report isolation, managers report trust.",
+      "rationale": "",
+      "kind": "step_b",
+      "targetLabel": "Responsibility without back-up",
+      "clusterIds": [
+        "cl_1795950803323_s9y7"
+      ]
+    },
+    {
+      "id": "log_1795950804232_8f8j",
+      "timestamp": 1795950804232,
+      "isoTime": "2026-11-29T11:13:24.232Z",
+      "reviewer": "Reviewer A",
+      "category": "translation_process",
+      "action": "Updated Step A Translation Summary for \"Responsibility without back-up\"",
+      "detail": "",
+      "fromVal": "(Empty)",
+      "toVal": "Hartwell’s “solitary accountability” and Reyes’s “escalation without back-up” describe the same thing from two sides: a nurse who must decide alone. Nguyen’s “autonomy in the quiet hours” describes the same conditions but reads them as trust, so it is translated refutationally.",
+      "rationale": "",
+      "kind": "step_a",
+      "targetLabel": "Responsibility without back-up",
+      "clusterIds": [
+        "cl_1795950803323_s9y7"
+      ]
+    },
+    {
+      "id": "log_1795950803323_pl72",
+      "timestamp": 1795950803323,
+      "isoTime": "2026-11-29T11:13:23.323Z",
       "reviewer": "Reviewer A",
       "category": "third_order",
       "action": "Created New 3rd Order Row",
+      "detail": "",
       "fromVal": "",
       "toVal": "Responsibility without back-up",
       "rationale": "",
+      "kind": "row_create",
       "clusterIds": [
-        "cl_1794738819720_9rdc"
+        "cl_1795950803323_s9y7"
       ]
     },
     {
-      "id": "log_1794738817893_qhqj",
-      "timestamp": 1794738817893,
-      "isoTime": "2026-11-15T10:33:37.893Z",
+      "id": "log_1795950802815_xkvx",
+      "timestamp": 1795950802815,
+      "isoTime": "2026-11-29T11:13:22.815Z",
+      "reviewer": "Reviewer A",
+      "category": "translation_process",
+      "action": "Rows are created by the reviewer: study #1 is not placed automatically",
+      "detail": "",
+      "fromVal": "(not decided)",
+      "toVal": "Empty matrix",
+      "rationale": "Hartwell was the first account we read, not a chosen index paper; we wanted each concept compared with all the others before any row existed.",
+      "kind": "seed_choice"
+    },
+    {
+      "id": "log_1795950801107_vo53",
+      "timestamp": 1795950801107,
+      "isoTime": "2026-11-29T11:13:21.107Z",
       "reviewer": "Reviewer A",
       "category": "concordance",
       "action": "Imported Peer Construct from @Reviewer B as AGREED (Nguyen et al. (2021), p.1)",
       "detail": "\"The best nurses I have grow on nights. Nobody is looking over their shoulder....\"",
       "fromVal": "",
       "toVal": "1st Order [AGREED]",
-      "rationale": ""
+      "rationale": "",
+      "kind": "peer_import"
     },
     {
-      "id": "log_1794738817359_gb2j",
-      "timestamp": 1794738817359,
-      "isoTime": "2026-11-15T10:33:37.359Z",
+      "id": "log_1795950800575_io8m",
+      "timestamp": 1795950800575,
+      "isoTime": "2026-11-29T11:13:20.575Z",
       "reviewer": "Reviewer A",
       "category": "concordance",
       "action": "Imported Peer Construct from @Reviewer B as DISCUSS (Sato et al. (2020), p.1)",
       "detail": "\"Nurses spoke about exhaustion as something that simply comes with nursing. Compl...\"",
       "fromVal": "",
       "toVal": "2nd Order [DISCUSS]",
-      "rationale": ""
+      "rationale": "",
+      "kind": "peer_import"
     },
     {
-      "id": "log_1794738816155_y07u",
-      "timestamp": 1794738816155,
-      "isoTime": "2026-11-15T10:33:36.155Z",
+      "id": "log_1795950799368_yig6",
+      "timestamp": 1795950799368,
+      "isoTime": "2026-11-29T11:13:19.368Z",
       "reviewer": "Reviewer A",
       "category": "concordance",
       "action": "Recorded provisional agreement (for now) with @Reviewer B (Hartwell et al. (2018), p.1)",
       "detail": "\"We interpret this as solitary accountability: responsibility that is not on...\"",
       "fromVal": "",
       "toVal": "Agreed (for now)",
-      "rationale": ""
+      "rationale": "",
+      "kind": "provisional_agreement"
     },
     {
-      "id": "log_1794738816154_hopr",
-      "timestamp": 1794738816154,
-      "isoTime": "2026-11-15T10:33:36.154Z",
+      "id": "log_1795950799314_31ot",
+      "timestamp": 1795950799314,
+      "isoTime": "2026-11-29T11:13:19.314Z",
       "reviewer": "Reviewer A",
       "category": "concordance",
-      "action": "Merged 13 audit trail entries from @Reviewer B",
+      "action": "Merged 23 audit trail entries from @Reviewer B",
       "detail": "Both reviewers' decisions now appear in one trail.",
       "fromVal": "",
       "toVal": "",
-      "rationale": ""
+      "rationale": "",
+      "kind": "peer_logs"
     },
     {
-      "id": "log_1794738766846_1vcd",
-      "timestamp": 1794738766846,
-      "isoTime": "2026-11-15T10:32:46.846Z",
+      "id": "log_1795950792471_l1fy",
+      "timestamp": 1795950792471,
+      "isoTime": "2026-11-29T11:13:12.471Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Reyes et al. (2022))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Nights outside our line of sight",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950790987_6p6q",
+      "timestamp": 1795950790987,
+      "isoTime": "2026-11-29T11:13:10.987Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Reyes et al. (2022))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Rostering as a hidden inequity",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950789506_magx",
+      "timestamp": 1795950789506,
+      "isoTime": "2026-11-29T11:13:09.506Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Reyes et al. (2022))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Escalation without back-up",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950781839_me5s",
+      "timestamp": 1795950781839,
+      "isoTime": "2026-11-29T11:13:01.839Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Nguyen et al. (2021))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Fatigue as an individual matter",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950780354_m01k",
+      "timestamp": 1795950780354,
+      "isoTime": "2026-11-29T11:13:00.354Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Nguyen et al. (2021))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Support at a distance",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950778871_szkg",
+      "timestamp": 1795950778871,
+      "isoTime": "2026-11-29T11:12:58.871Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Nguyen et al. (2021))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Autonomy in the quiet hours",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950771223_cb0p",
+      "timestamp": 1795950771223,
+      "isoTime": "2026-11-29T11:12:51.223Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "A life out of step",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950769722_zm05",
+      "timestamp": 1795950769722,
+      "isoTime": "2026-11-29T11:12:49.722Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Owed recovery",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950768239_2gbe",
+      "timestamp": 1795950768239,
+      "isoTime": "2026-11-29T11:12:48.239Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Fatigue as the price of the job",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_demo_9_1795950760303",
+      "timestamp": 1795950760303,
+      "isoTime": "2026-11-29T11:12:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "",
+      "rationale": "",
+      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
+      "kind": "appraisal",
+      "category": "context_appraisal",
+      "action": "Appraisal (CASP) for Reyes et al. (2022): judgement and reason recorded for each of the 10 questions"
+    },
+    {
+      "id": "log_1795950757090_ouxc",
+      "timestamp": 1795950757090,
+      "isoTime": "2026-11-29T11:12:37.090Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Hartwell et al. (2018))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Invisibility to the day team",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950755589_4pda",
+      "timestamp": 1795950755589,
+      "isoTime": "2026-11-29T11:12:35.589Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Hartwell et al. (2018))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Working against the body clock",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950754106_txwi",
+      "timestamp": 1795950754106,
+      "isoTime": "2026-11-29T11:12:34.106Z",
+      "reviewer": "Reviewer A",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Hartwell et al. (2018))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Solitary accountability",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950750796_iqgx",
+      "timestamp": 1795950750796,
+      "isoTime": "2026-11-29T11:12:30.796Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Reyes et al. (2022)",
       "detail": "Setting: Australia, two regional hospitals | Sample: 10 unit managers and after-hours coordinators | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Moderate",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738766830_misn",
-      "timestamp": 1794738766830,
-      "isoTime": "2026-11-15T10:32:46.830Z",
+      "id": "log_1795950750792_jh8x",
+      "timestamp": 1795950750792,
+      "isoTime": "2026-11-29T11:12:30.792Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Reyes et al. (2022)",
       "detail": "Setting: Australia, two regional hospitals | Sample: 10 unit managers and after-hours coordinators | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738766829_bair",
-      "timestamp": 1794738766829,
-      "isoTime": "2026-11-15T10:32:46.829Z",
+      "id": "log_1795950750782_qo2z",
+      "timestamp": 1795950750782,
+      "isoTime": "2026-11-29T11:12:30.782Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Set subgroup for Reyes et al. (2022)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Managers' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738765136_emi2",
-      "timestamp": 1794738765136,
-      "isoTime": "2026-11-15T10:32:45.136Z",
+      "id": "log_1795950749150_28ne",
+      "timestamp": 1795950749150,
+      "isoTime": "2026-11-29T11:12:29.150Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Nguyen et al. (2021)",
       "detail": "Setting: Canada, two large urban hospitals (night coordinator on every floor) | Sample: 11 charge nurses and night coordinators | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Rich",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738765131_thxg",
-      "timestamp": 1794738765131,
-      "isoTime": "2026-11-15T10:32:45.131Z",
+      "id": "log_1795950749146_zd1c",
+      "timestamp": 1795950749146,
+      "isoTime": "2026-11-29T11:12:29.146Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Nguyen et al. (2021)",
       "detail": "Setting: Canada, two large urban hospitals (night coordinator on every floor) | Sample: 11 charge nurses and night coordinators | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738765129_s9bf",
-      "timestamp": 1794738765129,
-      "isoTime": "2026-11-15T10:32:45.129Z",
+      "id": "log_1795950749134_wt4y",
+      "timestamp": 1795950749134,
+      "isoTime": "2026-11-29T11:12:29.134Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Set subgroup for Nguyen et al. (2021)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Managers' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738763439_ob5o",
-      "timestamp": 1794738763439,
-      "isoTime": "2026-11-15T10:32:43.439Z",
+      "id": "log_1795950747509_ug0f",
+      "timestamp": 1795950747509,
+      "isoTime": "2026-11-29T11:12:27.509Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Sato et al. (2020)",
       "detail": "Setting: Japan, university hospital | Sample: 18 nurses in 3 focus groups | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Moderate",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738763431_tyzh",
-      "timestamp": 1794738763431,
-      "isoTime": "2026-11-15T10:32:43.431Z",
+      "id": "log_1795950747502_c002",
+      "timestamp": 1795950747502,
+      "isoTime": "2026-11-29T11:12:27.502Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Sato et al. (2020)",
       "detail": "Setting: Japan, university hospital | Sample: 18 nurses in 3 focus groups | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738763430_2awm",
-      "timestamp": 1794738763430,
-      "isoTime": "2026-11-15T10:32:43.430Z",
+      "id": "log_1795950747492_t1cg",
+      "timestamp": 1795950747492,
+      "isoTime": "2026-11-29T11:12:27.492Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Set subgroup for Sato et al. (2020)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Nurses' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738761752_8foi",
-      "timestamp": 1794738761752,
-      "isoTime": "2026-11-15T10:32:41.752Z",
+      "id": "log_1795950745851_otxt",
+      "timestamp": 1795950745851,
+      "isoTime": "2026-11-29T11:12:25.851Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Hartwell et al. (2018)",
       "detail": "Setting: UK, acute medical wards (one teaching hospital) | Sample: 14 staff nurses | Note: -",
       "fromVal": "CASP:High| Richness:None",
       "toVal": "CASP:High| Richness:Rich",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738761738_ku4w",
-      "timestamp": 1794738761738,
-      "isoTime": "2026-11-15T10:32:41.738Z",
+      "id": "log_1795950745846_ft1d",
+      "timestamp": 1795950745846,
+      "isoTime": "2026-11-29T11:12:25.846Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Hartwell et al. (2018)",
       "detail": "Setting: UK, acute medical wards (one teaching hospital) | Sample: 14 staff nurses | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:High| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738761733_2edq",
-      "timestamp": 1794738761733,
-      "isoTime": "2026-11-15T10:32:41.733Z",
+      "id": "log_1795950745834_o0pp",
+      "timestamp": 1795950745834,
+      "isoTime": "2026-11-29T11:12:25.834Z",
       "reviewer": "Reviewer A",
       "category": "context_appraisal",
       "action": "Set subgroup for Hartwell et al. (2018)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Nurses' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738756544_kat7",
-      "timestamp": 1794738756544,
-      "isoTime": "2026-11-15T10:32:36.544Z",
+      "id": "log_1795950740663_vopk",
+      "timestamp": 1795950740663,
+      "isoTime": "2026-11-29T11:12:20.663Z",
       "reviewer": "Reviewer A",
       "category": "aim_question",
       "action": "Configured Project [AI-DEMO-NIGHTSHIFT] & Phase 1 Research Aim",
       "detail": "Phase 1 Aim: [AI-GENERATED DEMO] To synthesise qualitative evidence on how nurses and nurse managers experience night shifts in hospitals.\nReview question: How do nurses and nurse managers experience night shifts in hospitals, and how do their accounts differ?",
       "fromVal": "(Initial Setup)",
       "toVal": "[AI-DEMO-NIGHTSHIFT] [AI-GENERATED DEMO] To synthesise qualitative evidence on ho",
-      "rationale": ""
+      "rationale": "",
+      "kind": "project_setup"
     },
     {
-      "id": "log_1794738698638_4vi9",
-      "timestamp": 1794738698638,
-      "isoTime": "2026-11-15T10:31:38.638Z",
+      "id": "log_demo_8_1795950700303",
+      "timestamp": 1795950700303,
+      "isoTime": "2026-11-29T11:11:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "",
+      "rationale": "",
+      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
+      "kind": "appraisal",
+      "category": "context_appraisal",
+      "action": "Appraisal (CASP) for Nguyen et al. (2021): judgement and reason recorded for each of the 10 questions"
+    },
+    {
+      "id": "log_demo_7_1795950640303",
+      "timestamp": 1795950640303,
+      "isoTime": "2026-11-29T11:10:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "",
+      "rationale": "",
+      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
+      "kind": "appraisal",
+      "category": "context_appraisal",
+      "action": "Appraisal (CASP) for Sato et al. (2020): judgement and reason recorded for each of the 10 questions"
+    },
+    {
+      "id": "log_demo_6_1795950580303",
+      "timestamp": 1795950580303,
+      "isoTime": "2026-11-29T11:09:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "",
+      "rationale": "",
+      "detail": "CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.",
+      "kind": "appraisal",
+      "category": "context_appraisal",
+      "action": "Appraisal (CASP) for Hartwell et al. (2018): judgement and reason recorded for each of the 10 questions"
+    },
+    {
+      "id": "log_demo_5_1795950520303",
+      "timestamp": 1795950520303,
+      "isoTime": "2026-11-29T11:08:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "Reviewer B’s reading of the same passage as “Fatigue as the price of the job”; kept for the team discussion rather than placed twice.",
+      "rationale": "",
+      "detail": "Sato et al. (2020) (p.1): Exhaustion is part of nursing",
+      "kind": "not_translated",
+      "category": "translation_process",
+      "action": "Noted why a 2nd Order construct was not translated into any 3rd Order row"
+    },
+    {
+      "id": "log_1795950477635_cijt",
+      "timestamp": 1795950477635,
+      "isoTime": "2026-11-29T11:07:57.635Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Reyes et al. (2022))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Nights outside our line of sight",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950476653_esk7",
+      "timestamp": 1795950476653,
+      "isoTime": "2026-11-29T11:07:56.653Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Reyes et al. (2022))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Escalation without back-up",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950472467_flay",
+      "timestamp": 1795950472467,
+      "isoTime": "2026-11-29T11:07:52.467Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Nguyen et al. (2021))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Support at a distance",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950470967_f4ft",
+      "timestamp": 1795950470967,
+      "isoTime": "2026-11-29T11:07:50.967Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Nguyen et al. (2021))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Autonomy in the quiet hours",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950468052_p13s",
+      "timestamp": 1795950468052,
+      "isoTime": "2026-11-29T11:07:48.052Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Exhaustion is part of nursing",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950467068_n5e1",
+      "timestamp": 1795950467068,
+      "isoTime": "2026-11-29T11:07:47.068Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "A life out of step",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950465568_kae3",
+      "timestamp": 1795950465568,
+      "isoTime": "2026-11-29T11:07:45.568Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Owed recovery",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950464085_t4no",
+      "timestamp": 1795950464085,
+      "isoTime": "2026-11-29T11:07:44.085Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Sato et al. (2020))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Fatigue as the price of the job",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_demo_4_1795950460303",
+      "timestamp": 1795950460303,
+      "isoTime": "2026-11-29T11:07:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "Nights outside our line of sight ➔ Escalation without back-up",
+      "rationale": "",
+      "detail": "Managers link not seeing nights to staff having no one to escalate to.",
+      "kind": "within_study_link",
+      "category": "reading_extraction",
+      "action": "Recorded how two concepts relate within Reyes et al. (2022)"
+    },
+    {
+      "id": "log_1795950459903_uvan",
+      "timestamp": 1795950459903,
+      "isoTime": "2026-11-29T11:07:39.903Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Hartwell et al. (2018))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Working against the body clock",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950458404_bkgh",
+      "timestamp": 1795950458404,
+      "isoTime": "2026-11-29T11:07:38.404Z",
+      "reviewer": "Reviewer B",
+      "category": "matrix_mapping",
+      "action": "Updated 2nd Order Summary Label (Hartwell et al. (2018))",
+      "detail": "",
+      "fromVal": "(None)",
+      "toVal": "Lone responsibility",
+      "rationale": "",
+      "kind": "construct_label"
+    },
+    {
+      "id": "log_1795950455074_emar",
+      "timestamp": 1795950455074,
+      "isoTime": "2026-11-29T11:07:35.074Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Reyes et al. (2022)",
       "detail": "Setting: Australia, two regional hospitals | Sample: 10 unit managers and after-hours coordinators | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Moderate",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738698632_f1zu",
-      "timestamp": 1794738698632,
-      "isoTime": "2026-11-15T10:31:38.632Z",
+      "id": "log_1795950455069_dbz3",
+      "timestamp": 1795950455069,
+      "isoTime": "2026-11-29T11:07:35.069Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Reyes et al. (2022)",
       "detail": "Setting: Australia, two regional hospitals | Sample: 10 unit managers and after-hours coordinators | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738698632_f183",
-      "timestamp": 1794738698632,
-      "isoTime": "2026-11-15T10:31:38.632Z",
+      "id": "log_1795950455056_71ze",
+      "timestamp": 1795950455056,
+      "isoTime": "2026-11-29T11:07:35.056Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Set subgroup for Reyes et al. (2022)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Managers' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738696970_5xef",
-      "timestamp": 1794738696970,
-      "isoTime": "2026-11-15T10:31:36.970Z",
+      "id": "log_1795950453381_mf7q",
+      "timestamp": 1795950453381,
+      "isoTime": "2026-11-29T11:07:33.381Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Nguyen et al. (2021)",
       "detail": "Setting: Canada, two large urban hospitals (night coordinator on every floor) | Sample: 11 charge nurses and night coordinators | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Rich",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738696960_0xwy",
-      "timestamp": 1794738696960,
-      "isoTime": "2026-11-15T10:31:36.960Z",
+      "id": "log_1795950453375_4idj",
+      "timestamp": 1795950453375,
+      "isoTime": "2026-11-29T11:07:33.375Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Nguyen et al. (2021)",
       "detail": "Setting: Canada, two large urban hospitals (night coordinator on every floor) | Sample: 11 charge nurses and night coordinators | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738696956_sd2n",
-      "timestamp": 1794738696956,
-      "isoTime": "2026-11-15T10:31:36.956Z",
+      "id": "log_1795950453357_r2hk",
+      "timestamp": 1795950453357,
+      "isoTime": "2026-11-29T11:07:33.357Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Set subgroup for Nguyen et al. (2021)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Managers' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738695282_djq0",
-      "timestamp": 1794738695282,
-      "isoTime": "2026-11-15T10:31:35.282Z",
+      "id": "log_1795950451710_qr87",
+      "timestamp": 1795950451710,
+      "isoTime": "2026-11-29T11:07:31.710Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Sato et al. (2020)",
       "detail": "Setting: Japan, university hospital | Sample: 18 nurses in 3 focus groups | Note: -",
       "fromVal": "CASP:Moderate| Richness:None",
       "toVal": "CASP:Moderate| Richness:Moderate",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738695273_fs8n",
-      "timestamp": 1794738695273,
-      "isoTime": "2026-11-15T10:31:35.273Z",
+      "id": "log_1795950451705_kzla",
+      "timestamp": 1795950451705,
+      "isoTime": "2026-11-29T11:07:31.705Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Sato et al. (2020)",
       "detail": "Setting: Japan, university hospital | Sample: 18 nurses in 3 focus groups | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:Moderate| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738695271_rci3",
-      "timestamp": 1794738695271,
-      "isoTime": "2026-11-15T10:31:35.271Z",
+      "id": "log_1795950451692_86kb",
+      "timestamp": 1795950451692,
+      "isoTime": "2026-11-29T11:07:31.692Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Set subgroup for Sato et al. (2020)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Nurses' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738693617_zzfc",
-      "timestamp": 1794738693617,
-      "isoTime": "2026-11-15T10:31:33.617Z",
+      "id": "log_1795950450045_v45q",
+      "timestamp": 1795950450045,
+      "isoTime": "2026-11-29T11:07:30.045Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Hartwell et al. (2018)",
       "detail": "Setting: UK, acute medical wards (one teaching hospital) | Sample: 14 staff nurses | Note: -",
       "fromVal": "CASP:High| Richness:None",
       "toVal": "CASP:High| Richness:Rich",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738693604_0b2c",
-      "timestamp": 1794738693604,
-      "isoTime": "2026-11-15T10:31:33.604Z",
+      "id": "log_1795950450039_kpqz",
+      "timestamp": 1795950450039,
+      "isoTime": "2026-11-29T11:07:30.039Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Updated Critical Appraisal / Richness for Hartwell et al. (2018)",
       "detail": "Setting: UK, acute medical wards (one teaching hospital) | Sample: 14 staff nurses | Note: -",
       "fromVal": "CASP:None| Richness:None",
       "toVal": "CASP:High| Richness:None",
-      "rationale": ""
+      "rationale": "",
+      "kind": "appraisal"
     },
     {
-      "id": "log_1794738693603_tu40",
-      "timestamp": 1794738693603,
-      "isoTime": "2026-11-15T10:31:33.603Z",
+      "id": "log_1795950450025_ov6g",
+      "timestamp": 1795950450025,
+      "isoTime": "2026-11-29T11:07:30.025Z",
       "reviewer": "Reviewer B",
       "category": "context_appraisal",
       "action": "Set subgroup for Hartwell et al. (2018)",
+      "detail": "",
       "fromVal": "(none)",
       "toVal": "Nurses' views",
-      "rationale": ""
+      "rationale": "",
+      "kind": "subgroup"
     },
     {
-      "id": "log_1794738688438_hl0z",
-      "timestamp": 1794738688438,
-      "isoTime": "2026-11-15T10:31:28.438Z",
+      "id": "log_1795950444826_gae5",
+      "timestamp": 1795950444826,
+      "isoTime": "2026-11-29T11:07:24.826Z",
       "reviewer": "Reviewer B",
       "category": "aim_question",
       "action": "Configured Project [AI-DEMO-NIGHTSHIFT] & Phase 1 Research Aim",
       "detail": "Phase 1 Aim: [AI-GENERATED DEMO] To synthesise qualitative evidence on nurses and managers on night shifts in hospitals.\nReview question: How do nurses and nurse managers experience night shifts in hospitals?",
       "fromVal": "(Initial Setup)",
       "toVal": "[AI-DEMO-NIGHTSHIFT] [AI-GENERATED DEMO] To synthesise qualitative evidence on nu",
-      "rationale": ""
+      "rationale": "",
+      "kind": "project_setup"
+    },
+    {
+      "id": "log_demo_3_1795950400303",
+      "timestamp": 1795950400303,
+      "isoTime": "2026-11-29T11:06:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "Owed recovery ⚡ Fatigue as the price of the job",
+      "rationale": "",
+      "detail": "Nurses accept tiredness as normal, yet feel a rest is owed to them that never comes.",
+      "kind": "within_study_link",
+      "category": "reading_extraction",
+      "action": "Recorded how two concepts relate within Sato et al. (2020)"
+    },
+    {
+      "id": "log_demo_2_1795950340303",
+      "timestamp": 1795950340303,
+      "isoTime": "2026-11-29T11:05:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "",
+      "toVal": "Invisibility to the day team ➔ Solitary accountability",
+      "rationale": "",
+      "detail": "Discussion: because night work is not seen, its risks are left to the nurse on shift.",
+      "kind": "within_study_link",
+      "category": "reading_extraction",
+      "action": "Recorded how two concepts relate within Hartwell et al. (2018)"
+    },
+    {
+      "id": "log_demo_1_1795950280303",
+      "timestamp": 1795950280303,
+      "isoTime": "2026-11-29T11:04:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "Not yet checked",
+      "toVal": "Checked: not addressed in this study",
+      "rationale": "",
+      "detail": "Read the whole account again: managers in Reyes do not speak about staff fatigue.",
+      "kind": "empty_cell",
+      "category": "relating_studies",
+      "clusterIds": [
+        "cl_1795950807681_64xe"
+      ],
+      "action": "Reyes et al. (2022) in \"Fatigue is normalised and left to the individual\": Checked: not addressed in this study"
+    },
+    {
+      "id": "log_demo_0_1795950220303",
+      "timestamp": 1795950220303,
+      "isoTime": "2026-11-29T11:03:40.303Z",
+      "reviewer": "Reviewer A",
+      "fromVal": "Not yet checked",
+      "toVal": "Addresses a different aspect of the topic",
+      "rationale": "",
+      "detail": "Sato’s nurses describe the same nights through fatigue and recovery, not through who carries decisions: a different side of the topic for the line of argument.",
+      "kind": "empty_cell",
+      "category": "relating_studies",
+      "clusterIds": [
+        "cl_1795950803323_s9y7"
+      ],
+      "action": "Sato et al. (2020) in \"Responsibility without back-up\": Addresses a different aspect of the topic"
     }
   ],
   "loa": {
@@ -2642,37 +3285,36 @@
     "appraisalUse": "",
     "links": [
       {
-        "id": "lk_mwhp5rm715i3",
-        "from": "cl_1794738825700_8t6b",
-        "to": "cl_1794738819720_9rdc",
+        "id": "lk_mx1qqu9zx6e1",
+        "from": "cl_1795950811598_7zgh",
+        "to": "cl_1795950803323_s9y7",
         "type": "leads",
         "note": ""
       },
       {
-        "id": "lk_mwhp5rvwi8rl",
-        "from": "cl_1794738825700_8t6b",
-        "to": "cl_1794738822700_jdwp",
+        "id": "lk_mx1qqujpgrt8",
+        "from": "cl_1795950811598_7zgh",
+        "to": "cl_1795950807681_64xe",
         "type": "leads",
         "note": ""
       },
       {
-        "id": "lk_mwhp5s5mgbxb",
-        "from": "cl_1794738819720_9rdc",
-        "to": "cl_1794738822700_jdwp",
+        "id": "lk_mx1qquteostq",
+        "from": "cl_1795950803323_s9y7",
+        "to": "cl_1795950807681_64xe",
         "type": "mutual",
         "note": ""
       }
     ],
-    "updatedAt": 1794738830345,
+    "updatedAt": 1795950818190,
     "reviewQuestion": "How do nurses and nurse managers experience night shifts in hospitals, and how do their accounts differ?",
-    "readingApproach": "",
-    "extractionScope": "",
-    "unitsTerminology": "",
-    "translationDefinitions": "Reciprocal: concepts that describe the same idea in different words. Refutational: concepts that describe the same conditions but disagree about what they mean.",
-    "translationProcess": "Reviewer A translated study by study, starting from Hartwell (index paper: richest account). Reviewer B’s extraction was compared and merged before translation.",
+    "baselineDocId": "doc_1795950741079_bss1",
+    "baselineDocName": "AI-GENERATED_Hartwell-2018_staff-nurses-UK.pdf",
+    "seedChoice": "manual",
     "alternativeInterpretations": "We considered whether the “autonomy” reading reflects role (manager) or setting (night coordinator on every floor). The papers cannot separate the two.",
     "modelContext": "Applies to hospital wards with small night teams. It may not apply where a senior nurse is always on the ward.",
     "teamMergeNote": "Reviewer A and Reviewer B extracted independently. Differences were discussed and merged in the Compare step.",
-    "seedChoice": "manual"
+    "translationDefinitions": "Reciprocal: concepts that describe the same idea in different words. Refutational: concepts that describe the same conditions but disagree about what they mean.",
+    "translationProcess": "Reviewer A translated study by study, starting from Hartwell (index paper: richest account). Reviewer B’s extraction was compared and merged before translation."
   }
 }

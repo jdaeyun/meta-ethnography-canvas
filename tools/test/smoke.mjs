@@ -2918,7 +2918,9 @@ await group('[Backup] Missing-PDF dialog after restore; unmatched files are repo
   const demoDir = path.join(ROOT, 'app', 'demo');
   const pdfs = fs.readdirSync(demoDir).filter(f => f.endsWith('.pdf')).map(f => path.join(demoDir, f));
   const wrong = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mec-')), 'wrong-name.pdf');
-  fs.copyFileSync(pdfs[0], wrong);
+  // Another copy of the same paper (other bytes, so another fingerprint, and another name): it must be connected by hand.
+  // (The identical file under another name reconnects by its fingerprint: "[Studies] A renamed PDF reconnects…")
+  fs.copyFileSync(pdfs[0], wrong); fs.appendFileSync(wrong, '\n% another copy of the paper\n');
   const docsBefore = await p.evaluate(() => state.docs.length);
   await p.setInputFiles('#pdfFileInput', [wrong, pdfs[1]]); await settle(p, { quiet: 300 });
   check('unmatched file is listed', (await p.locator('#missingPdfUnmatchedList li').allInnerTexts()).join().includes('wrong-name.pdf'));
