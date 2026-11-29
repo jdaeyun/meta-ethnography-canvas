@@ -3322,6 +3322,7 @@ await group('[UI] Content-Security-Policy: the app works under it, and no reques
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#downloadWordDocBtn')]);
     check(`${where}: Word export works under it`, (await dl.path()) !== null);
     check(`${where}: nothing the app needs is blocked`, p.cspRefusals.length === 0, p.cspRefusals.slice(0, 2).join(' | '));
+    const errorsBefore = p.pageErrors.length;
     const sent = await p.evaluate(async () => {
       const r = [];
       try { await fetch('https://example.com/x'); r.push('fetch'); } catch (e) {}
@@ -3329,7 +3330,9 @@ await group('[UI] Content-Security-Policy: the app works under it, and no reques
       return r;
     });
     check(`${where}: data cannot be sent out (fetch, image beacon)`, sent.length === 0, sent.join(','));
-    check(`${where}: no page errors`, p.pageErrors.length === 0, p.pageErrors.join(' | '));
+    // The refusal of the test's own requests above is not an error of the app (WebKit reports a refused fetch on file:// as one)
+    const appErrors = p.pageErrors.filter((e, i) => i < errorsBefore || !/example\.com/.test(e));
+    check(`${where}: no page errors`, appErrors.length === 0, appErrors.join(' | '));
     await p.context().close();
   }
 });
