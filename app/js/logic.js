@@ -911,7 +911,7 @@ function opMoveRow(project, { rowId, direction, visibleIds }) {
   return {
     ops: rowOrderOps(list),
     entries: [{ kind: 'row_reorder', clusterIds: [moved.id], category: 'third_order',
-      action: `Reordered 3rd Order Theme Row "${moved.thirdOrderTitle || 'Untitled'}"`,
+      action: `Reordered 3rd Order row "${moved.thirdOrderTitle || 'Untitled'}"`,
       fromVal: `Row #${fromIdx + 1}`, toVal: `Row #${toIdx + 1}`,
       detail: `Moved past "${(neighbour && neighbour.thirdOrderTitle) || 'Untitled'}". New row order: ${list.map((c, i) => (i + 1) + '. ' + (c.thirdOrderTitle || 'Untitled')).join(' | ')}` }]
   };
@@ -2160,7 +2160,7 @@ function computeTextSimilarity(strA, strB) {
 
 // ======================= Line-of-argument map (loa.js) =======================
 // Relations with a direction (A → B); the others are symmetric. Not every line of argument is a causal flow:
-// themes can also nest in one another (encompasses) or be read through a metaphor.
+// interpretations can also nest in one another (encompasses) or be read through a metaphor.
 const DIRECTED_LINK_TYPES = ['leads', 'encompasses', 'metaphor'];
 function isDirectedLink(type) { return DIRECTED_LINK_TYPES.includes(type); }
 // Several relations between the same two constructs (e.g. A ➔ B and A ⚡ B) are drawn side by side, not on top of each other:

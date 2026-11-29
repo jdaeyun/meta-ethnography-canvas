@@ -149,7 +149,7 @@ The website's offline-ZIP link is built from that tag (`site/js/site.js`), becau
   2nd order → rows are `clusterIds[]` with per-row `clusterRelations` / `clusterComments`. Each row records the study whose construct
   established it (`cluster.baseDocId`; null = no single base, '' = set by the first construct placed): only that study's cards are
   unjudged ◆ in the row (`secRelation()`); study #1 is not the base of every row. A placed card is judged 'reciprocal',
-  'refutational' or 'other_aspect' (◇, Noblit & Hare's third relation; `aspectUsedInLoa[rowId]` marks those the line of
+  'refutational' or 'other_aspect' (◇: the app's way of recording material for a line of argument, not a third relation in Noblit & Hare; `aspectUsedInLoa[rowId]` marks those the line of
   argument draws on), or stays 'unjudged'.
   A construct's place in a row is changed only through `putIntoRow()` / `takeOutOfRow()` / `rowFieldsOf()` (logic.js): membership and
   every per-row field (`ANNOTATION_ROW_FIELDS`) together, so a new per-row field needs no change at the call sites.

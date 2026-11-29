@@ -8,7 +8,7 @@
 
 **Meta-Ethnography Canvas** is a free, open-source workspace for doing a **meta-ethnography** (a type of qualitative evidence synthesis). It runs in one browser window, with no server and no account. Its draft outputs are structured around the **eMERGe reporting guidance** (France et al., 2019), to help you report your synthesis; whether a manuscript meets the guidance is for its authors to judge. This is an independent project, not affiliated with or endorsed by the eMERGe project or its authors.
 
-It puts two jobs in one place: reading full-text PDFs and extracting constructs from them, and comparing studies in a synthesis matrix. It keeps 1st, 2nd and 3rd order constructs, quality appraisals, GRADE-CERQual ratings and links back to the exact PDF page together on your own computer.
+It puts two jobs in one place: reading full-text PDFs and extracting constructs from them, and comparing studies in a synthesis matrix. It keeps 1st, 2nd and 3rd order constructs (participants' accounts, the primary authors' interpretations and the reviewers' interpretations, after Britten et al., 2002), quality appraisals, GRADE-CERQual ratings and links back to the exact PDF page together on your own computer.
 
 > 📌 **Scope note:** This tool is for the **synthesis steps after screening** phases 1 and 3–7 of Noblit and Hare's seven phases, by which eMERGe organises its reporting criteria; the Phase 1 aim and review question are saved in Project Setup). Do your database searching, duplicate removal and title/abstract screening in another tool first (for example Rayyan, Covidence or Zotero). Then bring your final included full-text PDFs here.
 
@@ -16,15 +16,15 @@ It puts two jobs in one place: reading full-text PDFs and extracting constructs 
 
 ## 🧭 Design Principles
 
-* **For researchers who have read Noblit and Hare (1988) and France et al. (2019).** The workspace does not teach the method, and it does not impose one reading of it: starting from an Index Paper, for example, is a choice you make, not a default you have to work around.
-* **It takes the clerical load off.** Keeping each quote linked to its page, construct and theme, recording what was changed and why, laying out the tables and matching two reviewers' files are done for you, so your attention stays on reading and interpretation.
+* **For researchers who have read Noblit and Hare (1988) and France et al. (2019).** The workspace does not teach the method, and it does not impose one reading of it: starting from an Index Paper, for example, is a choice you make, not a default you have to work around. Its 1st, 2nd and 3rd order constructs follow Britten et al. (2002), who built on Schutz's first- and second-order constructs and added third-order interpretations.
+* **It takes the clerical load off.** Keeping each quote linked to its page, construct and row, recording what was changed and why, laying out the tables and matching two reviewers' files are done for you, so your attention stays on reading and interpretation.
 * **It does not think for you.** Everything it does automatically is an extension of what you would otherwise do by hand. No workspace is neutral, so its structure (rows, columns, the symbols in the cells) is named, optional where it can be, and can be changed or undone: how it shaped your reading is something to reflect on, like any other influence.
 
 **What it does not do**
 
 * Search or screen the literature.
 * Identify or suggest constructs or themes: no AI or machine learning reads your papers. Text similarity is used only to pair the same passage in two reviewers' files.
-* Decide how studies relate (reciprocal, refutational, a different aspect), which study comes first, or what a theme means.
+* Decide how studies relate (reciprocal, refutational, a different aspect), which study comes first, or what an interpretation means.
 * Score quality appraisal, or use it to rank or exclude studies.
 * Compute agreement statistics between reviewers: different readings are there to be discussed.
 * Write interpretation for you: the Methods Summary restates what you entered and leaves the gaps open.
@@ -48,14 +48,17 @@ Nothing to install and no account needed. Open it in a desktop browser:
 
 ## ✨ How It Works (4 Tabs)
 
+Each tab gathers the work of some of Noblit and Hare's phases. The phases overlap and you move back and forth between them (France et al., 2019): the tabs are places to work, not steps to complete in order.
+
+
 1. **Tab 1 — Extract & Context (Phase 3):**
-   Read the PDFs and fill in each study's details. Page 1 can be read automatically for author, year and title. Record quality appraisal (`CASP`, `JBI`, `MMAT`, `ETQS`, `Dixon-Woods`, or your own tool) and how rich each study is. Highlight **1st Order** constructs (participant quotes) and **2nd Order** constructs (the authors' concepts), including across page breaks. You can also type them in by hand for scanned PDFs without text. Add an optional **Subgroup** label to each study if you want to translate group by group.
+   Read the PDFs and fill in each study's details. Page 1 can be read automatically for author, year and title. Record quality appraisal (`CASP`, `JBI`, `MMAT`, `ETQS`, `Dixon-Woods`, or your own tool) and how rich each study is. Highlight **1st Order** constructs (participants' accounts as reported in the primary studies, i.e. quotes the authors chose) and **2nd Order** constructs (the authors' concepts), including across page breaks. You can also type them in by hand for scanned PDFs without text. Add an optional **Subgroup** label to each study if you want to translate group by group.
 2. **Tab 2 — Synthesis Matrix, Line of Argument & CERQual (Phases 4–6):**
-   Order the studies (by year or by richness) and choose the **Index Paper (#1)**. Drag 2nd Order constructs into **3rd Order Theme** rows. Each row records the study whose construct established it (◆); judge every other study's card **Reciprocal (🤝)**, **Refutational (⚡)** or **Different aspect (◇)** against it (a card starts as *Not yet judged*), and explain why a study differs. Jump back to the exact PDF page in one click. Show one subgroup at a time, then all studies together. Build your **Line of Argument** (the concept map can be saved as `.svg`) and rate confidence with **GRADE-CERQual** (every domain starts as *Not assessed*).
+   Start from an **Index Paper (#1)** you choose (sorting by year or by richness can help) or from an empty matrix. Drag 2nd Order constructs into **3rd Order Interpretation** rows. Each row records the study whose construct established it (◆); judge every other study's card **Reciprocal (🤝)**, **Refutational (⚡)** or **Different aspect (◇)** against it (a card starts as *Not yet judged*), and explain why a study differs. Jump back to the exact PDF page in one click. Show one subgroup at a time, then all studies together. Build your **Line of Argument** (the concept map can be saved as `.svg`) and, if you use it, rate confidence with **GRADE-CERQual** (optional; its use in interpretive syntheses is debated, and every domain starts as *Not assessed*).
 3. **Tab 3 — Audit Trail (Transparency & Reflexivity):**
-   Your main decisions are logged automatically (changing study order, changing a theme, CERQual reasons). Add reflexive memos about your own position. With **Compare** in the top bar, compare and merge the `.json` project files of several reviewers, each working on their own.
+   Every change you make (study order, row titles and texts, judgements, CERQual ratings) is logged with its before and after; the reasons, and reflexive memos on your own position, are yours to write. With **Compare** in the top bar, compare and merge the `.json` project files of several reviewers, each working on their own.
 4. **Tab 4 — Export Tables for Your Manuscript (Phase 7):**
-   Create a **Methods Summary** with a mapping to the 19 eMERGe reporting criteria, **Table 1** (study characteristics), **Table 1b** (CASP judgement on each question, with reasons), **Table 2** (synthesis), **Table 2b** (which study contributes to which theme, `◆ / ● / ⚡`), **Table 3** (GRADE-CERQual summary and/or evidence profile) and **Appendices A–C** (audit trail, constructs not translated, relationships within each study). Copy a table, or download Markdown, CSV or a landscape **Word (`.docx`)** file.
+   Compile a draft **Methods Summary** from what you entered (the gaps stay open for you to write), with a mapping to the 19 eMERGe reporting criteria, **Table 1** (study characteristics), **Table 1b** (CASP judgement on each question, with reasons), **Table 2** (synthesis), **Table 2b** (which study contributes to which interpretation, `◆ / ● / ⚡`), **Table 3** (GRADE-CERQual summary and/or evidence profile) and **Appendices A–C** (audit trail, constructs not translated, relationships within each study). Copy a table, or download Markdown, CSV or a landscape **Word (`.docx`)** file.
 
 ---
 
@@ -66,7 +69,7 @@ Meta-Ethnography Canvas is a **plain HTML and JavaScript** app with **no build s
 ### 1. Your data stays on your computer
 * **No uploads:** Your PDFs and notes never leave your browser. They are saved in the browser's built-in database (IndexedDB).
 * **Nothing can be sent out:** A Content-Security-Policy lets the app load only its own files and blocks every request to another site, as a second line of defence if a crafted PDF or file ever ran code in the page. PDF.js runs with `isEvalSupported: false`, the fix for the known PDF font vulnerability (CVE-2024-4367).
-* **PDFs are stored separately:** The PDF files are kept apart from the notes, highlights and themes.
+* **PDFs are stored separately:** The PDF files are kept apart from the notes, highlights and rows.
 * **Small backup files:** A `.json` backup holds your analysis but not the PDFs. To restore a backup or share it with a co-reviewer, drop the same PDFs onto the window. They are matched by file name, or by their contents if a file was renamed (the backup keeps a fingerprint of each PDF), and the highlights reappear. A file that still does not match can be connected to its study by hand. Backups from version 1.4.7 on open in every later version with the same meaning.
 * **Project code:** Each project has a project code. If you try to load a backup with a different code, the app warns you, so two reviews are not mixed by mistake.
 
