@@ -3,11 +3,12 @@ import { chromium, openApp, loadPdfs, selectStudy, fillMeta, extractPaper, downl
 import { DOCS, ITEMS } from './project-spec.mjs';
 import { ROWS, LOA, MEMOS } from './synthesis-spec.mjs';
 const [,, url, pdfDir, peerJson, out, shotDir] = process.argv;
+// Placements left "not yet judged" on purpose, so the demo shows one (row title → construct labels)
+const UNJUDGED = { 'Fatigue is normalised and left to the individual': ['Owed recovery'], 'Night work sits outside the organisation’s view': ['Rostering as a hidden inequity'] };
 const b = await chromium.launch();
 const p = await openApp(b, url, 'Reviewer A', 'AI-DEMO-NIGHTSHIFT',
   '[AI-GENERATED DEMO] To synthesise qualitative evidence on how nurses and nurse managers experience night shifts in hospitals.',
   'How do nurses and nurse managers experience night shifts in hospitals, and how do their accounts differ?');
-await p.evaluate(() => { const t = document.getElementById('autoSeedIndexToggle'); if (t && t.checked) t.click(); });
 await loadPdfs(p, pdfDir, DOCS.map(d => d.file));
 for (let i = 0; i < DOCS.length; i++) { await selectStudy(p, i); await fillMeta(p, DOCS[i]); }
 for (let i = 0; i < DOCS.length; i++) await extractPaper(p, i, ITEMS[i]);
@@ -17,7 +18,7 @@ await p.click('#compareJsonModalBtn'); await p.waitForTimeout(500);
 await p.setInputFiles('#peerJsonFileInput', peerJson); await p.waitForTimeout(1500);
 if (shotDir) await p.screenshot({ path: shotDir + '/cmp1.png' });
 // Divergent: agree and merge note (confirm dialogs are accepted)
-await p.getByRole('button', { name: /Mark Agreed & Merge Note/ }).first().click(); await p.waitForTimeout(700);
+await p.getByRole('button', { name: /Mark Agreed \(for now\) & Merge Note/ }).first().click(); await p.waitForTimeout(700);
 // Unique extractions: import as agreed, except one item to discuss
 await p.getByText('Unique Extractions').first().click(); await p.waitForTimeout(500);
 while (await p.locator('#compareTabContent .imp-agree').count() > 0) {
@@ -34,7 +35,11 @@ console.log('annotations after merge:', await p.evaluate(() => state.annotations
 
 // ---- Synthesis matrix ----
 await p.click('#viewMatrixBtn'); await p.waitForTimeout(600);
-await p.evaluate(() => { const t = document.getElementById('autoSeedIndexToggle'); if (t.checked) t.click(); });
+// How the rows start (asked once): an empty matrix, with the reason (logged as the start choice)
+if (await p.isVisible('#seedChoiceModal')) {
+  await p.fill('#seedChoiceWhy', 'Hartwell was the first account we read, not a chosen index paper; we wanted each concept compared with all the others before any row existed.');
+  await p.click('#seedChoiceManualBtn'); await p.waitForTimeout(500);
+}
 const find = (label) => p.evaluate((l) => { const a = state.annotations.filter(x => x.type === 'second_order' && x.note === l); return a.length ? a[0].id : null; }, label);
 for (const row of ROWS) {
   await p.evaluate(async (t) => { await createNewClusterRow(t); }, row.title);
@@ -54,15 +59,26 @@ for (const row of ROWS) {
   await tr.locator('.cluster-trans').fill(row.stepA); await tr.locator('.cluster-trans').blur();
   await tr.locator('.cluster-note').fill(row.stepB); await tr.locator('.cluster-note').blur();
   await p.waitForTimeout(400);
-  // cell-level relation + comments
-  for (const [label, text] of Object.entries(row.refutational || {})) {
+  // Each placed card is judged against the study that established the row (◆), as the app records it (opJudge, logged):
+  // reciprocal unless the spec reads it as refutational. Cell notes are typed into the card's note box.
+  const refut = row.refutational || {};
+  for (const label of row.members) {
+    if ((UNJUDGED[row.title] || []).includes(label)) continue; // left "not yet judged" on purpose (a worked example)
     const sid = await find(label);
-    const card = tr.locator(`[data-sec-id="${sid}"], [data-id="${sid}"]`).first();
-    await p.evaluate(async ({ sid, cid, text }) => { const s = state.annotations.find(a => a.id === sid); s.clusterRelations[cid] = 'refutational'; s.clusterComments[cid] = text; await dbPut('annotations', s); }, { sid, cid, text });
+    await p.evaluate(async ({ sid, cid, rel }) => {
+      const s = state.annotations.find(a => a.id === sid);
+      if (secRelation(s, cid) === 'baseline') return;
+      await runOperation(opJudge(state, { secId: sid, rowId: cid, rel }, OP_NAMES));
+    }, { sid, cid: row.cid, rel: label in refut ? 'refutational' : 'reciprocal' });
   }
-  for (const [label, text] of Object.entries(row.comments || {})) {
+  await p.waitForTimeout(400);
+  for (const [label, text] of [...Object.entries(refut), ...Object.entries(row.comments || {})]) {
     const sid = await find(label);
-    await p.evaluate(async ({ sid, cid, text }) => { const s = state.annotations.find(a => a.id === sid); s.clusterComments[cid] = text; await dbPut('annotations', s); }, { sid, cid, text });
+    const card = p.locator(`#matrixTable tr[data-cluster-id="${row.cid}"] .matrix-cell-card[data-sec-card="${sid}"]`).first();
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('.sec-comment-view').click();
+    await card.locator('.sec-comment-input').fill(text); await card.locator('.sec-comment-input').blur();
+    await p.waitForTimeout(400);
   }
   await p.evaluate(() => renderMatrixView()); await p.waitForTimeout(500);
   // CERQual (UI)

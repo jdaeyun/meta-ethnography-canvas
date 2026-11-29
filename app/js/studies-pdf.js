@@ -153,7 +153,6 @@ async function handleFiles(files) {
   }
   if (!state.loa.baselineDocId) await checkBaselineChange(); // the first study added becomes #1
   ensureDocFingerprints();
-  renderStudyList();
   if (typeof refreshMissingPdfModal === 'function') refreshMissingPdfModal(unmatched);
   if (lastAffectedId) switchStudy(lastAffectedId);
 }
@@ -175,9 +174,6 @@ async function setOrderStrategy(next, { rationale = '', reason = '' } = {}) {
   if (!(await runOperation(opOrderStrategy(state, { next, rationale, reason, labels })))) return;
   const sel = document.getElementById('orderStrategySelect');
   if (sel) sel.value = next;
-  renderStudyList();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
-  if (!divPub.classList.contains('hidden')) renderPublicationView();
 }
 document.getElementById('orderStrategySelect')?.addEventListener('change', async (e) => {
   const next = e.target.value;
@@ -289,9 +285,6 @@ async function moveStudyOrder(fromIdx, toIdx) {
     });
   }
   await persistDocOrder(list, entry);
-
-  renderStudyList();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
 }
 
 function renderStudyList() {
@@ -740,8 +733,6 @@ async function saveCurrentMeta() {
   const fields = Object.fromEntries(Object.keys(next).filter(k => next[k] !== doc[k]).map(k => [k, next[k]]));
   await runOperation(opStudyInfo(state, { docId: doc.id, fields }, { ...OP_NAMES, nameOf: getDisplayName }));
   if (groupChanged && typeof renderStudyVisibilityBar === 'function') renderStudyVisibilityBar();
-
-  renderStudyList();
   // Only the open study's header and sidebar are drawn: if another study was opened meanwhile, they already show it
   if (doc.id === state.activeDocId) {
     updateDocHeaderUI();
@@ -1246,8 +1237,6 @@ async function addAnno(type) {
     clusterComments: {}
   });
   await commitOps([{ store: 'annotations', put: a }]);
-  renderHighlights();
-  updateSidebar();
 }
 
 function renderHighlights() {
@@ -1739,8 +1728,6 @@ async function sortStudiesByMode(mode) {
     await setOrderStrategy('index', { reason: 'Set automatically by the Rich★ sort (most conceptually rich study first, as index paper).' });
   }
 
-  renderStudyList();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
   showSnackbar(mode === 'year' ? 'Sorted studies chronologically (Year ▲)' : 'Sorted studies by Conceptual Richness (★)');
   if (mode === 'richness') await offerRichnessTieOrdering();
 }
@@ -1835,8 +1822,6 @@ document.getElementById('richTieApplyBtn').addEventListener('click', async () =>
     toVal: `#1: ${getDisplayName(list[0])}`,
     rationale: reason
   }), reasonOps);
-  renderStudyList();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
   showSnackbar('Order of tied studies saved.');
 });
 

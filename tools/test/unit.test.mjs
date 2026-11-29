@@ -16,7 +16,7 @@ const L = vm.runInContext(`({ LOG_KINDS, LOG_ACTION, appendixSeries, isMemoLog, 
   mergeFillTexts, MERGE_FILL_TEXT, stableJson, sameRecord, computeTextSimilarity, isDirectedLink, linkPairOffsets, flowColumnRanks,
   joinSeparator, joinTextItems, extractSurnameFromAuthorString, YEAR_RE, yearFromPdfDate, remapRowDocIds, checkInvariants,
   remapDocIds, remapDocRecord, purgeDocRefs, dropGoneDocRefs, purgeClusterRefs, moveRowLinks, liveRowLinks, takeOutOfRow, putIntoRow, rowFieldsOf,
-  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps })`, ctx);
+  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps, highlightOverlap, matchPeerAnnotations, textFeatures, similarityOfFeatures })`, ctx);
 // Objects made inside the context have that context's prototypes: compare them as plain JSON
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -358,4 +358,80 @@ test('kinds registered for entries that were read by their category: each keeps 
     assert.equal(L.isKeyDecisionLog({ ...entry, kind }), L.isKeyDecisionLog(entry), `${kind}: ${action}`);
   });
   assert.equal(L.isKeyDecisionLog({ kind: 'passage_remove', category: 'reading_extraction', action: 'Removed a further passage' }), false, 'removing a passage is routine, like adding one');
+});
+
+test('a project that breaks its rules while in use: the repair removes only what points at nothing, as a restore would', () => {
+  const ok = { docs: [{ id: 'd1' }], annotations: [{ id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1'], clusterRelations: {} }], clusters: [{ id: 'r1', cellStatus: {} }], loa: { links: [] } };
+  assert.equal(L.planIntegrityRepair(ok), null, 'a consistent project needs nothing');
+  const broken = {
+    docs: [{ id: 'd1' }],
+    annotations: [
+      { id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1', 'gone'], clusterRelations: { gone: 'reciprocal' }, clusterComments: {} },
+      { id: 'q1', docId: 'd1', type: 'first_order', parentIds: ['s1', 'nowhere'] }
+    ],
+    clusters: [{ id: 'r1', cellStatus: {} }],
+    loa: { id: 'loa_main', links: [{ id: 'l1', from: 'r1', to: 'gone', type: 'leads' }], aim: 'kept' }
+  };
+  const before = JSON.stringify(broken);
+  const plan = L.planIntegrityRepair(broken);
+  assert.ok(plan.problems.length >= 3, JSON.stringify(plan.problems));
+  assert.deepEqual(plain(plan.remaining), [], 'every link here can be repaired');
+  assert.equal(JSON.stringify(broken), before, 'the project given is not changed');
+  assert.deepEqual(plain(plan.ops.map(o => o.store)).sort(), ['annotations', 'annotations', 'meta']);
+  L.applyOps(broken, plan.ops);
+  assert.deepEqual(plain(L.checkInvariants(broken)), []);
+  assert.deepEqual(plain(broken.annotations[0].clusterIds), ['r1'], 'the placement in the row that is here stays');
+  assert.equal(broken.loa.aim, 'kept');
+  const dup = { docs: [{ id: 'd1' }, { id: 'd1' }], annotations: [], clusters: [], loa: {} };
+  assert.ok(L.planIntegrityRepair(dup).remaining.some(v => v.rule === 'unique-id'), 'an id used twice cannot be repaired here, and says so');
+});
+
+test('what a write changed: the rows a construct leaves and enters, the studies, and whether the layout changes', () => {
+  const project = { docs: [{ id: 'd1', order: 0 }, { id: 'd2', order: 1 }], clusters: [{ id: 'r1', order: 0 }, { id: 'r2', order: 1 }],
+    annotations: [{ id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1'] }] };
+  const moved = L.affectedByOps(project, [{ store: 'annotations', put: { id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r2'] } }]);
+  assert.deepEqual([...moved.rows].sort(), ['r1', 'r2'], 'the row it left and the row it entered');
+  assert.deepEqual([...moved.docs], ['d1']);
+  assert.equal(moved.structure, false);
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r1', order: 0, synthesisNote: 'x' } }]).structure, false, 'a row text: that row only');
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r1', order: 1 } }]).structure, true, 'a row moved');
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r3', order: 2 } }]).structure, true, 'a row added');
+  assert.equal(L.affectedByOps(project, [{ store: 'docs', del: 'd2' }]).structure, true, 'a study removed');
+  const gone = L.affectedByOps(project, [{ store: 'annotations', del: 's1' }, { store: 'logs', put: { id: 'l' } }, { store: 'meta', put: { id: 'loa_main' } }]);
+  assert.deepEqual([...gone.rows], ['r1']);
+  assert.ok(gone.logs && gone.loa);
+});
+
+test('two reviewers\' extracts of the identical PDF are paired by the place they highlighted, before their wording', () => {
+  const line = (top, left = 0.1, width = 0.8) => ({ left, top, width, height: 0.015 });
+  const passage = { 2: [line(0.40), line(0.42), line(0.44)] };
+  assert.equal(L.highlightOverlap(passage, passage), 1);
+  assert.ok(L.highlightOverlap(passage, { 2: [line(0.40), line(0.42)] }) >= 0.6, 'a slightly shorter selection of the same passage');
+  assert.equal(L.highlightOverlap(passage, { 3: [line(0.40)] }), 0, 'another page');
+  assert.ok(L.highlightOverlap(passage, { 2: [line(0.42, 0.3, 0.05)] }) < 0.3, 'a two-word fragment inside it is not enough to pair (0.3)');
+  // One reviewer corrected the extracted text (line breaks, a hyphen): the wording differs, the place is the same
+  const local = [{ id: 'l1', docId: 'd', type: 'first_order', page: '2', text: 'We were alone on the ward at night and nobody came', rectsMap: passage },
+                 { id: 'l2', docId: 'd', type: 'first_order', page: '2', text: 'Completely different words about staffing levels', rectsMap: { 2: [line(0.70)] } }];
+  const peer = [{ id: 'p1', docId: 'pd', type: 'first_order', page: '2', text: 'We were al- one on the ward', rectsMap: { 2: [line(0.40), line(0.42), line(0.44)] } }];
+  const byPlace = L.matchPeerAnnotations(local, peer, { pd: 'd' }, new Set(['d']));
+  assert.deepEqual(plain(byPlace.map(m => [m.pi, m.li, m.basis])), [[0, 0, 'position']]);
+  // A different copy of the paper (another fingerprint): positions say nothing, wording decides
+  const byText = L.matchPeerAnnotations(local, [{ ...peer[0], text: 'We were alone on the ward at night and nobody came!' }], { pd: 'd' }, new Set());
+  assert.deepEqual(plain(byText.map(m => [m.li, m.basis])), [[0, 'text']]);
+  assert.deepEqual(plain(L.matchPeerAnnotations(local, [{ ...peer[0], docId: 'other' }], { pd: 'd' }, new Set(['d']))), [], 'only within the same study');
+  // The features worked out once give the same similarity as the text
+  assert.equal(L.similarityOfFeatures(L.textFeatures('Night work is lonely'), L.textFeatures('night work is lonely!')), 1);
+});
+
+test('map columns do not depend on the order the relations were added: the same model, the same columns', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  const links = [
+    { id: '1', from: 'a', to: 'b', type: 'leads' }, { id: '2', from: 'b', to: 'c', type: 'leads' }, { id: '3', from: 'c', to: 'a', type: 'leads' },
+    { id: '4', from: 'c', to: 'd', type: 'encompasses' }, { id: '5', from: 'e', to: 'b', type: 'mutual' }, { id: '6', from: 'e', to: 'd', type: 'contradicts' }
+  ];
+  const ref = JSON.stringify(plain(L.flowColumnRanks(ids, links).rank));
+  // every rotation and the reverse of the list of relations
+  const orders = [...links.map((_, i) => [...links.slice(i), ...links.slice(0, i)]), [...links].reverse()];
+  orders.forEach((o, i) => assert.equal(JSON.stringify(plain(L.flowColumnRanks(ids, o).rank)), ref, `order ${i}`));
+  assert.deepEqual(plain(L.flowColumnRanks(ids, links).rank).a, 0, 'in the cycle a → b → c → a, the relation back up to the first row is left out');
 });

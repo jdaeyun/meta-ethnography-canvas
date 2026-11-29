@@ -122,8 +122,6 @@ async function deleteClusterRow(cluster) {
     fromVal: cluster.thirdOrderTitle || '(Untitled Row)'
   }));
   finishChange(change);
-  renderLoaClusterChips(); // the drawer's chips and map (if open) lose the row
-  renderMatrixView();
   showUndoSnackbar(`Removed the row "${cluster.thirdOrderTitle || 'Untitled'}" (its constructs stay in the pool / other rows)`);
 }
 
@@ -169,7 +167,6 @@ newClusterDropZone.addEventListener('drop', async e => {
   if (!sec) return;
   const newCluster = await createNewClusterRow(sec.note || '');
   await assignSecondOrderToCluster(sec, newCluster);
-  renderMatrixView();
 });
 
 // One pass over the constructs, quotes and audit trail for the whole matrix, instead of one per row and card
@@ -228,6 +225,18 @@ function refreshRowHistoryButtons(rowIds) {
     btn.title = historyBtnTitle(n);
     btn.classList.toggle('hidden', !n);
   });
+}
+// The built rows among these ids drawn again from the project, except one the reviewer is working in (its boxes keep what is
+// being typed and where the caret is). Returns false when a row cannot be drawn on its own (not in the table).
+function rebuildMatrixRows(ids) {
+  if (divMatrix.classList.contains('hidden')) return true;
+  for (const id of ids) {
+    const tr = document.querySelector(`#matrixTable tr[data-cluster-id="${CSS.escape(id)}"]`);
+    if (!tr) { if (matrixVisibleClusters().some(c => c.id === id)) return false; continue; }
+    if (tr.contains(document.activeElement)) continue;
+    if (tr._rebuild) tr._rebuild();
+  }
+  return true;
 }
 function renderMatrixView() {
   flushBeforeMatrixRebuild();
@@ -686,15 +695,14 @@ function renderSecondOrderPool() {
       };
 
       fCard.querySelector('.wrap-btn').onclick = async () => {
-        const created = await wrapFirstOrderInSecondOrder(f);
-        if (created) renderMatrixView();
+        await wrapFirstOrderInSecondOrder(f);
       };
 
       const sel = fCard.querySelector('.link-to-sec-sel');
       if (sel) {
         sel.onchange = async e => {
           const target = state.annotations.find(x => x.id === e.target.value);
-          if (target && await linkQuoteToConstruct(f, target)) renderMatrixView();
+          if (target) await linkQuoteToConstruct(f, target);
         };
       }
 
@@ -886,16 +894,6 @@ function renderMatrixTable() {
     return;
   }
 
-  // One pass over the annotations: (row id | study id) -> its 2nd Order constructs, so each cell does not rescan everything
-  const cellIndex = new Map();
-  state.annotations.forEach(a => {
-    if (a.type !== 'second_order') return;
-    normalizeAnnotation(a).clusterIds.forEach(cid => {
-      const key = cid + '|' + a.docId;
-      const list = cellIndex.get(key);
-      if (list) list.push(a); else cellIndex.set(key, [a]);
-    });
-  });
 
   // Rows are built lazily: only rows near the viewport get their (heavy) content; the rest are light placeholders
   // that are filled in as they scroll into view. This keeps big projects (dozens of studies) responsive.
@@ -933,10 +931,7 @@ function renderMatrixTable() {
         const f = state.annotations.find(a => a.id === firstId && a.type === 'first_order');
         if (f) sec = await wrapFirstOrderInSecondOrder(f);
       }
-      if (sec) {
-        await assignSecondOrderToCluster(sec, cluster);
-        renderMatrixView();
-      }
+      if (sec) await assignSecondOrderToCluster(sec, cluster);
     });
 
     const buildRowBody = () => {
@@ -1232,7 +1227,7 @@ function renderMatrixTable() {
     state.docs.forEach(doc => {
       if (state.hiddenStudyIds.has(doc.id)) return;
       const td = document.createElement('td');
-      const cellConstructs = cellIndex.get(cluster.id + '|' + doc.id) || [];
+      const cellConstructs = rowSecsIndexed(cluster.id).filter(a => a.docId === doc.id); // (the index is current: a row rebuilt alone reads it too)
 
       if (cellConstructs.length === 0) {
         td.appendChild(buildEmptyCell(cluster, doc));
@@ -1423,6 +1418,13 @@ function renderMatrixTable() {
     } else {
       buildNow = estimatedBottom <= eagerLimit;
     }
+    // A row drawn again on its own after a write that changed it (redrawAfterWrites, app.js), if it is built
+    tr._rebuild = () => {
+      if (lazyRows.has(tr) || !tr.isConnected) return;
+      tr.replaceChildren();
+      buildRowBody();
+      if (window.growTextareasNow) window.growTextareasNow(tr);
+    };
     if (buildNow) {
       buildRowBody();
     } else {
@@ -1519,11 +1521,9 @@ const MATRIX_ACTIONS = {
   'row-seed-confirm': async ({ row, el }) => { if (await runOperation(opConfirmSeed(state, { rowId: row.id }))) el.remove(); },
   'row-base': async ({ row, el }) => {
     if (el.value === '__unset') return;
-    if (await runOperation(opSetRowBase(state, { rowId: row.id, docId: el.value || null }, OP_NAMES))) renderMatrixView();
+    await runOperation(opSetRowBase(state, { rowId: row.id, docId: el.value || null }, OP_NAMES));
   },
-  'row-rebase': async ({ row }) => {
-    if (await runOperation(opSetRowBase(state, { rowId: row.id, docId: state.docs[0].id, extraDetail: 'Chosen after study #1 changed.' }, OP_NAMES))) renderMatrixView();
-  },
+  'row-rebase': async ({ row }) => { await runOperation(opSetRowBase(state, { rowId: row.id, docId: state.docs[0].id, extraDetail: 'Chosen after study #1 changed.' }, OP_NAMES)); },
   'row-reread': async ({ row }) => {
     const bc = row.baselineChange;
     if (!bc) return;
@@ -1558,7 +1558,7 @@ const MATRIX_ACTIONS = {
       if (cmtView && !cmtInput.value.trim()) cmtView.textContent = cellNotePlaceholder(rel);
     }
   },
-  'cell-unplace': async ({ row, sec }) => { await removeSecondOrderFromCluster(sec, row); renderMatrixView(); },
+  'cell-unplace': async ({ row, sec }) => { await removeSecondOrderFromCluster(sec, row); },
   'empty-status': async ({ row, el, cell, docId }) => {
     if (!(await runOperation(opEmptyCellStatus(state, { rowId: row.id, docId, status: el.value }, OP_NAMES)))) return;
     if (state.isLoaOpen) renderLoaAspects(); // the drawer lists the ◇ cells
@@ -1593,10 +1593,7 @@ function matrixVisibleClusters() {
 // ▲ / ▼ move past the next row on view (rows hidden by a filter are skipped, as hidden study columns are): opMoveRow
 async function moveClusterOrder(clusterId, direction) {
   const moved = await runOperation(opMoveRow(state, { rowId: clusterId, direction, visibleIds: matrixVisibleClusters().map(c => c.id) }));
-  if (!moved) return;
-  sortRows(state.clusters);
-  renderLoaClusterChips();
-  renderMatrixTable();
+  if (moved) sortRows(state.clusters); // (the views follow the write: redrawAfterWrites, app.js)
 }
 
 // ========================================================
@@ -1824,7 +1821,6 @@ document.getElementById('rowOpsMergeBtn').onclick = async () => {
   const why = document.getElementById('rowOpsWhy').value.trim();
   closeRowOps();
   const res = await mergeRows(src, tgt, why);
-  renderLoaClusterChips(); renderMatrixView();
   showSnackbar(`Merged into "${clusterLabel(tgt)}" — Ctrl+Z to undo`
     + (res && res.rejudge ? `\nThe rows were established by different studies: ${res.rejudge} moved card(s) start unjudged against ${res.baseName} (the earlier judgement is in the card's note).` : ''));
 };
@@ -1836,7 +1832,6 @@ document.getElementById('rowOpsSplitBtn').onclick = async () => {
   const why = document.getElementById('rowOpsWhy').value.trim();
   closeRowOps();
   const res = await splitRow(src, ids, title, why);
-  renderLoaClusterChips(); renderMatrixView();
   showSnackbar(`Split ${ids.length} card(s) into a new row — Ctrl+Z to undo`
     + (res && res.rejudge ? `\nThe new row is established by ${res.baseName}: ${res.rejudge} moved card(s) start unjudged against it (the earlier judgement is in the card's note).` : '')
     + (res && res.baseGone ? `\n"${clusterLabel(src)}" was established by ${res.baseGone}, which now has no construct in it: choose its base again under ◆ Established by (another study, or No single base).` : ''));

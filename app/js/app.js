@@ -255,7 +255,34 @@ window.addEventListener('DOMContentLoaded', async () => {
     updateSidebar();
   }
   flashSaveStatus('saved');
+  checkProjectIntegrity(); // (not awaited: the project is open while the question, if any, is asked)
 });
+
+// ---- The project's consistency rules (checkInvariants, logic.js), checked while the app is in use: at start-up and before a
+// backup. A project should never break them; if one does (an older version, a hand-edited file, a write the browser half-did),
+// the reviewer is told what points at nothing and can have those links removed (logged), as a clean restore would.
+// Closing the question changes nothing. Returns true when the project keeps its rules or was repaired.
+async function checkProjectIntegrity({ beforeBackup = false } = {}) {
+  const plan = planIntegrityRepair(state);
+  if (!plan) return true;
+  console.warn('Project consistency:', plan.problems);
+  const shown = plan.problems.slice(0, 8).map(v => '• ' + v.detail).join('\n') + (plan.problems.length > 8 ? `\n• … and ${plan.problems.length - 8} more` : '');
+  const cannot = plan.remaining.length ? `\n\n${plan.remaining.length} of them cannot be repaired here (${[...new Set(plan.remaining.map(v => v.rule))].join(', ')}): keep a backup and please report it.` : '';
+  if (!plan.ops.length) { showNotice('This project does not keep all of its rules', shown + cannot); return false; }
+  const choice = await askChoice({
+    title: 'Some links in this project point at something that is not there',
+    body: `${shown}\n\nRepairing removes only these links, as a clean restore would; it is entered in the Audit Trail.${cannot}`,
+    choices: [{ value: 'repair', tone: 'primary', label: 'Remove these links now',
+      hint: beforeBackup ? 'Then the backup is made.' : 'Nothing else in the project changes.' }],
+    cancelLabel: beforeBackup ? 'Back up as it is' : 'Leave it for now'
+  });
+  if (choice !== 'repair') return false;
+  await saveChange(plan.ops, auditEntry({ kind: 'integrity_repair', category: 'project_data',
+    action: `Repaired ${plan.problems.length} link(s) that pointed at missing records`,
+    detail: [...plan.problems.map(v => v.detail), ...(plan.dropped.length ? ['Removed: ' + plan.dropped.join('; ')] : [])].join('\n') }));
+  refreshOpenViews({ loa: true });
+  return !plan.remaining.length;
+}
 
 function renderWelcomeGuideIfNeeded() {
   const wrapper = document.getElementById('pdfPagesWrapper');
@@ -385,6 +412,21 @@ function refreshOpenViews({ loa = false } = {}) {
   if (!divMatrix.classList.contains('hidden')) renderMatrixView();
   if (!divAudit.classList.contains('hidden')) renderAuditView();
   if (!divPub.classList.contains('hidden')) renderPublicationView();
+}
+
+// After writes (commitOps notes what they changed: affectedByOps, logic.js): the views that show it are drawn again, once per
+// turn. Handlers do not list the views they think they changed. A text box committing its own text asks for no redraw.
+function redrawAfterWrites(c) {
+  if (c.structure || c.studies.size || c.docs.size) renderStudyList();
+  if (c.structure || c.docs.has(state.activeDocId)) { updateSidebar(); renderHighlights(); }
+  if (!divMatrix.classList.contains('hidden')) {
+    if (c.structure || c.studies.size || !rebuildMatrixRows(c.rows)) renderMatrixView();
+    else if (c.annotations.size) renderSecondOrderPool();
+  }
+  if (state.isLoaOpen && (c.structure || c.loa || c.rows.size)) { renderLoaClusterChips(); renderLoaMap(); renderLoaAspects(); if (c.loa) renderTeamModels(); }
+  if (c.logs) updateAuditBadge();
+  if (c.logs && !divAudit.classList.contains('hidden')) renderAuditView();
+  if (!divPub.classList.contains('hidden') && !document.getElementById('writeupPanel')?.contains(document.activeElement)) renderPublicationView();
 }
 
 vExtract.addEventListener('click', () => setActiveTab('extract'));

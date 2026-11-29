@@ -17,22 +17,22 @@ const secBy = (author, label) => {
 const rowBy = title => { const c = data.clusters.find(x => x.thirdOrderTitle === title); if (!c) throw new Error('No row ' + title); return c; };
 const name = d => `${d.author} et al. (${d.year})`;
 
-// Audit entries for the examples, a few minutes after the last existing entry
-let t = Math.max(...data.logs.map(l => l.timestamp || 0));
+// Audit entries for the examples, a minute apart, ending a minute before the last existing entry: never later than the time
+// the demo was built (an entry in the future would stay above everything the visitor does)
+const EXAMPLE_ENTRIES = 10;
+let t = Math.max(...data.logs.filter(l => !String(l.id).startsWith('log_demo_')).map(l => l.timestamp || 0)) - (EXAMPLE_ENTRIES + 1) * 60000;
 const logs = [];
 const log = e => { t += 60000; logs.push({ id: 'log_demo_' + logs.length + '_' + t, timestamp: t, isoTime: new Date(t).toISOString(), reviewer: A, fromVal: '', toVal: '', rationale: '', detail: '', ...e }); };
 data.logs = data.logs.filter(l => !String(l.id).startsWith('log_demo_')); // re-runs replace their own entries
 
-// 1. How the rows started (asked once per project)
-data.loa = { ...data.loa, seedChoice: 'manual' };
-log({ category: 'translation_process', action: 'Rows are created by the reviewer: study #1 is not placed automatically', fromVal: '(not decided)', toVal: 'Empty matrix',
-  rationale: 'Hartwell was the first account we read, not a chosen index paper; we wanted each concept compared with all the others before any row existed.' });
+// 1. How the rows started (asked once per project): recorded by the app when Reviewer A chose it (build-reviewer-a.mjs)
+if (!data.loa.seedChoice) throw new Error('The start choice is missing: build the project with build-reviewer-a.mjs');
 
-// 2. Placements whose relation has not been judged yet (○)
+// 2. Placements whose relation has not been judged yet (○): left unjudged by build-reviewer-a.mjs (checked here)
 const unjudged = [['Sato', 'Owed recovery', 'Fatigue is normalised and left to the individual'], ['Reyes', 'Rostering as a hidden inequity', 'Night work sits outside the organisation’s view']];
 for (const [au, label, row] of unjudged) {
   const s = secBy(au, label), c = rowBy(row);
-  if (s.clusterRelations) delete s.clusterRelations[c.id];
+  if (!s.clusterIds.includes(c.id) || (s.clusterRelations && s.clusterRelations[c.id])) throw new Error(`"${label}" should be placed in "${row}" and not judged`);
 }
 
 // 3. Empty cells that say why
@@ -43,7 +43,7 @@ const empty = [
 for (const [row, au, status, note] of empty) {
   const c = rowBy(row), d = docBy(au);
   c.cellStatus = { ...(c.cellStatus || {}), [d.id]: { status, note } };
-  log({ category: 'relating_studies', clusterIds: [c.id],
+  log({ kind: 'empty_cell', category: 'relating_studies', clusterIds: [c.id],
     action: `${name(d)} in "${row}": ${status === 'absent' ? 'Checked: not addressed in this study' : 'Addresses a different aspect of the topic'}`,
     fromVal: 'Not yet checked', toVal: status === 'absent' ? 'Checked: not addressed in this study' : 'Addresses a different aspect of the topic', detail: note });
 }
@@ -59,13 +59,13 @@ links.forEach(([au, from, type, to, note], i) => {
   const d = docBy(au);
   d.conceptLinks.push({ id: 'cl_demo_' + i, from: secBy(au, from).id, to: secBy(au, to).id, type, note });
   const sym = { leads: '➔', contradicts: '⚡' }[type];
-  log({ category: 'reading_extraction', action: `Recorded how two concepts relate within ${name(d)}`, toVal: `${from} ${sym} ${to}`, detail: note });
+  log({ kind: 'within_study_link', category: 'reading_extraction', action: `Recorded how two concepts relate within ${name(d)}`, toVal: `${from} ${sym} ${to}`, detail: note });
 });
 
 // 5. The construct left out of every row, with the reason
 const left = secBy('Sato', 'Exhaustion is part of nursing');
 left.notTranslatedNote = 'Reviewer B’s reading of the same passage as “Fatigue as the price of the job”; kept for the team discussion rather than placed twice.';
-log({ category: 'translation_process', action: 'Noted why a 2nd Order construct was not translated into any 3rd Order row', detail: `${name(docBy('Sato'))} (p.${left.page}): ${left.note}`, toVal: left.notTranslatedNote });
+log({ kind: 'not_translated', category: 'translation_process', action: 'Noted why a 2nd Order construct was not translated into any 3rd Order row', detail: `${name(docBy('Sato'))} (p.${left.page}): ${left.note}`, toVal: left.notTranslatedNote });
 
 // 6. CASP 2024: judgement and reason for each question, and the CASP appraisal summary (never a score)
 const Y = 'yes', N = 'no', C = 'cant_tell';
@@ -104,10 +104,11 @@ for (const [au, v] of Object.entries(casp)) {
   d.appraisalTool = 'CASP';
   d.appraisalItems = { CASP: Object.fromEntries(v.a.map(([a, note], i) => ['q' + (i + 1), { a, note }])) };
   d.appraisalSummary = { CASP: v.sum };
-  log({ category: 'context_appraisal', action: `Appraisal (CASP) for ${name(d)}: judgement and reason recorded for each of the 10 questions`,
+  log({ kind: 'appraisal', category: 'context_appraisal', action: `Appraisal (CASP) for ${name(d)}: judgement and reason recorded for each of the 10 questions`,
     detail: 'CASP Checklist: For Qualitative Research (2024). Judgements are recorded with reasons and not added up into a score.' });
 }
 
 data.logs = [...logs.reverse(), ...data.logs].sort((x, y) => (y.timestamp || 0) - (x.timestamp || 0));
 fs.writeFileSync(out, JSON.stringify(data, null, 2));
+if (logs.length !== EXAMPLE_ENTRIES) throw new Error(`EXAMPLE_ENTRIES is ${EXAMPLE_ENTRIES}, but ${logs.length} entries were added: update it`);
 console.log(`enriched demo written to ${out}: ${logs.length} audit entries added`);

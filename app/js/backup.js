@@ -14,6 +14,7 @@ function backupTimestamp(d = new Date()) {
 
 document.getElementById('backupJsonBtn').addEventListener('click', async () => {
   await flushAllPendingSaves(); // a text typed just now (and its audit entry) belongs in the backup
+  await checkProjectIntegrity({ beforeBackup: true }); // a link that points at nothing is offered for repair first
   const payload = {
     version: DB_VERSION,
     formatVersion: PROJECT_FORMAT,

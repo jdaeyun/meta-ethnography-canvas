@@ -41,7 +41,7 @@ const LOG_KINDS = {
   row_merge: { key: true }, row_split: { key: true }, row_undo: { key: true }, seed_choice: { key: true }, seed_confirm: { key: true },
   aspect_use: { key: true }, map_relation: { key: true }, team_model: { key: true }, peer_relations: { key: true },
   order_strategy: { key: true }, study_order: { key: true }, study_remove: { key: true }, study_restore: { key: true }, baseline_rows: { key: true },
-  order_difference: { key: true }, peer_set_aside: { key: true }, peer_row_import: { key: true }, reviewer_bulk: { key: true }, peer_placement: { key: true }, project_setup: { key: true }, restore: { key: true },
+  order_difference: { key: true }, peer_set_aside: { key: true }, peer_row_import: { key: true }, reviewer_bulk: { key: true }, peer_placement: { key: true }, project_setup: { key: true }, restore: { key: true }, integrity_repair: { key: true }, peer_row_match: { key: true },
   empty_cell: { routine: true }, // empty-cell statuses are shown in Table 2b
   undo_placement: { routine: true }
 };
@@ -498,6 +498,40 @@ function placementOpsFor(project, annos) {
   return [...rows.values()].map(r => ({ store: 'clusters', put: r }));
 }
 
+// ======================= What a write changed, for the one redraw after it (core.js commitOps → app.js redrawAfterWrites) ========
+// Worked out from the ops before they are applied, so a construct that leaves a row names that row too. rows: the 3rd order
+// rows whose content changes; docs: the studies whose records or constructs change (studies: whose own record); structure: rows or studies added,
+// removed or put in another order (the matrix is laid out again, not row by row); loa / logs: the project record, the trail.
+/** @param {any} project @param {DbOp[]} ops */
+function affectedByOps(project, ops) {
+  const out = { rows: new Set(), docs: new Set(), studies: new Set(), annotations: new Set(), structure: false, loa: false, logs: false };
+  const rowsOf = a => (a && Array.isArray(a.clusterIds) ? a.clusterIds : []);
+  const find = (list, id) => (list || []).find(r => r && r.id === id) || null;
+  for (const o of ops) {
+    const id = 'del' in o ? o.del : (o.put && (o.store === 'meta' ? 'loa_main' : o.put.id));
+    if (o.store === 'meta') { out.loa = true; continue; }
+    if (o.store === 'logs') { out.logs = true; continue; }
+    if (o.store === 'annotations') {
+      out.annotations.add(id);
+      const cur = find(project.annotations, id), next = 'del' in o ? null : o.put;
+      [cur, next].forEach(a => { if (a) { out.docs.add(a.docId); rowsOf(a).forEach(r => out.rows.add(r)); } });
+      continue;
+    }
+    if (o.store === 'clusters') {
+      out.rows.add(id);
+      const cur = find(project.clusters, id);
+      if (!cur || 'del' in o || (o.put && cur.order !== o.put.order)) out.structure = true;
+      continue;
+    }
+    if (o.store === 'docs') {
+      out.docs.add(id); out.studies.add(id);
+      const cur = find(project.docs, id);
+      if (!cur || 'del' in o || (o.put && (cur.order !== o.put.order || cur.hidden !== o.put.hidden))) out.structure = true;
+    }
+  }
+  return out;
+}
+
 // ======================= Undo of a change: put back what it changed that is still as it left it =======================
 // Most undoable operations are recorded as a change: each record they touched, as it was before (null = it did not exist)
 // and as they left it (null = they deleted it). Undo works out the way back from those two against the project as it is
@@ -675,6 +709,31 @@ function tidyRefsOps(project, ops) {
     if (keep.length !== loa.links.length) { note('meta', 'loa_main', 'a map relation to a row deleted since', 'a map relation to a row this undo removes'); edit('meta', 'loa_main').links = keep; }
   }
   return { ops: out, dropped: [...new Set(dropped)] };
+}
+
+// ======================= The project checked while it is in use (app.js: start-up and before a backup) =======================
+// The writes that bring a project back into line with checkInvariants(), worked out on copies as a restore does: every record
+// passed through tidyRefsOps(), and only the records that change are written. Returns null when the project keeps its rules;
+// otherwise { problems: the violations found, ops, dropped: what the repair takes away (in words), remaining: the violations a
+// repair cannot mend (e.g. an id used twice) }.
+/** @param {any} project */
+function planIntegrityRepair(project) {
+  const problems = checkInvariants(project);
+  if (!problems.length) return null;
+  /** @type {DbOp[]} */
+  const all = [
+    ...(project.docs || []).map(r => ({ store: 'docs', put: r })),
+    ...(project.annotations || []).map(r => ({ store: 'annotations', put: r })),
+    ...(project.clusters || []).map(r => ({ store: 'clusters', put: r })),
+    { store: 'meta', put: { ...(project.loa || {}), id: 'loa_main' } }
+  ];
+  const tidy = tidyRefsOps(project, all);
+  const before = new Map(all.map(o => [o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id), stableJson(o.put)]));
+  const ops = tidy.ops.filter(o => !('del' in o) && before.get(o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id)) !== stableJson(o.put));
+  // (on copies: applyOps keeps a record's object and replaces its content)
+  const after = deepCopy({ docs: project.docs || [], annotations: project.annotations || [], clusters: project.clusters || [], logs: [], loa: project.loa || {} });
+  applyOps(after, deepCopy(ops));
+  return { problems, ops, dropped: tidy.dropped, remaining: checkInvariants(after) };
 }
 
 // ======================= Operations: one change each, worked out on the project (run by runOperation, undo-audit.js) =======================
@@ -1565,14 +1624,15 @@ function opPeerPlacement(project, { peerRowId, rowId, peerReviewer, peerTitle })
 function sameRowTitle(a, b) { return !!(a && b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase()); }
 // The other reviewer's row id → the row here: same id, else same title (the rule that shows "✓ Already in Matrix"); a local
 // row id the peer's file also uses maps to itself
-/** @param {any} project @param {any[]} peerClusters @returns {Record<string, string>} */
-function peerRowMapOf(project, peerClusters) {
+// confirmed: peer row id → row here, as the reviewer confirmed it in this comparison (suggestPeerRowMatches); it comes first
+/** @param {any} project @param {any[]} peerClusters @param {Record<string, string>} [confirmed] @returns {Record<string, string>} */
+function peerRowMapOf(project, peerClusters, confirmed = {}) {
   const rows = project.clusters || [];
   /** @type {Record<string, string>} */
   const map = {};
   (peerClusters || []).forEach(pc => {
     if (!pc) return;
-    const local = rows.find(c => c.id === pc.id) || rows.find(c => sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle));
+    const local = (confirmed[pc.id] && rows.find(c => c.id === confirmed[pc.id])) || rows.find(c => c.id === pc.id) || rows.find(c => sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle));
     if (local) map[pc.id] = local.id;
   });
   rows.forEach(c => { if (!map[c.id]) map[c.id] = c.id; });
@@ -1594,8 +1654,8 @@ function peerStudyStub(project, { peerDoc, docMap }, h) {
 // along in the same transaction: the peer's quotes of this study waiting for this construct, and a within-study relationship
 // waiting for it (attachWaitingConceptLinks). Its placements do in the rows what placing does (placementOpsFor). newId: an id
 // when the peer's is taken or unsafe. Returns also id (the construct's id here) and peerId (its id in the peer's file).
-/** @param {any} project @param {{ peerAnno: any, docId: string, status: string, peerReviewer: string, annoMap?: Record<string, string>, peerClusters?: any[], newId: () => string }} a @param {OpNames} h @returns {(OpResult & { id: string, peerId: string }) | null} */
-function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer, annoMap = {}, peerClusters = [], newId }, h) {
+/** @param {any} project @param {{ peerAnno: any, docId: string, status: string, peerReviewer: string, annoMap?: Record<string, string>, peerClusters?: any[], confirmedRows?: Record<string, string>, newId: () => string }} a @param {OpNames} h @returns {(OpResult & { id: string, peerId: string }) | null} */
+function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer, annoMap = {}, peerClusters = [], confirmedRows = {}, newId }, h) {
   const targetDoc = (project.docs || []).find(d => d.id === docId);
   if (!peerAnno || !targetDoc) return null;
   const raw = deepCopy(peerAnno);
@@ -1613,7 +1673,7 @@ function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer,
     if (waiting.length) raw._peerParentIds = waiting; else delete raw._peerParentIds;
   }
   if (Array.isArray(raw.clusterIds)) {
-    const rowMap = peerRowMapOf(project, peerClusters);
+    const rowMap = peerRowMapOf(project, peerClusters, confirmedRows);
     /** @type {Record<string, any>} */
     const waitingRows = {};
     raw.clusterIds.forEach(id => {
@@ -1663,6 +1723,48 @@ function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer,
       action: `Imported Peer Construct from @${peerReviewer} as ${label} (${h.docName(docId) || 'Study'}, p.${imported.page})`,
       detail: `"${String(imported.text || '').slice(0, 80)}..."`,
       toVal: `${imported.type === 'second_order' ? '2nd Order' : '1st Order'} [${label}]` }]
+  };
+}
+
+// The other reviewer's rows that are not here by id or title (renamed, or worded differently): the rows here that hold the same
+// constructs, by the pairs of constructs worked out in the comparison (annoMap: peer construct id → id here). Only candidates:
+// that two rows are the same interpretation is the reviewer's reading, confirmed with opConfirmPeerRow. Returns, per such peer
+// row, up to two rows here with the number of its constructs they share ({ peerRowId, candidates: [{ rowId, shared, peerCount,
+// localCount }] }), best first.
+/** @param {any} project @param {{ peerClusters: any[], peerAnnotations: any[], annoMap: Record<string, string>, confirmed?: Record<string, string> }} a */
+function suggestPeerRowMatches(project, { peerClusters, peerAnnotations, annoMap, confirmed = {} }) {
+  const rowMap = peerRowMapOf(project, peerClusters, confirmed);
+  const out = [];
+  (peerClusters || []).forEach(pc => {
+    if (!pc || rowMap[pc.id]) return;
+    const mine = (peerAnnotations || []).filter(a => a && a.type === 'second_order' && (a.clusterIds || []).includes(pc.id));
+    const counts = new Map();
+    mine.forEach(a => {
+      const here = secOf(project, annoMap[a.id]);
+      ((here && here.clusterIds) || []).forEach(rid => counts.set(rid, (counts.get(rid) || 0) + 1));
+    });
+    const candidates = [...counts.entries()].filter(([rid]) => rowOf(project, rid)).map(([rowId, shared]) => ({
+      rowId, shared, peerCount: mine.length,
+      localCount: (project.annotations || []).filter(a => a.type === 'second_order' && (a.clusterIds || []).includes(rowId)).length
+    })).sort((x, y) => (y.shared - x.shared) || (y.shared / (x.peerCount + y.localCount - y.shared) - x.shared / (x.peerCount + x.localCount - x.shared)) || String(x.rowId).localeCompare(String(y.rowId)))
+      .slice(0, 2);
+    if (candidates.length) out.push({ peerRowId: pc.id, candidates });
+  });
+  return out;
+}
+// The reviewer reads a row of the other reviewer's file as the same interpretation as a row here (a suggestion confirmed):
+// the constructs that were waiting for that row are placed in the row here, with the peer's judgements and notes, and the
+// reading is entered in the trail (with the number of constructs the two rows share)
+/** @param {any} project @param {{ peerRowId: string, peerTitle: string, rowId: string, peerReviewer: string, shared: number }} a @returns {OpResult | null} */
+function opConfirmPeerRow(project, { peerRowId, peerTitle, rowId, peerReviewer, shared }) {
+  const row = rowOf(project, rowId);
+  if (!row) return null;
+  const waiting = peerRowPlacementOps(project, peerRowId, rowId);
+  return {
+    ops: waiting.ops,
+    entries: [{ kind: 'peer_row_match', clusterIds: [rowId], category: 'concordance',
+      action: `Read @${peerReviewer}'s row "${peerTitle || '(Untitled)'}" as the same interpretation as "${rowName(row)}"`,
+      detail: `The two rows share ${shared} construct(s).` + (waiting.count ? ` ${waiting.count} construct(s) imported from @${peerReviewer} were placed in this row, with their judgements and cell notes.` : '') }]
   };
 }
 
@@ -2111,10 +2213,20 @@ function stableJson(v) {
 function sameRecord(a, b) { return stableJson(a) === stableJson(b); }
 
 // ======================= Similarity of two readers' extracts (compare.js) =======================
-function computeTextSimilarity(strA, strB) {
-  const clean = s => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const a = clean(strA);
-  const b = clean(strB);
+// The features of one text, worked out once (Compare compares every extract of a study with every other one): its cleaned
+// form, its words and its character bigrams.
+/** @param {any} str */
+function textFeatures(str) {
+  const clean = String(str || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const words = new Set(clean ? clean.split(/\s+/).filter(w => w.length >= 2) : []);
+  const noSpace = clean.replace(/\s+/g, '');
+  const bigrams = new Set();
+  for (let i = 0; i < noSpace.length - 1; i++) bigrams.add(noSpace.slice(i, i + 2));
+  return { clean, wordCount: clean ? clean.split(/\s+/).length : 0, words, bigrams };
+}
+/** @param {ReturnType<typeof textFeatures>} fa @param {ReturnType<typeof textFeatures>} fb */
+function similarityOfFeatures(fa, fb) {
+  const a = fa.clean, b = fb.clean;
   if (!a || !b) return 0;
   if (a === b) return 1.0;
   if (a.includes(b) || b.includes(a)) {
@@ -2122,40 +2234,100 @@ function computeTextSimilarity(strA, strB) {
     // passage of its own (8+ words, or 40% of the longer): a short phrase occurs in many unrelated quotes.
     const minLen = Math.min(a.length, b.length);
     const maxLen = Math.max(a.length, b.length);
-    const shorter = a.length <= b.length ? a : b;
-    const shortWords = shorter.split(/\s+/).length;
+    const shortWords = a.length <= b.length ? fa.wordCount : fb.wordCount;
     const unspaced = shortWords === 1 && minLen >= 20; // Japanese / Chinese text has no spaces: count characters instead
     if (minLen > 12 && (shortWords >= 8 || unspaced || minLen / maxLen >= 0.4)) return Math.max(0.78, minLen / maxLen);
   }
   // Word token overlap (including 2-char clinical/regional abbreviations like RN, UK, IV, ED)
-  const wordsA = new Set(a.split(/\s+/).filter(w => w.length >= 2));
-  const wordsB = new Set(b.split(/\s+/).filter(w => w.length >= 2));
   let wordScore = 0;
-  if (wordsA.size > 0 && wordsB.size > 0) {
+  if (fa.words.size > 0 && fb.words.size > 0) {
     let inter = 0;
-    wordsA.forEach(w => { if (wordsB.has(w)) inter++; });
+    fa.words.forEach(w => { if (fb.words.has(w)) inter++; });
     // Dice, like the bigrams. The overlap with the shorter passage (inter / min) is used only when that passage is long
     // enough to mean something: two readers selecting overlapping stretches of the same paragraph should still pair, but a
     // two-word fragment ("moral distress") must not "match" any long quote that happens to contain both words.
-    const minSize = Math.min(wordsA.size, wordsB.size);
-    const dice = (2 * inter) / (wordsA.size + wordsB.size);
+    const minSize = Math.min(fa.words.size, fb.words.size);
+    const dice = (2 * inter) / (fa.words.size + fb.words.size);
     wordScore = minSize >= 8 ? Math.max(dice, inter / minSize) : dice;
   }
-  // Character bigram overlap (handles CJK/Japanese text without spaces and minor OCR/hyphenation diffs)
-  const noSpaceA = a.replace(/\s+/g, '');
-  const noSpaceB = b.replace(/\s+/g, '');
+  // Character bigram overlap (handles CJK/Japanese text without spaces and minor OCR/hyphenation diffs); Dice: normalising
+  // by the shorter string alone let short fragments "match" unrelated long quotes
   let bigramScore = 0;
-  if (noSpaceA.length >= 2 && noSpaceB.length >= 2) {
-    const bgA = new Set();
-    const bgB = new Set();
-    for (let i = 0; i < noSpaceA.length - 1; i++) bgA.add(noSpaceA.slice(i, i + 2));
-    for (let i = 0; i < noSpaceB.length - 1; i++) bgB.add(noSpaceB.slice(i, i + 2));
+  if (fa.bigrams.size > 0 && fb.bigrams.size > 0) {
     let bgInter = 0;
-    bgA.forEach(g => { if (bgB.has(g)) bgInter++; });
-    // Dice coefficient: normalising by the shorter string alone let short fragments "match" unrelated long quotes
-    bigramScore = (2 * bgInter) / (bgA.size + bgB.size);
+    fa.bigrams.forEach(g => { if (fb.bigrams.has(g)) bgInter++; });
+    bigramScore = (2 * bgInter) / (fa.bigrams.size + fb.bigrams.size);
   }
   return Math.max(wordScore, bigramScore);
+}
+/** @param {any} strA @param {any} strB */
+function computeTextSimilarity(strA, strB) { return similarityOfFeatures(textFeatures(strA), textFeatures(strB)); }
+
+// How far two highlights of the same PDF cover the same place (rectsMap: page → rects in page fractions { left, top, width,
+// height }). 0 = apart; 1 = the same place. Two selections of one passage with slightly different spans overlap a lot; a
+// short phrase inside a long passage covers only part of it, and counts as the same place only if it is at least a quarter
+// of its size (as for text: a fragment is not the passage).
+/** @param {any} mapA @param {any} mapB */
+function highlightOverlap(mapA, mapB) {
+  if (!mapA || !mapB || typeof mapA !== 'object' || typeof mapB !== 'object') return 0;
+  const area = r => Math.max(0, Number(r.width) || 0) * Math.max(0, Number(r.height) || 0);
+  let areaA = 0, areaB = 0, inter = 0;
+  Object.values(mapA).forEach(list => (Array.isArray(list) ? list : []).forEach(r => { areaA += area(r); }));
+  Object.values(mapB).forEach(list => (Array.isArray(list) ? list : []).forEach(r => { areaB += area(r); }));
+  Object.keys(mapA).forEach(page => {
+    const la = Array.isArray(mapA[page]) ? mapA[page] : [], lb = Array.isArray(mapB[page]) ? mapB[page] : [];
+    la.forEach(r => lb.forEach(q => {
+      const w = Math.min(r.left + r.width, q.left + q.width) - Math.max(r.left, q.left);
+      const h = Math.min(r.top + r.height, q.top + q.height) - Math.max(r.top, q.top);
+      if (w > 0 && h > 0) inter += w * h;
+    }));
+  });
+  if (!areaA || !areaB || !inter) return 0;
+  const iou = inter / (areaA + areaB - inter);
+  const contained = inter / Math.min(areaA, areaB), ratio = Math.min(areaA, areaB) / Math.max(areaA, areaB);
+  return Math.min(1, Math.max(iou, contained >= 0.8 && ratio >= 0.25 ? 0.6 : 0));
+}
+
+// Which of the other reviewer's extracts is which of mine, over the whole file, best pairs first (taking the peer's items one by
+// one would let an early item claim a local one that fits a later item better, so the result would depend on the order of the
+// file). Only within the same study and of the same kind. Basis, strongest first: the same record (id); the same place in the
+// identical PDF (samePdf: local study ids whose file is the peer's file, by fingerprint); similar wording. Returns
+// [{ pi, li, score, basis }] (indexes into peerAnnos / localAnnos; score 0..1 for display).
+/** @param {any[]} localAnnos @param {any[]} peerAnnos @param {Record<string, string>} docMap @param {Set<string>} samePdf */
+function matchPeerAnnotations(localAnnos, peerAnnos, docMap, samePdf) {
+  const strip = a => {
+    const t = String(a.text || '');
+    if (a.origin !== 'wrapped_first_order') return t;
+    return t.replace(/^\[Concept derived from 1st Order Quote[^\]]*\]:\s*/, '').replace(/^["“”]+|["“”]+$/g, '');
+  };
+  const byKey = new Map();
+  localAnnos.forEach((a, li) => { const k = a.docId + '|' + a.type; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(li); });
+  const feats = new Map();
+  const featOf = (side, i, a) => { const k = side + i; if (!feats.has(k)) feats.set(k, textFeatures(strip(a))); return feats.get(k); };
+  const cands = [];
+  peerAnnos.forEach((p, pi) => {
+    const ld = docMap[p.docId];
+    if (!ld) return;
+    (byKey.get(ld + '|' + p.type) || []).forEach(li => {
+      const l = localAnnos[li];
+      let score = 0, basis = 'text';
+      if (l.id === p.id) { score = 2; basis = 'id'; }
+      else {
+        const pos = samePdf.has(ld) ? highlightOverlap(l.rectsMap, p.rectsMap) : 0;
+        if (pos >= 0.3) { score = 1 + pos; basis = 'position'; }
+        else score = similarityOfFeatures(featOf('l', li, l), featOf('p', pi, p)) + (l.page === p.page ? 0.1 : 0);
+      }
+      if (score >= 0.55) cands.push({ pi, li, score, basis });
+    });
+  });
+  cands.sort((a, b) => (b.score - a.score) || (a.pi - b.pi) || (a.li - b.li));
+  const peerTaken = new Set(), localTaken = new Set(), out = [];
+  cands.forEach(c => {
+    if (peerTaken.has(c.pi) || localTaken.has(c.li)) return;
+    peerTaken.add(c.pi); localTaken.add(c.li);
+    out.push({ ...c, score: Math.min(1, c.basis === 'text' ? c.score : 1) });
+  });
+  return out;
 }
 
 // ======================= Line-of-argument map (loa.js) =======================
@@ -2183,10 +2355,15 @@ function flowColumnRanks(ids, links) {
   // Every directed relation (leads to, encompasses, is understood through) sets the columns, left to right; a model built only
   // of ⊃ or ≈ would otherwise stack every construct in one column
   const leads = links.filter(l => isDirectedLink(l.type));
-  // Drop back-edges (cycles) for ranking only
+  // Drop back-edges (cycles) for ranking only. The relations are walked in the order of the rows (ids), not in the order they
+  // were added: the same model always gets the same columns, and in a cycle the relation that runs back up the row order is
+  // the one left out of the ranking
+  const idx = new Map(ids.map((id, i) => [id, i]));
+  const at = id => (idx.has(id) ? /** @type {number} */ (idx.get(id)) : ids.length);
   const out = {}; ids.forEach(id => out[id] = []);
   const state3 = {}; const forward = new Set();
-  leads.forEach(l => out[l.from].push(l));
+  leads.forEach(l => { if (out[l.from]) out[l.from].push(l); });
+  ids.forEach(id => out[id].sort((a, b) => (at(a.to) - at(b.to)) || String(a.type).localeCompare(String(b.type)) || String(a.id).localeCompare(String(b.id))));
   const dfs = id => {
     state3[id] = 1;
     out[id].forEach(l => {
@@ -2206,7 +2383,8 @@ function flowColumnRanks(ids, links) {
   }
   // Constructs joined only by ⇄ / ⚡ sit in the same column as their partner, along a chain of any length (A → B ⇄ C ⇄ D)
   const placed = new Set(leads.flatMap(l => [l.from, l.to]));
-  const loose = links.filter(l => !isDirectedLink(l.type));
+  const loose = links.filter(l => !isDirectedLink(l.type))
+    .sort((a, b) => (Math.min(at(a.from), at(a.to)) - Math.min(at(b.from), at(b.to))) || (Math.max(at(a.from), at(a.to)) - Math.max(at(b.from), at(b.to))) || String(a.id).localeCompare(String(b.id)));
   for (let moved = true; moved;) {
     moved = false;
     loose.forEach(l => {

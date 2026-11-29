@@ -38,13 +38,7 @@ document.getElementById('peerJsonFileInput').addEventListener('change', async e 
   e.target.value = '';
 });
 
-// A reviewer-wrapped 1st-order quote stores '[Concept derived from 1st Order Quote, p.N]: "quote"'.
-// Compare on the quote body only, so it can match another reviewer's direct 2nd-order extraction of the same passage.
-function stripWrapPrefix(anno) {
-  const t = String(anno.text || '');
-  if (anno.origin !== 'wrapped_first_order') return t;
-  return t.replace(/^\[Concept derived from 1st Order Quote[^\]]*\]:\s*/, '').replace(/^["“”]+|["“”]+$/g, '');
-}
+// (A reviewer-wrapped quote is compared by the quote itself: matchPeerAnnotations, logic.js)
 
 // ---- Which of the peer's studies is which of mine ----
 // Certain: same id, identical file (sha256), same DOI, same file name, same title. Same first author + year is only a
@@ -86,35 +80,26 @@ function peerDocSuggestions(pDoc, cmp) {
     .sort((a, b) => b.score - a.score);
 }
 
-// ---- Which of the peer's constructs is which of mine: best pairs first, over the whole file ----
-// (Taking the peer's items one by one would let an early item claim a local construct that fits a later one better,
-// so the result would depend on the order of the peer's file.)
+// ---- Which of the peer's constructs is which of mine (matchPeerAnnotations, logic.js): best pairs first, over the whole file;
+// the same place in the identical PDF before similar wording ----
 function computePeerAnnotationMatches(cmp) {
   const { peerData, docMapPeerToLocal } = cmp;
-  const localBy = new Map();
-  state.annotations.forEach(a => { const k = a.docId + '|' + a.type; if (!localBy.has(k)) localBy.set(k, []); localBy.get(k).push(a); });
-  const cands = [];
-  peerData.annotations.forEach((pAnno, pi) => {
-    const ld = docMapPeerToLocal[pAnno.docId];
-    if (!ld) return;
-    (localBy.get(ld + '|' + pAnno.type) || []).forEach((cand, li) => {
-      const score = cand.id === pAnno.id ? 2 : computeTextSimilarity(stripWrapPrefix(cand), stripWrapPrefix(pAnno)) + (cand.page === pAnno.page ? 0.1 : 0);
-      if (score >= 0.55) cands.push({ pi, li, cand, score });
-    });
+  // Local studies whose PDF is the peer's file (same fingerprint): there, a highlight's place says which passage it is
+  const samePdf = new Set();
+  peerData.docs.forEach(pd => {
+    const l = state.docs.find(d => d.id === docMapPeerToLocal[pd.id]);
+    if (l && l.sha256 && pd.sha256 && l.sha256 === pd.sha256) samePdf.add(l.id);
   });
-  cands.sort((a, b) => (b.score - a.score) || (a.pi - b.pi) || (a.li - b.li));
-  const peerTaken = new Map(), localTaken = new Set();
-  cands.forEach(c => {
-    if (peerTaken.has(c.pi) || localTaken.has(c.cand.id)) return;
-    peerTaken.set(c.pi, c); localTaken.add(c.cand.id);
-  });
+  const pairs = matchPeerAnnotations(state.annotations, peerData.annotations, docMapPeerToLocal, samePdf);
+  const byPeer = new Map(pairs.map(m => [m.pi, m]));
+  const localTaken = new Set(pairs.map(m => state.annotations[m.li].id));
   cmp.matchedPairs = [];
   cmp.peerOnlyAnnos = [];
   peerData.annotations.forEach((pAnno, pi) => {
     const ld = docMapPeerToLocal[pAnno.docId];
-    const m = peerTaken.get(pi);
+    const m = byPeer.get(pi);
     if (m) {
-      cmp.matchedPairs.push({ pi, localAnno: m.cand, peerAnno: pAnno, similarity: Math.min(100, Math.round(m.score * 100)), doc: state.docs.find(d => d.id === ld) });
+      cmp.matchedPairs.push({ pi, localAnno: state.annotations[m.li], peerAnno: pAnno, similarity: Math.round(m.score * 100), basis: m.basis, doc: state.docs.find(d => d.id === ld) });
     } else {
       cmp.peerOnlyAnnos.push({ pi, peerAnno: pAnno, localDocId: ld || null, doc: ld ? state.docs.find(d => d.id === ld) : undefined, peerDoc: peerData.docs.find(d => d.id === pAnno.docId) });
     }
@@ -413,6 +398,7 @@ function renderComparisonTabContent() {
           <div class="flex items-center space-x-2 text-xs">
             ${differs ? '<span class="bg-amber-500 text-white font-bold px-2 py-0.5 rounded">◇ Read differently</span>' : '<span class="text-slate-400 px-1">✓ Matched</span>'}
             <span class="font-bold text-slate-800">${escapeHtml(dName)} (p.${escapeHtml(l.page)})</span>
+            <span class="text-[11px] text-slate-400" title="Why these two were paired">${pair.basis === 'position' ? 'paired by the same highlighted place' : pair.basis === 'id' ? 'paired as the same record' : `paired by similar wording (${pair.similarity}%)`}</span>
             <span class="text-xs text-slate-500">${l.type === 'second_order' ? '🟩 2nd Order' : '🟦 1st Order'}</span>
           </div>
           <div class="flex items-center space-x-2">
@@ -538,8 +524,14 @@ function renderComparisonTabContent() {
     if (peerClusters.length === 0) {
       clList.innerHTML = `<div class="text-xs text-slate-400">No 3rd order rows in the other reviewer's file.</div>`;
     } else {
+      // A row of theirs that is not here by id or title: the rows here that hold the same constructs, offered as candidates
+      // (that they are the same interpretation is the reviewer's reading: suggestPeerRowMatches, logic.js)
+      const confirmed = cmp.confirmedRows || {};
+      const suggested = new Map(suggestPeerRowMatches(state, { peerClusters, peerAnnotations: cmp.peerData.annotations, annoMap: peerAnnoMap(cmp), confirmed })
+        .map(x => [x.peerRowId, x.candidates]));
       peerClusters.forEach((pc, ci) => {
-        const exists = state.clusters.find(c => c.id === pc.id || sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle));
+        const exists = state.clusters.find(c => c.id === confirmed[pc.id]) || state.clusters.find(c => c.id === pc.id || sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle));
+        const candidates = exists ? [] : (suggested.get(pc.id) || []);
         const row = document.createElement('div');
         row.className = 'p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between text-xs';
         row.dataset.peerRow = String(ci);
@@ -548,9 +540,13 @@ function renderComparisonTabContent() {
             <div class="font-bold text-slate-800">${escapeHtml(pc.thirdOrderTitle || '(Untitled Row)')} <span class="text-xs font-normal text-slate-500">CERQual: ${escapeHtml(pc.cerqualConfidence || 'Not assessed')}</span></div>
             ${pc.translationSummary ? `<div class="text-[13px] text-emerald-800 mt-0.5"><b>A · Translation:</b> ${escapeHtml(pc.translationSummary)}</div>` : ''}
             <div class="text-[13px] text-slate-600 mt-0.5">${pc.translationSummary ? '<b>B · 3rd order:</b> ' : ''}${escapeHtml(pc.synthesisNote || '-')}</div>
+            ${candidates.map(c => { const here = state.clusters.find(x => x.id === c.rowId); return `<div class="peer-row-candidate mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-slate-600">
+              <span>Holds ${c.shared} of its ${c.peerCount} construct(s), as does your row <b>${escapeHtml(clusterLabel(here))}</b>.</span>
+              <button type="button" data-action="row-same" data-row-id="${escapeHtml(c.rowId)}" class="px-2 py-0.5 bg-white border border-purple-300 text-purple-800 rounded cursor-pointer hover:bg-purple-50" title="You read the two rows as the same interpretation: the constructs imported from this reviewer that wait for their row are placed in yours (logged)">Read as the same row</button>
+            </div>`; }).join('')}
           </div>
           ${exists
-            ? `<span class="text-[13px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded border border-emerald-200">✓ Already in Matrix</span>`
+            ? `<span class="text-[13px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded border border-emerald-200">${confirmed[pc.id] ? `✓ Read as your row "${escapeHtml(clusterLabel(exists))}"` : '✓ Already in Matrix'}</span>`
             : `<button type="button" data-action="import-row" class="imp-cl px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded cursor-pointer">+ Import Row</button>`}
         `;
         clList.appendChild(row);
@@ -639,12 +635,11 @@ const COMPARE_ACTIONS = {
   'import-all': async ({ cmp, el }) => {
     if (!cmp || el.disabled) return;
     el.disabled = true;
+    // (the views are drawn once, after the last import: holdRedraw, core.js)
     try {
-      for (const item of [...cmp.peerOnlyAnnos]) await importPeerConstruct(item, 'discuss', { redraw: false });
+      await holdRedraw(async () => { for (const item of [...cmp.peerOnlyAnnos]) await importPeerConstruct(item, 'discuss'); });
     } finally {
       el.disabled = false;
-      renderHighlights();
-      updateSidebar();
       renderComparisonDashboard();
     }
   },
@@ -678,7 +673,6 @@ const COMPARE_ACTIONS = {
     await setConstructTeamStatus(l, 'discuss', note, {
       action: `Flagged for discussion: a construct only @${state.reviewerId} extracted, not in @${cmp.peerReviewer}'s file (${getDisplayName(doc)}, p.${l.page})`
     });
-    updateSidebar();
     renderComparisonDashboard();
   },
   // ---- Read differently / aligned ----
@@ -686,7 +680,6 @@ const COMPARE_ACTIONS = {
     if (!cmp || !l || !p) return;
     await mergePeerAuditLogs();
     await runOperation(opProvisionalAgreement(state, { secId: l.id, peerNote: p.note, peerReviewer: cmp.peerReviewer }, OP_NAMES));
-    updateSidebar();
     renderComparisonDashboard();
   },
   // ---- 3rd Order, Model & Logs ----
@@ -715,7 +708,7 @@ const COMPARE_ACTIONS = {
     const newId = () => 'lk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const before = (state.loa.links || []).length;
     const r = opImportPeerRelations(state, { peerLinks: peerModel.links, peerReviewer: cmp.peerReviewer, newId });
-    if (await runOperation(r)) renderLoaMap();
+    await runOperation(r);
     const added = (state.loa.links || []).length - before;
     const skipped = (peerModel.links || []).length - added;
     showSnackbar(`Imported ${added} relation(s).${skipped ? ` ${skipped} not added (already here, or rows not found here by title — import those rows first).` : ''}`);
@@ -726,8 +719,18 @@ const COMPARE_ACTIONS = {
     const added = await mergePeerAuditLogs();
     showSnackbar(added ? `Merged ${added} new audit trail entries from @${cmp.peerReviewer}!` : `Nothing new to merge: @${cmp.peerReviewer}'s audit trail entries are already in your trail.`);
   },
+  // The reviewer reads a row of theirs as the same interpretation as a row here (a candidate confirmed): opConfirmPeerRow
+  'row-same': async ({ cmp, peerRow: pc, el }) => {
+    const local = cmp && pc && state.clusters.find(c => c.id === el.dataset.rowId);
+    if (!local) return;
+    const cand = (suggestPeerRowMatches(state, { peerClusters: cmp.peerData.clusters || [], peerAnnotations: cmp.peerData.annotations, annoMap: peerAnnoMap(cmp), confirmed: cmp.confirmedRows || {} })
+      .find(x => x.peerRowId === pc.id) || { candidates: [] }).candidates.find(c => c.rowId === local.id);
+    if (!(await runOperation(opConfirmPeerRow(state, { peerRowId: pc.id, peerTitle: pc.thirdOrderTitle, rowId: local.id, peerReviewer: cmp.peerReviewer, shared: cand ? cand.shared : 0 })))) return;
+    (cmp.confirmedRows = cmp.confirmedRows || {})[pc.id] = local.id;
+    renderComparisonTabContent();
+  },
   'import-row': async ({ cmp, peerRow: pc }) => {
-    if (!cmp || !pc || state.clusters.some(c => c.id === pc.id || sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle))) return; // here already (a second click)
+    if (!cmp || !pc || (cmp.confirmedRows || {})[pc.id] || state.clusters.some(c => c.id === pc.id || sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle))) return; // here already (a second click)
     await mergePeerAuditLogs();
     // The peer's study ids become the local ones wherever the row names a study (remapRowDocIds: its base, empty-cell
     // records, re-reading note); an unmatched one stays as is, so it applies if that study is added later with that id
@@ -835,14 +838,14 @@ function peerAnnoMap(cmp) {
   }
   return cmp.peerToLocalAnnoId;
 }
-async function importPeerConstruct(item, status, { redraw = true } = {}) {
+async function importPeerConstruct(item, status) {
   const cmp = state.peerComparison;
   // Taken off the list at once, before any wait: a second click (or Import All running) finds it gone and adds nothing twice
   const at = cmp.peerOnlyAnnos.indexOf(item);
   if (at < 0) return;
   cmp.peerOnlyAnnos.splice(at, 1);
   try {
-    await importPeerConstructNow(item, status, redraw);
+    await importPeerConstructNow(item, status);
   } catch (err) {
     cmp.peerOnlyAnnos.splice(Math.min(at, cmp.peerOnlyAnnos.length), 0, item); // not imported: it stays on the list
     throw err;
@@ -850,7 +853,7 @@ async function importPeerConstruct(item, status, { redraw = true } = {}) {
 }
 // The study and the construct: worked out in logic.js (peerStudyStub, opImportPeerConstruct: id mapping, links waiting on
 // both sides, what placing does in the rows), stored here
-async function importPeerConstructNow(item, status, redraw) {
+async function importPeerConstructNow(item, status) {
   await mergePeerAuditLogs();
   const cmp = state.peerComparison;
   // A study connected earlier in this session (by hand, or as a stub for an earlier import) is reused, never added twice
@@ -863,21 +866,15 @@ async function importPeerConstructNow(item, status, redraw) {
     cmp.unmatchedPeerDocs = cmp.unmatchedPeerDocs.filter(x => x.id !== item.peerDoc.id);
     cmp.matchedStudies.push({ localDoc: stub, peerDoc: item.peerDoc, how: 'added' });
     if (!state.loa.baselineDocId) await checkBaselineChange(); // into an empty project: the first study added becomes #1 (as in handleFiles)
-    renderStudyList();
   }
   if (!targetDocId) return;
 
   const r = opImportPeerConstruct(state, { peerAnno: item.peerAnno, docId: targetDocId, status, peerReviewer: cmp.peerReviewer,
-    annoMap: peerAnnoMap(cmp), peerClusters: cmp.peerData.clusters || [],
+    annoMap: peerAnnoMap(cmp), peerClusters: cmp.peerData.clusters || [], confirmedRows: cmp.confirmedRows || {},
     newId: () => 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }, OP_NAMES);
   if (!r) return;
   // (adds it to state.annotations; the rows, the waiting quotes and the study change as copies)
   await runOperation(r);
   peerAnnoMap(cmp)[r.peerId] = r.id;
   (cmp.importedPeerIds = cmp.importedPeerIds || {})[r.peerId] = r.id; // kept when the pairs are worked out again
-
-  if (redraw && state.activeDocId === targetDocId) {
-    renderHighlights();
-    updateSidebar();
-  }
 }

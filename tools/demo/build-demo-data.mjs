@@ -3,7 +3,7 @@
 // Usage: node tools/demo/build-demo-data.mjs <merged-backup.json> [app/demo]
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 const [,, src, dirArg] = process.argv; const dir = path.resolve(dirArg || 'app/demo');
-const NOTICE = 'AI-GENERATED FICTIONAL DEMO DATA. The four papers (PDFs in the same folder), their authors, participants, quotations and every note, theme and rating in this file were written by an AI for the Meta-Ethnography Canvas demo. They do not describe a real study. Not for citation or for use as evidence.';
+const NOTICE = 'AI-GENERATED FICTIONAL DEMO DATA. The four papers (PDFs in the same folder), their authors, participants, quotations and every note, interpretation and rating in this file were written by an AI for the Meta-Ethnography Canvas demo. They do not describe a real study. Not for citation or for use as evidence.';
 const data = JSON.parse(fs.readFileSync(src, 'utf8'));
 const out = { aiGenerated: true, notice: NOTICE, ...data };
 fs.writeFileSync(path.join(dir, 'AI-GENERATED_demo-project.json'), JSON.stringify(out, null, 2));

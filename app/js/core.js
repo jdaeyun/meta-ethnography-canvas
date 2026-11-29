@@ -163,7 +163,7 @@ function bindTextField(el, { get, set, record, save, log, after, onInput, delay 
     const prev = committed;
     const changed = next !== prev;
     // Only once it is stored is it the committed text (a refused write stays pending: tried again, and logged then)
-    await saveChange([record()], changed && log ? log(prev, next) : []);
+    await saveChange([record()], changed && log ? log(prev, next) : [], { redraw: false }); // (the box shows it already)
     committed = next; editing = false;
     if (changed && after) await after(prev, next);
   });
@@ -278,12 +278,35 @@ async function dbBatch(ops, { quiet = false } = {}) {
 // place, e.g. a study's position, moves it after). Callers may also have changed records in memory before (in place, as
 // before): writing that same object again changes nothing in memory.
 /** @param {DbOp[]} ops @param {{ quiet?: boolean }} [opts] */
-async function commitOps(ops, { quiet = false } = {}) {
+// redraw: false for a write whose view already shows it (a text box committing its own text); quiet writes (bookkeeping)
+// redraw nothing either. Otherwise what the write changed (affectedByOps, logic.js) is noted, and the views showing it are
+// drawn again once, after the writes of this turn (redrawAfterWrites, app.js): one place, instead of each handler.
+let pendingRedraw = null;
+async function commitOps(ops, { quiet = false, redraw = true } = {}) {
   if (!ops.length) return;
   if (ops.some(o => 'del' in o)) await flushAllPendingSaves({ running: false });
   await dbBatch(ops, { quiet });
+  const changed = redraw && !quiet ? affectedByOps(state, ops) : null; // (before the ops apply: the rows a construct leaves)
   applyOps(state, ops); // (logic.js)
   invalidateMatrixIndex();
+  if (changed) noteRedraw(changed);
+}
+// fn's writes are drawn once, when it has finished (e.g. a bulk import), instead of after each of them
+let redrawHeld = 0;
+async function holdRedraw(fn) {
+  redrawHeld++;
+  try { return await fn(); } finally {
+    redrawHeld--;
+    if (!redrawHeld && pendingRedraw) { const p = pendingRedraw; pendingRedraw = null; if (typeof redrawAfterWrites === 'function') redrawAfterWrites(p); }
+  }
+}
+function noteRedraw(c) {
+  if (!pendingRedraw) {
+    pendingRedraw = { rows: new Set(), docs: new Set(), studies: new Set(), annotations: new Set(), structure: false, loa: false, logs: false };
+    setTimeout(() => { if (redrawHeld || !pendingRedraw) return; const p = pendingRedraw; pendingRedraw = null; if (typeof redrawAfterWrites === 'function') redrawAfterWrites(p); }, 0);
+  }
+  ['rows', 'docs', 'studies', 'annotations'].forEach(k => c[k].forEach(x => pendingRedraw[k].add(x)));
+  ['structure', 'loa', 'logs'].forEach(k => { if (c[k]) pendingRedraw[k] = true; });
 }
 async function dbGet(store, key) {
   const db = await initDB();

@@ -276,6 +276,36 @@ await group('[Saving] Text edits are saved AND audit-logged even without blur (t
   await p.context().close();
 });
 
+await group('[Saving] The app checks the project\'s rules while in use: at start-up and before a backup', async () => {
+  const p = await openDemo();
+  // A link to something that is not there, as an older version or a half-done write could leave it
+  p.skipInvariants = true;
+  const breakIt = () => p.evaluate(async () => {
+    const sec = state.annotations.find(a => a.type === 'second_order' && a.clusterIds.length);
+    await dbPut('annotations', { ...sec, clusterIds: [...sec.clusterIds, 'row_not_here'], clusterRelations: { ...sec.clusterRelations, row_not_here: 'reciprocal' } });
+    await dbPut('meta', { ...state.loa, id: 'loa_main', links: [...(state.loa.links || []), { id: 'lk_dangling', from: state.clusters[0].id, to: 'row_not_here', type: 'leads' }] });
+    return sec.id;
+  });
+  const secId = await breakIt();
+  p.choiceAnswer = 'repair';
+  await p.reload(); await p.waitForFunction(() => typeof state !== 'undefined' && state.docs.length > 0); await settle(p);
+  const start = await p.evaluate(id => ({ problems: checkInvariants(state).length, placed: state.annotations.find(a => a.id === id).clusterIds.includes('row_not_here'),
+    logged: state.logs[0].kind === 'integrity_repair' && /pointed at missing records/.test(state.logs[0].action) }), secId);
+  check('at start-up, links to what is not there are offered for repair and removed (logged)', start.problems === 0 && !start.placed && start.logged, JSON.stringify(start));
+  // Before a backup: the same, and the file holds the repaired project
+  await p.evaluate(async () => {
+    const sec = state.annotations.find(a => a.type === 'second_order' && a.clusterIds.length);
+    await commitOps([{ store: 'annotations', put: { ...sec, clusterIds: [...sec.clusterIds, 'row_not_here_2'] } }]);
+  });
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backupJsonBtn')]);
+  const saved = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+  check('before a backup, the repair is offered and the backup holds the repaired project',
+    !saved.annotations.some(a => (a.clusterIds || []).includes('row_not_here_2')) && (await p.evaluate(() => checkInvariants(state).length)) === 0);
+  p.choiceAnswer = null; p.skipInvariants = false;
+  check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
+  await p.context().close();
+});
+
 await group('[Saving] Start-up does not wait for the browser to answer the request for persistent storage', async () => {
   // Firefox asks the user whether the site may keep its data, and navigator.storage.persist() waits for the answer: the
   // project must open meanwhile. Here the answer never comes.
@@ -1500,6 +1530,31 @@ await group('[Matrix] Row header: title and status always shown; row tools open 
 await group('[Matrix] Cases from earlier reviews', async () => {
   const p = await openDemo();
   {
+    // The views follow the writes (redrawAfterWrites): a change in one row draws that row again, not the others, and a row the
+    // reviewer is typing in is left as it is
+    await tab(p, 'matrix'); await settle(p);
+    const r = await p.evaluate(async () => {
+      const rows = [...document.querySelectorAll('#matrixTable tbody tr[data-cluster-id]')].filter(tr => tr.querySelector('.cluster-title'));
+      const [a, b] = rows;
+      const aId = a.dataset.clusterId, bTitle = b.querySelector('.cluster-title');
+      const aTd = a.firstElementChild;
+      await runOperation(opRowTeamStatus(state, { rowId: aId, status: 'discuss', note: 'redrawn from the write' }));
+      await __mecIdle();
+      const aNow = document.querySelector(`#matrixTable tr[data-cluster-id="${CSS.escape(aId)}"]`);
+      const rowRedrawn = aNow.firstElementChild !== aTd && aNow.textContent.includes('redrawn from the write');
+      const otherKept = bTitle.isConnected;
+      // Typing in a row: a write to it does not redraw it under the caret
+      const box = aNow.querySelector('.cluster-title'); box.focus();
+      await runOperation(opRowTeamStatus(state, { rowId: aId, status: 'agreed', note: 'while typing' }));
+      await __mecIdle();
+      const typingKept = box.isConnected && document.activeElement === box;
+      box.blur();
+      return { rowRedrawn, otherKept, typingKept };
+    });
+    check('a write draws again the row it changed, and only that row', r.rowRedrawn && r.otherKept, JSON.stringify(r));
+    check('a row the reviewer is typing in is not drawn again under the caret', r.typingKept, JSON.stringify(r));
+  }
+  {
     // Pool: opening "why not translated" by its summary does not leave the card undraggable
     await tab(p, 'matrix'); await settle(p);
     const dr = await p.evaluate(() => {
@@ -2660,12 +2715,41 @@ await group('[Compare] Compare: a study added from the peer brings its within-st
 await group('[Compare] Cases from earlier reviews', async () => {
   const p = await openDemo();
   {
+    // Their file holds my rows under other titles and ids (copies of my project): the rows are offered by the constructs both
+    // hold, and read as the same only when I confirm it; identical PDFs pair the extracts by the place they highlight
+    // (the PDFs' fingerprints are worked out a few seconds after start-up)
+    await p.waitForFunction(() => state.docs.length && state.docs.every(d => d.sha256), null, { timeout: 20000 });
+    const r = await p.evaluate(async () => {
+      const peer = JSON.parse(JSON.stringify({ docs: state.docs, annotations: state.annotations, clusters: state.clusters, logs: [], loa: state.loa, projectCode: state.projectCode, reviewerId: 'Peer' }));
+      const target = state.clusters.find(c => state.annotations.some(a => a.type === 'second_order' && a.clusterIds.includes(c.id)));
+      const pr = peer.clusters.find(c => c.id === target.id);
+      pr.id = 'peer_renamed_row'; pr.thirdOrderTitle = 'Worded differently by the other reviewer';
+      peer.annotations.forEach(a => { if (Array.isArray(a.clusterIds)) a.clusterIds = a.clusterIds.map(x => x === target.id ? 'peer_renamed_row' : x); });
+      peer.annotations.forEach(a => { a.id = 'peer_' + a.id; a.text = a.text + ' '; if (Array.isArray(a.parentIds)) a.parentIds = a.parentIds.map(x => 'peer_' + x); }); // other ids, the same places
+      document.getElementById('compareJsonModalBtn').click();
+      await processPeerJsonFile(new File([JSON.stringify(peer)], 'peer.json'));
+      const cmp = state.peerComparison;
+      const byPlace = cmp.matchedPairs.filter(m => m.basis === 'position').length;
+      setCompareTab('clusters_logs'); renderComparisonTabContent();
+      const btn = [...document.querySelectorAll('#peerClustersList [data-action="row-same"]')].find(b => b.dataset.rowId === target.id);
+      if (!btn) return { byPlace, offered: false };
+      btn.click(); await __mecIdle();
+      const shown = [...document.querySelectorAll('#peerClustersList > div')].some(d => d.textContent.includes('Read as your row'));
+      return { byPlace, pairs: cmp.matchedPairs.length, offered: true, logged: state.logs[0].kind === 'peer_row_match', shown };
+    });
+    check('Compare: extracts of the identical PDF are paired by the place they highlight', r.byPlace > 0 && r.byPlace === r.pairs, JSON.stringify(r));
+    check('Compare: a row of theirs under another title is offered by the constructs both rows hold, and read as the same when confirmed (logged)', r.offered && r.logged && r.shown, JSON.stringify(r));
+    await p.evaluate(() => { document.getElementById('closeCompareModalBtn').click(); state.peerComparison = null; });
+    await settle(p);
+  }
+  {
     // Peer construct placed in a row that exists here under another id but the same title
     const placed = await p.evaluate(async () => {
       const peer = JSON.parse(JSON.stringify({ docs: state.docs, annotations: state.annotations, clusters: state.clusters, logs: [], loa: state.loa, reviewerId: 'Peer' }));
       const row = peer.clusters[0], oldId = row.id; row.id = 'peer_row_x'; row.thirdOrderTitle = '  ' + row.thirdOrderTitle.toUpperCase() + ' ';
       const sec = peer.annotations.find(a => a.type === 'second_order' && a.docId !== state.docs[0].id);
-      sec.id = 'peer_new_sec'; sec.text = 'A passage only the peer extracted, about something else entirely'; sec.clusterIds = ['peer_row_x'];
+      // (another passage: other words and another place; in the identical PDF the same place would be the same passage)
+      sec.id = 'peer_new_sec'; sec.text = 'A passage only the peer extracted, about something else entirely'; sec.clusterIds = ['peer_row_x']; delete sec.rectsMap;
       sec.clusterRelations = { peer_row_x: 'refutational' }; sec.clusterComments = { peer_row_x: 'peer reason' };
       await processPeerJsonFile(new File([JSON.stringify(peer)], 'peer.json'));
       const item = state.peerComparison.peerOnlyAnnos.find(x => x.peerAnno.id === 'peer_new_sec');
@@ -2834,7 +2918,9 @@ await group('[Backup] Missing-PDF dialog after restore; unmatched files are repo
   const demoDir = path.join(ROOT, 'app', 'demo');
   const pdfs = fs.readdirSync(demoDir).filter(f => f.endsWith('.pdf')).map(f => path.join(demoDir, f));
   const wrong = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mec-')), 'wrong-name.pdf');
-  fs.copyFileSync(pdfs[0], wrong);
+  // Another copy of the same paper (other bytes, so another fingerprint, and another name): it must be connected by hand.
+  // (The identical file under another name reconnects by its fingerprint: "[Studies] A renamed PDF reconnects…")
+  fs.copyFileSync(pdfs[0], wrong); fs.appendFileSync(wrong, '\n% another copy of the paper\n');
   const docsBefore = await p.evaluate(() => state.docs.length);
   await p.setInputFiles('#pdfFileInput', [wrong, pdfs[1]]); await settle(p, { quiet: 300 });
   check('unmatched file is listed', (await p.locator('#missingPdfUnmatchedList li').allInnerTexts()).join().includes('wrong-name.pdf'));
