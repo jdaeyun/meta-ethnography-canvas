@@ -3,7 +3,7 @@
 // (index.html, manual.html, reading-meta-ethnography.html) after it is synced to jdaeyun.github.io.
 // Keep `version` and `released` identical to CITATION.cff; the sync workflow checks this.
 window.ME_CANVAS = {
-  version: '1.4.17',
+  version: '1.4.18',
   released: '2026-11-29',
   conceptDoi: '10.5281/zenodo.24200375' // "Cite all versions" DOI: never changes between releases
 };
