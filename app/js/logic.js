@@ -41,7 +41,7 @@ const LOG_KINDS = {
   row_merge: { key: true }, row_split: { key: true }, row_undo: { key: true }, seed_choice: { key: true }, seed_confirm: { key: true },
   aspect_use: { key: true }, map_relation: { key: true }, team_model: { key: true }, peer_relations: { key: true },
   order_strategy: { key: true }, study_order: { key: true }, study_remove: { key: true }, study_restore: { key: true }, baseline_rows: { key: true },
-  order_difference: { key: true }, peer_set_aside: { key: true }, peer_row_import: { key: true }, reviewer_bulk: { key: true }, peer_placement: { key: true }, project_setup: { key: true }, restore: { key: true },
+  order_difference: { key: true }, peer_set_aside: { key: true }, peer_row_import: { key: true }, reviewer_bulk: { key: true }, peer_placement: { key: true }, project_setup: { key: true }, restore: { key: true }, integrity_repair: { key: true },
   empty_cell: { routine: true }, // empty-cell statuses are shown in Table 2b
   undo_placement: { routine: true }
 };
@@ -675,6 +675,31 @@ function tidyRefsOps(project, ops) {
     if (keep.length !== loa.links.length) { note('meta', 'loa_main', 'a map relation to a row deleted since', 'a map relation to a row this undo removes'); edit('meta', 'loa_main').links = keep; }
   }
   return { ops: out, dropped: [...new Set(dropped)] };
+}
+
+// ======================= The project checked while it is in use (app.js: start-up and before a backup) =======================
+// The writes that bring a project back into line with checkInvariants(), worked out on copies as a restore does: every record
+// passed through tidyRefsOps(), and only the records that change are written. Returns null when the project keeps its rules;
+// otherwise { problems: the violations found, ops, dropped: what the repair takes away (in words), remaining: the violations a
+// repair cannot mend (e.g. an id used twice) }.
+/** @param {any} project */
+function planIntegrityRepair(project) {
+  const problems = checkInvariants(project);
+  if (!problems.length) return null;
+  /** @type {DbOp[]} */
+  const all = [
+    ...(project.docs || []).map(r => ({ store: 'docs', put: r })),
+    ...(project.annotations || []).map(r => ({ store: 'annotations', put: r })),
+    ...(project.clusters || []).map(r => ({ store: 'clusters', put: r })),
+    { store: 'meta', put: { ...(project.loa || {}), id: 'loa_main' } }
+  ];
+  const tidy = tidyRefsOps(project, all);
+  const before = new Map(all.map(o => [o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id), stableJson(o.put)]));
+  const ops = tidy.ops.filter(o => !('del' in o) && before.get(o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id)) !== stableJson(o.put));
+  // (on copies: applyOps keeps a record's object and replaces its content)
+  const after = deepCopy({ docs: project.docs || [], annotations: project.annotations || [], clusters: project.clusters || [], logs: [], loa: project.loa || {} });
+  applyOps(after, deepCopy(ops));
+  return { problems, ops, dropped: tidy.dropped, remaining: checkInvariants(after) };
 }
 
 // ======================= Operations: one change each, worked out on the project (run by runOperation, undo-audit.js) =======================

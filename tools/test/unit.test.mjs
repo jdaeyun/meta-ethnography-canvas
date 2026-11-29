@@ -16,7 +16,7 @@ const L = vm.runInContext(`({ LOG_KINDS, LOG_ACTION, appendixSeries, isMemoLog, 
   mergeFillTexts, MERGE_FILL_TEXT, stableJson, sameRecord, computeTextSimilarity, isDirectedLink, linkPairOffsets, flowColumnRanks,
   joinSeparator, joinTextItems, extractSurnameFromAuthorString, YEAR_RE, yearFromPdfDate, remapRowDocIds, checkInvariants,
   remapDocIds, remapDocRecord, purgeDocRefs, dropGoneDocRefs, purgeClusterRefs, moveRowLinks, liveRowLinks, takeOutOfRow, putIntoRow, rowFieldsOf,
-  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps })`, ctx);
+  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps })`, ctx);
 // Objects made inside the context have that context's prototypes: compare them as plain JSON
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -358,4 +358,30 @@ test('kinds registered for entries that were read by their category: each keeps 
     assert.equal(L.isKeyDecisionLog({ ...entry, kind }), L.isKeyDecisionLog(entry), `${kind}: ${action}`);
   });
   assert.equal(L.isKeyDecisionLog({ kind: 'passage_remove', category: 'reading_extraction', action: 'Removed a further passage' }), false, 'removing a passage is routine, like adding one');
+});
+
+test('a project that breaks its rules while in use: the repair removes only what points at nothing, as a restore would', () => {
+  const ok = { docs: [{ id: 'd1' }], annotations: [{ id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1'], clusterRelations: {} }], clusters: [{ id: 'r1', cellStatus: {} }], loa: { links: [] } };
+  assert.equal(L.planIntegrityRepair(ok), null, 'a consistent project needs nothing');
+  const broken = {
+    docs: [{ id: 'd1' }],
+    annotations: [
+      { id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1', 'gone'], clusterRelations: { gone: 'reciprocal' }, clusterComments: {} },
+      { id: 'q1', docId: 'd1', type: 'first_order', parentIds: ['s1', 'nowhere'] }
+    ],
+    clusters: [{ id: 'r1', cellStatus: {} }],
+    loa: { id: 'loa_main', links: [{ id: 'l1', from: 'r1', to: 'gone', type: 'leads' }], aim: 'kept' }
+  };
+  const before = JSON.stringify(broken);
+  const plan = L.planIntegrityRepair(broken);
+  assert.ok(plan.problems.length >= 3, JSON.stringify(plan.problems));
+  assert.deepEqual(plain(plan.remaining), [], 'every link here can be repaired');
+  assert.equal(JSON.stringify(broken), before, 'the project given is not changed');
+  assert.deepEqual(plain(plan.ops.map(o => o.store)).sort(), ['annotations', 'annotations', 'meta']);
+  L.applyOps(broken, plan.ops);
+  assert.deepEqual(plain(L.checkInvariants(broken)), []);
+  assert.deepEqual(plain(broken.annotations[0].clusterIds), ['r1'], 'the placement in the row that is here stays');
+  assert.equal(broken.loa.aim, 'kept');
+  const dup = { docs: [{ id: 'd1' }, { id: 'd1' }], annotations: [], clusters: [], loa: {} };
+  assert.ok(L.planIntegrityRepair(dup).remaining.some(v => v.rule === 'unique-id'), 'an id used twice cannot be repaired here, and says so');
 });

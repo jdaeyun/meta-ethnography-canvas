@@ -276,6 +276,36 @@ await group('[Saving] Text edits are saved AND audit-logged even without blur (t
   await p.context().close();
 });
 
+await group('[Saving] The app checks the project\'s rules while in use: at start-up and before a backup', async () => {
+  const p = await openDemo();
+  // A link to something that is not there, as an older version or a half-done write could leave it
+  p.skipInvariants = true;
+  const breakIt = () => p.evaluate(async () => {
+    const sec = state.annotations.find(a => a.type === 'second_order' && a.clusterIds.length);
+    await dbPut('annotations', { ...sec, clusterIds: [...sec.clusterIds, 'row_not_here'], clusterRelations: { ...sec.clusterRelations, row_not_here: 'reciprocal' } });
+    await dbPut('meta', { ...state.loa, id: 'loa_main', links: [...(state.loa.links || []), { id: 'lk_dangling', from: state.clusters[0].id, to: 'row_not_here', type: 'leads' }] });
+    return sec.id;
+  });
+  const secId = await breakIt();
+  p.choiceAnswer = 'repair';
+  await p.reload(); await p.waitForFunction(() => typeof state !== 'undefined' && state.docs.length > 0); await settle(p);
+  const start = await p.evaluate(id => ({ problems: checkInvariants(state).length, placed: state.annotations.find(a => a.id === id).clusterIds.includes('row_not_here'),
+    logged: state.logs[0].kind === 'integrity_repair' && /pointed at missing records/.test(state.logs[0].action) }), secId);
+  check('at start-up, links to what is not there are offered for repair and removed (logged)', start.problems === 0 && !start.placed && start.logged, JSON.stringify(start));
+  // Before a backup: the same, and the file holds the repaired project
+  await p.evaluate(async () => {
+    const sec = state.annotations.find(a => a.type === 'second_order' && a.clusterIds.length);
+    await commitOps([{ store: 'annotations', put: { ...sec, clusterIds: [...sec.clusterIds, 'row_not_here_2'] } }]);
+  });
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backupJsonBtn')]);
+  const saved = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+  check('before a backup, the repair is offered and the backup holds the repaired project',
+    !saved.annotations.some(a => (a.clusterIds || []).includes('row_not_here_2')) && (await p.evaluate(() => checkInvariants(state).length)) === 0);
+  p.choiceAnswer = null; p.skipInvariants = false;
+  check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
+  await p.context().close();
+});
+
 await group('[Saving] Start-up does not wait for the browser to answer the request for persistent storage', async () => {
   // Firefox asks the user whether the site may keep its data, and navigator.storage.persist() waits for the answer: the
   // project must open meanwhile. Here the answer never comes.
