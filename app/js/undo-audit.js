@@ -191,9 +191,9 @@ function auditEntry({ category, action, detail = '', fromVal = '', toVal = '', r
 // and the audit entries about them (auditEntry(), one or a list; null entries are skipped) in ONE transaction (commitOps),
 // then applied to `state`. A refused write changes nothing, in the database or in memory. Returns the entries written.
 /** @param {DbOp[]} ops @param {any} [entries] */
-async function saveChange(ops, entries = []) {
+async function saveChange(ops, entries = [], { redraw = true } = {}) {
   const logs = (Array.isArray(entries) ? entries : [entries]).filter(Boolean);
-  await commitOps([...ops, ...logs.map(e => ({ store: 'logs', put: e }))]);
+  await commitOps([...ops, ...logs.map(e => ({ store: 'logs', put: e }))], { redraw });
   if (logs.length) showNewAuditEntries(logs);
   return logs;
 }

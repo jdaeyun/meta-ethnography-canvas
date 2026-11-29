@@ -16,7 +16,7 @@ const L = vm.runInContext(`({ LOG_KINDS, LOG_ACTION, appendixSeries, isMemoLog, 
   mergeFillTexts, MERGE_FILL_TEXT, stableJson, sameRecord, computeTextSimilarity, isDirectedLink, linkPairOffsets, flowColumnRanks,
   joinSeparator, joinTextItems, extractSurnameFromAuthorString, YEAR_RE, yearFromPdfDate, remapRowDocIds, checkInvariants,
   remapDocIds, remapDocRecord, purgeDocRefs, dropGoneDocRefs, purgeClusterRefs, moveRowLinks, liveRowLinks, takeOutOfRow, putIntoRow, rowFieldsOf,
-  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps })`, ctx);
+  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps })`, ctx);
 // Objects made inside the context have that context's prototypes: compare them as plain JSON
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -384,4 +384,20 @@ test('a project that breaks its rules while in use: the repair removes only what
   assert.equal(broken.loa.aim, 'kept');
   const dup = { docs: [{ id: 'd1' }, { id: 'd1' }], annotations: [], clusters: [], loa: {} };
   assert.ok(L.planIntegrityRepair(dup).remaining.some(v => v.rule === 'unique-id'), 'an id used twice cannot be repaired here, and says so');
+});
+
+test('what a write changed: the rows a construct leaves and enters, the studies, and whether the layout changes', () => {
+  const project = { docs: [{ id: 'd1', order: 0 }, { id: 'd2', order: 1 }], clusters: [{ id: 'r1', order: 0 }, { id: 'r2', order: 1 }],
+    annotations: [{ id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r1'] }] };
+  const moved = L.affectedByOps(project, [{ store: 'annotations', put: { id: 's1', docId: 'd1', type: 'second_order', clusterIds: ['r2'] } }]);
+  assert.deepEqual([...moved.rows].sort(), ['r1', 'r2'], 'the row it left and the row it entered');
+  assert.deepEqual([...moved.docs], ['d1']);
+  assert.equal(moved.structure, false);
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r1', order: 0, synthesisNote: 'x' } }]).structure, false, 'a row text: that row only');
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r1', order: 1 } }]).structure, true, 'a row moved');
+  assert.equal(L.affectedByOps(project, [{ store: 'clusters', put: { id: 'r3', order: 2 } }]).structure, true, 'a row added');
+  assert.equal(L.affectedByOps(project, [{ store: 'docs', del: 'd2' }]).structure, true, 'a study removed');
+  const gone = L.affectedByOps(project, [{ store: 'annotations', del: 's1' }, { store: 'logs', put: { id: 'l' } }, { store: 'meta', put: { id: 'loa_main' } }]);
+  assert.deepEqual([...gone.rows], ['r1']);
+  assert.ok(gone.logs && gone.loa);
 });

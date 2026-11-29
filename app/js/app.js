@@ -414,6 +414,21 @@ function refreshOpenViews({ loa = false } = {}) {
   if (!divPub.classList.contains('hidden')) renderPublicationView();
 }
 
+// After writes (commitOps notes what they changed: affectedByOps, logic.js): the views that show it are drawn again, once per
+// turn. Handlers do not list the views they think they changed. A text box committing its own text asks for no redraw.
+function redrawAfterWrites(c) {
+  if (c.structure || c.studies.size || c.docs.size) renderStudyList();
+  if (c.structure || c.docs.has(state.activeDocId)) { updateSidebar(); renderHighlights(); }
+  if (!divMatrix.classList.contains('hidden')) {
+    if (c.structure || c.studies.size || !rebuildMatrixRows(c.rows)) renderMatrixView();
+    else if (c.annotations.size) renderSecondOrderPool();
+  }
+  if (state.isLoaOpen && (c.structure || c.loa || c.rows.size)) { renderLoaClusterChips(); renderLoaMap(); renderLoaAspects(); if (c.loa) renderTeamModels(); }
+  if (c.logs) updateAuditBadge();
+  if (c.logs && !divAudit.classList.contains('hidden')) renderAuditView();
+  if (!divPub.classList.contains('hidden') && !document.getElementById('writeupPanel')?.contains(document.activeElement)) renderPublicationView();
+}
+
 vExtract.addEventListener('click', () => setActiveTab('extract'));
 vMatrix.addEventListener('click', () => setActiveTab('matrix'));
 vAudit.addEventListener('click', () => setActiveTab('audit'));

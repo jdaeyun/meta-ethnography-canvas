@@ -1530,6 +1530,31 @@ await group('[Matrix] Row header: title and status always shown; row tools open 
 await group('[Matrix] Cases from earlier reviews', async () => {
   const p = await openDemo();
   {
+    // The views follow the writes (redrawAfterWrites): a change in one row draws that row again, not the others, and a row the
+    // reviewer is typing in is left as it is
+    await tab(p, 'matrix'); await settle(p);
+    const r = await p.evaluate(async () => {
+      const rows = [...document.querySelectorAll('#matrixTable tbody tr[data-cluster-id]')].filter(tr => tr.querySelector('.cluster-title'));
+      const [a, b] = rows;
+      const aId = a.dataset.clusterId, bTitle = b.querySelector('.cluster-title');
+      const aTd = a.firstElementChild;
+      await runOperation(opRowTeamStatus(state, { rowId: aId, status: 'discuss', note: 'redrawn from the write' }));
+      await __mecIdle();
+      const aNow = document.querySelector(`#matrixTable tr[data-cluster-id="${CSS.escape(aId)}"]`);
+      const rowRedrawn = aNow.firstElementChild !== aTd && aNow.textContent.includes('redrawn from the write');
+      const otherKept = bTitle.isConnected;
+      // Typing in a row: a write to it does not redraw it under the caret
+      const box = aNow.querySelector('.cluster-title'); box.focus();
+      await runOperation(opRowTeamStatus(state, { rowId: aId, status: 'agreed', note: 'while typing' }));
+      await __mecIdle();
+      const typingKept = box.isConnected && document.activeElement === box;
+      box.blur();
+      return { rowRedrawn, otherKept, typingKept };
+    });
+    check('a write draws again the row it changed, and only that row', r.rowRedrawn && r.otherKept, JSON.stringify(r));
+    check('a row the reviewer is typing in is not drawn again under the caret', r.typingKept, JSON.stringify(r));
+  }
+  {
     // Pool: opening "why not translated" by its summary does not leave the card undraggable
     await tab(p, 'matrix'); await settle(p);
     const dr = await p.evaluate(() => {

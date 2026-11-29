@@ -146,9 +146,15 @@ projects → draw the study list → open study #1. PDF fingerprints for older p
 project's rules are checked (`checkProjectIntegrity`, app.js, on `planIntegrityRepair()`, logic.js): a link to something that
 is not there is shown and can be removed, logged as `integrity_repair`. The same check runs before a backup.
 
-**Drawing.** There is no central renderer. `setActiveTab(tab)` shows a tab and calls its `render…View()`. After a change,
-the handler redraws what it thinks it changed (`updateSidebar()`, `renderMatrixView()`, `renderHighlights()` …). After a
-change that can touch anything (Undo, closing Compare), `refreshOpenViews()` (app.js) redraws every open view. Tab 2 rows
+**Drawing.** `setActiveTab(tab)` shows a tab and calls its `render…View()`. After a write, the views follow from what was
+written, in one place: `commitOps()` (core.js) notes what the ops change (`affectedByOps()`, logic.js: the rows a construct
+leaves and enters, the studies, whether rows or studies were added, removed or reordered, the project record, the trail) and,
+once per turn, `redrawAfterWrites()` (app.js) draws again what shows it: the study list, the Tab 1 sidebar and highlights of
+the open study, the changed matrix rows one by one (`rebuildMatrixRows`, matrix.js; the whole matrix when the layout changed;
+a row the reviewer is typing in is left as it is), the drawer's chips, map and ◇ list, the trail, Tab 4. A handler does not
+list the views it changed. A text box committing its own text asks for no redraw (`saveChange(…, { redraw: false })`), and
+`holdRedraw(fn)` draws a series of writes once (a bulk import). Code that needs the new DOM at once (scrolling to a new row)
+still draws it itself. After Undo or closing Compare, `refreshOpenViews()` (app.js) also refills the drawer's fields. Tab 2 rows
 are built lazily: only rows near the viewport have content (`renderMatrixTable`), so code must not look for row DOM across
 the table.
 

@@ -639,12 +639,11 @@ const COMPARE_ACTIONS = {
   'import-all': async ({ cmp, el }) => {
     if (!cmp || el.disabled) return;
     el.disabled = true;
+    // (the views are drawn once, after the last import: holdRedraw, core.js)
     try {
-      for (const item of [...cmp.peerOnlyAnnos]) await importPeerConstruct(item, 'discuss', { redraw: false });
+      await holdRedraw(async () => { for (const item of [...cmp.peerOnlyAnnos]) await importPeerConstruct(item, 'discuss'); });
     } finally {
       el.disabled = false;
-      renderHighlights();
-      updateSidebar();
       renderComparisonDashboard();
     }
   },
@@ -678,7 +677,6 @@ const COMPARE_ACTIONS = {
     await setConstructTeamStatus(l, 'discuss', note, {
       action: `Flagged for discussion: a construct only @${state.reviewerId} extracted, not in @${cmp.peerReviewer}'s file (${getDisplayName(doc)}, p.${l.page})`
     });
-    updateSidebar();
     renderComparisonDashboard();
   },
   // ---- Read differently / aligned ----
@@ -686,7 +684,6 @@ const COMPARE_ACTIONS = {
     if (!cmp || !l || !p) return;
     await mergePeerAuditLogs();
     await runOperation(opProvisionalAgreement(state, { secId: l.id, peerNote: p.note, peerReviewer: cmp.peerReviewer }, OP_NAMES));
-    updateSidebar();
     renderComparisonDashboard();
   },
   // ---- 3rd Order, Model & Logs ----
@@ -715,7 +712,7 @@ const COMPARE_ACTIONS = {
     const newId = () => 'lk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const before = (state.loa.links || []).length;
     const r = opImportPeerRelations(state, { peerLinks: peerModel.links, peerReviewer: cmp.peerReviewer, newId });
-    if (await runOperation(r)) renderLoaMap();
+    await runOperation(r);
     const added = (state.loa.links || []).length - before;
     const skipped = (peerModel.links || []).length - added;
     showSnackbar(`Imported ${added} relation(s).${skipped ? ` ${skipped} not added (already here, or rows not found here by title — import those rows first).` : ''}`);
@@ -835,14 +832,14 @@ function peerAnnoMap(cmp) {
   }
   return cmp.peerToLocalAnnoId;
 }
-async function importPeerConstruct(item, status, { redraw = true } = {}) {
+async function importPeerConstruct(item, status) {
   const cmp = state.peerComparison;
   // Taken off the list at once, before any wait: a second click (or Import All running) finds it gone and adds nothing twice
   const at = cmp.peerOnlyAnnos.indexOf(item);
   if (at < 0) return;
   cmp.peerOnlyAnnos.splice(at, 1);
   try {
-    await importPeerConstructNow(item, status, redraw);
+    await importPeerConstructNow(item, status);
   } catch (err) {
     cmp.peerOnlyAnnos.splice(Math.min(at, cmp.peerOnlyAnnos.length), 0, item); // not imported: it stays on the list
     throw err;
@@ -850,7 +847,7 @@ async function importPeerConstruct(item, status, { redraw = true } = {}) {
 }
 // The study and the construct: worked out in logic.js (peerStudyStub, opImportPeerConstruct: id mapping, links waiting on
 // both sides, what placing does in the rows), stored here
-async function importPeerConstructNow(item, status, redraw) {
+async function importPeerConstructNow(item, status) {
   await mergePeerAuditLogs();
   const cmp = state.peerComparison;
   // A study connected earlier in this session (by hand, or as a stub for an earlier import) is reused, never added twice
@@ -863,7 +860,6 @@ async function importPeerConstructNow(item, status, redraw) {
     cmp.unmatchedPeerDocs = cmp.unmatchedPeerDocs.filter(x => x.id !== item.peerDoc.id);
     cmp.matchedStudies.push({ localDoc: stub, peerDoc: item.peerDoc, how: 'added' });
     if (!state.loa.baselineDocId) await checkBaselineChange(); // into an empty project: the first study added becomes #1 (as in handleFiles)
-    renderStudyList();
   }
   if (!targetDocId) return;
 
@@ -875,9 +871,4 @@ async function importPeerConstructNow(item, status, redraw) {
   await runOperation(r);
   peerAnnoMap(cmp)[r.peerId] = r.id;
   (cmp.importedPeerIds = cmp.importedPeerIds || {})[r.peerId] = r.id; // kept when the pairs are worked out again
-
-  if (redraw && state.activeDocId === targetDocId) {
-    renderHighlights();
-    updateSidebar();
-  }
 }

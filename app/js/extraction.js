@@ -107,7 +107,7 @@ function updateSidebar() {
       }
       const id = e.dataTransfer.getData('text/anno-id');
       const f = state.annotations.find(x => x.id === id);
-      if (f && f.type === 'first_order' && await linkQuoteToConstruct(f, sec)) updateSidebar();
+      if (f && f.type === 'first_order') await linkQuoteToConstruct(f, sec);
     };
 
     const cBadge = getConcordanceBadgeMeta(sec.concordanceStatus);
@@ -363,16 +363,14 @@ const SIDEBAR_ACTIONS = {
     const name = studyNameOf(anno);
     await runOperation(project => opDeleteQuote(project, { quoteId: anno.id }, OP_NAMES), { undo: { label: `1st Order Quote (p.${anno.page})`,
       undoLogs: [{ kind: 'quote_restore', category: 'reading_extraction', action: `Restored a deleted 1st Order quote (Undo): ${name}, p.${anno.page}`, detail: `"${String(anno.text || '').slice(0, 80)}..."` }] } });
-    updateSidebar();
-    renderHighlights();
     showUndoSnackbar('Deleted the 1st Order quote');
   },
   'quote-link': async ({ anno, el }) => {
     const target = state.annotations.find(x => x.id === el.value);
-    if (anno && target && await linkQuoteToConstruct(anno, target)) updateSidebar();
+    if (anno && target) await linkQuoteToConstruct(anno, target);
   },
-  'quote-unlink': async ({ anno, parent }) => { if (anno && await runOperation(opUnlinkQuote(state, { quoteId: anno.id, secId: parent ? parent.id : null }))) updateSidebar(); },
-  'quote-wrap': async ({ anno }) => { if (anno && await wrapFirstOrderInSecondOrder(anno)) updateSidebar(); },
+  'quote-unlink': async ({ anno, parent }) => { if (anno) await runOperation(opUnlinkQuote(state, { quoteId: anno.id, secId: parent ? parent.id : null })); },
+  'quote-wrap': async ({ anno }) => { if (anno) await wrapFirstOrderInSecondOrder(anno); },
   'label-source': ({ anno, el }) => anno && runOperation(opLabelSource(state, { secId: anno.id, source: el.value }, OP_NAMES)),
   'construct-team': async ({ anno, el }) => {
     const w = el.closest('[data-sidebar-anno]');
@@ -396,7 +394,6 @@ const SIDEBAR_ACTIONS = {
     const link = { id: 'cl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), from, to, type, note };
     if (!(await runOperation(opAddConceptLink(state, { docId: doc.id, link, text: conceptLinkText(link) }, OP_NAMES)))) return;
     conceptLinksOpen = true;
-    updateSidebar();
   },
   'concept-unlink': async ({ el, doc }) => {
     const link = doc && (doc.conceptLinks || []).find(l => l.id === el.dataset.id);
@@ -406,7 +403,6 @@ const SIDEBAR_ACTIONS = {
     const name = getDisplayName(doc);
     await runOperation(project => opRemoveConceptLink(project, { docId: doc.id, linkId: link.id, text }, OP_NAMES), { undo: { label: `Relationship within ${name}`,
       undoLogs: [{ kind: 'within_study_link', category: 'reading_extraction', action: `Restored a relationship between concepts within ${name} (Undo)`, toVal: text + (link.note ? ' — ' + link.note : '') }] } });
-    updateSidebar();
     showUndoSnackbar('Relationship removed');
   }
 };
@@ -440,8 +436,6 @@ async function deleteSecondOrder(sec) {
   await runOperation(project => opDeleteConstruct(project, { secId: sec.id }, OP_NAMES), { undo: { label: `2nd Order Construct (${sec.note || sec.text.slice(0, 30)})`,
     undoLogs: [{ kind: 'construct_restore', category: 'reading_extraction', action: `Restored a deleted 2nd Order construct (Undo): ${docName}, p.${sec.page}`,
       detail: `${sec.note ? sec.note + ': ' : ''}"${String(sec.text || '').slice(0, 80)}..."`, clusterIds: [...(sec.clusterIds || [])] }] } });
-  updateSidebar();
-  renderHighlights();
   showUndoSnackbar(`Deleted the 2nd Order construct${linked.length ? ` (${linked.length} quote(s) unlinked)` : ''}`);
 }
 // The Undo of a change of constructs / quotes (passages), for runOperation.
@@ -469,8 +463,6 @@ async function addSelectionAsPassage(secId) {
   await runOperation(project => opAddPassage(project, { secId: sec.id, passage: p }, OP_NAMES), { undo: annoUndo(`Added passage to "${secShortLabel(sec)}"`, [sec]) });
   document.getElementById('selectionTooltip').classList.add('hidden');
   window.getSelection().removeAllRanges();
-  renderHighlights();
-  updateSidebar();
   showSnackbar(`Added as passage of "${secShortLabel(sec)}"`);
 }
 
@@ -491,9 +483,6 @@ async function absorbAsPassage(source, target) {
   const done = await runOperation(project => opAbsorbPassage(project, { sourceId: source.id, targetId: target.id, passageId: newPassageId(), at: new Date().toISOString() }, OP_NAMES),
     { undo: annoUndo(label, [target, source]) });
   if (!done) return;
-  updateSidebar();
-  renderHighlights();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
   const now = state.annotations.find(a => a.id === target.id);
   showSnackbar(`Now one construct with ${now ? now.passages.length : 0} passages — Ctrl+Z to undo`);
 }
@@ -507,9 +496,6 @@ async function splitOffPassage(sec, pid) {
   const done = await runOperation(project => opSplitPassage(project, { secId: sec.id, passageId: pid, reviewer: state.reviewerId || 'Reviewer',
     newId: () => 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) }, OP_NAMES), { undo: annoUndo(`Split off p.${p.page} from "${secShortLabel(sec)}"`, [sec]) });
   if (!done) return;
-  updateSidebar();
-  renderHighlights();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
 }
 
 async function removePassage(sec, pid) {
@@ -518,8 +504,6 @@ async function removePassage(sec, pid) {
   // Only the construct changes (its quotes stay linked to it): Undo puts back the construct alone, so later edits of those
   // quotes are not undone with it
   await runOperation(project => opRemovePassage(project, { secId: sec.id, passageId: pid }, OP_NAMES), { undo: annoUndo(`Removed passage p.${p.page} from "${secShortLabel(sec)}"`, [sec]) });
-  updateSidebar();
-  renderHighlights();
   showUndoSnackbar(p.absorbed ? 'Passage removed (it was a separate construct before; ↗ Split off keeps it as its own)' : 'Passage removed');
 }
 async function wrapFirstOrderInSecondOrder(f, initialConceptLabel = '') {
@@ -763,7 +747,6 @@ async function submitManualAddForm() {
     showNotice('The entry was not saved', `${err && err.message ? err.message : err}\n\nWhat you typed is back in the form. Free some space (e.g. make a Backup and remove PDFs you no longer need), then add it again.`);
     return;
   }
-  updateSidebar();
   showSnackbar(`Added manual ${a.type === 'second_order' ? '2nd Order Construct' : '1st Order Quote'} (p.${cleanPage})`);
 }
 
@@ -850,8 +833,5 @@ async function toggleAnnotationOrderType(annoId) {
     finishChange(change);
     showUndoSnackbar(`Switched to a 1st Order quote${switchNotice ? ' (' + switchNotice + ')' : ''}`);
   }
-
-  renderHighlights();
-  updateSidebar();
-  if (!divMatrix.classList.contains('hidden')) renderMatrixView();
+  // (the views follow the write: redrawAfterWrites, app.js)
 }

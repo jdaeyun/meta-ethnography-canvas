@@ -498,6 +498,40 @@ function placementOpsFor(project, annos) {
   return [...rows.values()].map(r => ({ store: 'clusters', put: r }));
 }
 
+// ======================= What a write changed, for the one redraw after it (core.js commitOps → app.js redrawAfterWrites) ========
+// Worked out from the ops before they are applied, so a construct that leaves a row names that row too. rows: the 3rd order
+// rows whose content changes; docs: the studies whose records or constructs change (studies: whose own record); structure: rows or studies added,
+// removed or put in another order (the matrix is laid out again, not row by row); loa / logs: the project record, the trail.
+/** @param {any} project @param {DbOp[]} ops */
+function affectedByOps(project, ops) {
+  const out = { rows: new Set(), docs: new Set(), studies: new Set(), annotations: new Set(), structure: false, loa: false, logs: false };
+  const rowsOf = a => (a && Array.isArray(a.clusterIds) ? a.clusterIds : []);
+  const find = (list, id) => (list || []).find(r => r && r.id === id) || null;
+  for (const o of ops) {
+    const id = 'del' in o ? o.del : (o.put && (o.store === 'meta' ? 'loa_main' : o.put.id));
+    if (o.store === 'meta') { out.loa = true; continue; }
+    if (o.store === 'logs') { out.logs = true; continue; }
+    if (o.store === 'annotations') {
+      out.annotations.add(id);
+      const cur = find(project.annotations, id), next = 'del' in o ? null : o.put;
+      [cur, next].forEach(a => { if (a) { out.docs.add(a.docId); rowsOf(a).forEach(r => out.rows.add(r)); } });
+      continue;
+    }
+    if (o.store === 'clusters') {
+      out.rows.add(id);
+      const cur = find(project.clusters, id);
+      if (!cur || 'del' in o || (o.put && cur.order !== o.put.order)) out.structure = true;
+      continue;
+    }
+    if (o.store === 'docs') {
+      out.docs.add(id); out.studies.add(id);
+      const cur = find(project.docs, id);
+      if (!cur || 'del' in o || (o.put && (cur.order !== o.put.order || cur.hidden !== o.put.hidden))) out.structure = true;
+    }
+  }
+  return out;
+}
+
 // ======================= Undo of a change: put back what it changed that is still as it left it =======================
 // Most undoable operations are recorded as a change: each record they touched, as it was before (null = it did not exist)
 // and as they left it (null = they deleted it). Undo works out the way back from those two against the project as it is

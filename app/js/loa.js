@@ -463,7 +463,6 @@ const LOA_ACTIONS = {
     if (!link.from || !link.to || link.from === link.to) { showSnackbar('Choose two different 3rd Order rows.'); return; }
     if (!(await runOperation(opAddMapRelation(state, { link })))) { showSnackbar('This relation already exists.'); return; }
     document.getElementById('loaLinkNote').value = '';
-    renderLoaMap();
   },
   // Undoable (Ctrl+Z), so it does not ask first
   'relation-remove': async el => {
@@ -472,18 +471,16 @@ const LOA_ACTIONS = {
     const what = relationText(state, l);
     await runOperation(project => opRemoveMapRelation(project, { linkId: l.id }), { undo: { label: `Relation ${what}`,
       undoLogs: [{ kind: 'map_relation', clusterIds: [l.from, l.to], category: 'line_of_argument', action: `Restored relation (Undo): ${what}`, detail: l.note || '' }] } });
-    renderLoaMap();
     showUndoSnackbar('Relation removed');
   },
   'aspect-use': async el => {
     await runOperation(opAspectUse(state, { rowId: el.dataset.row, docId: el.dataset.doc, secId: el.dataset.sec || null, used: el.checked }, OP_NAMES));
-    renderLoaAspects();
   },
   'team-model-remove': async el => {
     const m = (state.loa.teamModels || []).find(x => x.id === el.dataset.model);
     if (!m) return;
     if (!(await askChoice({ title: `Remove @${m.reviewer}'s model record?`, body: 'The removal is recorded in the Audit Trail; it cannot be undone with Ctrl+Z.', choices: [{ value: 'remove', tone: 'danger', label: 'Remove the model record' }] }))) return;
-    if (await runOperation(opRemoveTeamModel(state, { modelId: m.id }))) renderTeamModels();
+    await runOperation(opRemoveTeamModel(state, { modelId: m.id }));
   }
 };
 (() => {
@@ -534,9 +531,7 @@ function modelFromPeerLoa(peerLoa, peerClusters, reviewer) {
 function modelIsEmpty(m) { return !(m.title || m.flow || m.narrative || (m.links && m.links.length)); }
 async function addTeamModel(model, how) {
   if (modelIsEmpty(model)) { showSnackbar('This model is empty (no title, sketch, narrative or relations).'); return false; }
-  const ok = await runOperation(opAddTeamModel(state, { model, how }));
-  if (ok) renderTeamModels();
-  return ok;
+  return runOperation(opAddTeamModel(state, { model, how }));
 }
 function teamLinkKey(l) {
   const a = l.from.toLowerCase().trim(), b = l.to.toLowerCase().trim();

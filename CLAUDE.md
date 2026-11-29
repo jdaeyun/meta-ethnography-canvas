@@ -87,8 +87,10 @@ Changes, entries, Undo
 - Every interpretive change has an entry with a kind registered in `LOG_KINDS` [T]; pass `clusterIds` when it concerns rows.
   Never change the `APPENDIX_*` patterns (they read entries written before kinds).
 - Undo is generic (`beginChange` … `finishChange`; Ctrl+Z: `revertChange()` + `tidyRefsOps()`); only study deletion and row
-  merge / split keep their own. A deletion or Undo first awaits `flushAllPendingSaves()`. After a change that can touch
-  anything, `refreshOpenViews()`.
+  merge / split keep their own. A deletion or Undo first awaits `flushAllPendingSaves()`.
+- The views follow the writes (`commitOps` → `affectedByOps` → `redrawAfterWrites`, ARCHITECTURE.md §5): do not call
+  `renderMatrixView()` / `updateSidebar()` … after a write; only for view-only changes, or when the new DOM is needed at once.
+  After Undo or closing Compare, `refreshOpenViews()` (it also refills the drawer's fields).
 
 Views and exports
 - Tab 2 rows are built lazily: never query row DOM across the table; per-row lookups through `getMatrixIndex()`.
