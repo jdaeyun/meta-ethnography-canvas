@@ -18,8 +18,8 @@ section "Operations inventory".
 | Line | In | Trigger | Writes | Audit entries (kind · category · action; "alone" = written on its own) | Undo | Calls | Flags |
 |---|---|---|---|---|---|---|---|
 | 9 | `promptReassignItemReviewer` |  | runOperation(opItemReviewer) |  |  |  |  |
-| 80 | `submitSetup` |  | runOperation(opProjectSetup) |  |  |  |  |
-| 180 | `(top level)` | `revInput on 'change'` | runOperation(opReattributeAll) |  |  |  |  |
+| 89 | `submitSetup` |  | runOperation(opProjectSetup) |  |  |  |  |
+| 182 | `(top level)` | `revInput on 'change'` | runOperation(opReattributeAll) |  |  |  |  |
 
 ## app/js/undo-audit.js (1)
 
@@ -206,6 +206,6 @@ Pure: `(project, args, names) → { ops, entries }` or null. Run by `runOperatio
 | 1673 | `opTrailReason` |  | audit-view.js:247 |
 | 1683 | `opDeleteTrailEntry` | `trail_delete` | audit-view.js:260 |
 | 1695 | `opItemReviewer` | `reviewer_change` | app.js:9 |
-| 1709 | `opReattributeAll` | `reviewer_bulk` | app.js:180 |
-| 1725 | `opProjectSetup` | `project_setup` | app.js:80 |
+| 1709 | `opReattributeAll` | `reviewer_bulk` | app.js:182 |
+| 1725 | `opProjectSetup` | `project_setup` | app.js:89 |
 

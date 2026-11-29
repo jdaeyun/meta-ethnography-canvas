@@ -276,6 +276,26 @@ await group('[Saving] Text edits are saved AND audit-logged even without blur (t
   await p.context().close();
 });
 
+await group('[Saving] Start-up does not wait for the browser to answer the request for persistent storage', async () => {
+  // Firefox asks the user whether the site may keep its data, and navigator.storage.persist() waits for the answer: the
+  // project must open meanwhile. Here the answer never comes.
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await ctx.addInitScript(BUSY_PROBE);
+  await ctx.addInitScript(() => {
+    if (navigator.storage) {
+      Object.defineProperty(navigator.storage, 'persisted', { value: () => Promise.resolve(false) });
+      Object.defineProperty(navigator.storage, 'persist', { value: () => new Promise(() => {}) });
+    }
+  });
+  const p = await ctx.newPage();
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(BASE + '?demo');
+  const opened = await p.waitForFunction(() => typeof state !== 'undefined' && state.docs && state.docs.length > 0, null, { timeout: 15000 }).then(() => true, () => false);
+  check('the project opens while the persistent-storage request is still unanswered', opened);
+  check('no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+});
+
 await group('[Saving] Start-up: with the project code only in the database, the setup opens after it is read and shows it', async () => {
   const p = await openDemo();
   const code = await p.evaluate(async () => {

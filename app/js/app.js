@@ -27,6 +27,15 @@ async function promptReassignItemReviewer(item, storeName, refreshFn) {
   if (refreshFn) refreshFn();
 }
 
+async function requestPersistentStorage() {
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    if (navigator.storage.persisted && await navigator.storage.persisted()) return;
+    const granted = await navigator.storage.persist();
+    if (!granted) console.warn('Persistent storage was not granted; keep regular JSON backups.');
+  } catch (e) { console.warn('storage.persist() unavailable:', e); }
+}
+
 function sanitizeProjectCode(raw) {
   return String(raw || '').trim().toUpperCase().replace(/\s+/g, '-');
 }
@@ -147,16 +156,9 @@ function openSetupIfIncomplete() {
 window.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('[data-mec="version"]').forEach(el => { if (window.ME_CANVAS && window.ME_CANVAS.version) el.textContent = window.ME_CANVAS.version; });
   const revInput = document.getElementById('reviewerIdInput');
-  // Ask the browser to keep IndexedDB data (prevents automatic eviction, e.g. Safari's 7-day rule)
-  try {
-    if (navigator.storage && navigator.storage.persist) {
-      const already = navigator.storage.persisted ? await navigator.storage.persisted() : false;
-      if (!already) {
-        const granted = await navigator.storage.persist();
-        if (!granted) console.warn('Persistent storage was not granted; keep regular JSON backups.');
-      }
-    }
-  } catch (e) { console.warn('storage.persist() unavailable:', e); }
+  // Ask the browser to keep IndexedDB data (prevents automatic eviction, e.g. Safari's 7-day rule). Not awaited: Firefox asks
+  // the user in a prompt and the promise waits for the answer, so the project must not wait for it to open
+  requestPersistentStorage();
   if (DEMO_MODE) await seedDemoIfEmpty();
   ensureInitialReviewerLogin();
 
