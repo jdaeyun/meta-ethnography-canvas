@@ -137,6 +137,24 @@ Backups carry `formatVersion` (`PROJECT_FORMAT = 1`, core.js). Files from 1.4.7 
 every later version; a change of shape raises the number and adds a step to `upgradeProjectData()` and `normalize*()`.
 The smoke test "Compatibility" holds the line with `tools/test/fixtures/project-format-1.json`.
 
+**Considered for a later format (not planned).** Format 1 was reviewed at 1.4.17 and kept: the upgrade path makes a later
+change cost one step in `upgradeProjectData()` and one fixture, the same as now, and nothing that could not be recovered
+later is left unrecorded (judgements, agreement and reasons are in the audit trail; a row's character and a cell's symbol
+are derived). If a format 2 is ever needed, these are the candidates, most useful first:
+
+1. **Placements as records of their own.** A construct now holds its placements (`clusterIds[]`) and, keyed by row id,
+   `clusterRelations`, `clusterComments` and `aspectUsedInLoa`. One record per placement (`{ secId, rowId, relation,
+   comment, usedInLoa }`) would make merge, split and removal a matter of whole records. It touches every path that
+   places, moves or removes a construct (`putIntoRow` / `takeOutOfRow` / `rowFieldsOf`, row merge / split, Undo, Compare,
+   the exports, `checkInvariants()`), which today are gathered behind those three functions and guarded by the tests; so
+   the gain alone does not justify it.
+2. **Internal names.** `clusters` for 3rd order rows and `loa` for the project-wide record are older names; renaming
+   them changes nothing a reviewer sees.
+3. **`baseDocId`'s three values** (`''` not set yet, `null` no single base, an id) could become an explicit field.
+
+Without a format change, the best-effort reading of files from before 1.4.7 (for example `normalizeCluster()` working out
+`baseDocId`) could be removed; it is kept because those versions were published.
+
 ## 5. Lifecycle
 
 **Start-up** (`DOMContentLoaded`, app.js): ask for persistent storage → seed the demo if `?demo` → reviewer login →
