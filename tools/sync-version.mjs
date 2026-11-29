@@ -25,7 +25,7 @@ const spanRules = [
   // any tag (<span>, <strong>, ...) may carry the data-mec marker; the closing tag must match the opening one
   [new RegExp('(<(\\w+) data-mec="version">)' + V + '(</\\2>)', 'g'), `$1${version}$3`],
   [/(<(\w+) data-mec="year">)\d{4}(<\/\2>)/g, `$1${year}$3`]];
-for (const f of ['me_canvas.html', 'site/index.html', 'site/manual.html', 'site/meta-ethnography-101.html']) rules[f] = spanRules;
+for (const f of ['me_canvas.html', 'site/index.html', 'site/manual.html', 'site/reading-meta-ethnography.html']) rules[f] = spanRules;
 let stale = 0;
 for (const [file, list] of Object.entries(rules)) {
   if (!fs.existsSync(file)) continue;

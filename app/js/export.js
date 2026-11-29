@@ -679,7 +679,7 @@ function getEmergeChecklist() {
       [19, 'Recommendations and conclusions', 'Implications for policy, practice and/or theory', A('Author to complete (Discussion)')] ] },
     { name: 'Part 3\nExtensions (not common to every meta-ethnography)', items: [
       ['Ext. 1', 'Format and content of the output', 'e.g., abstract and other output formats', A('Author to complete (supplementary eMERGe extension)')],
-      ['Ext. 2', 'Methodological strengths and limitations of primary studies', 'How the strengths and limitations of the included studies were assessed and used (see Part 3 of the guidance for its wording); the app reports the tool, a judgement on each domain for each study, and your appraisal policy', (() => {
+      ['Ext. 2', 'Methodological strengths and limitations of primary studies', 'Rationale for (not) assessing, the tool, a table of the assessment for each domain for each study (with evidence for the judgements), and how the assessments were used', (() => {
         const hasPolicy = !!(loa.appraisalPolicy || loa.appraisalUse);
         const appraised = state.docs.filter(d => d.quality || hasAppraisalDomains(d));
         if (!hasPolicy && appraised.length === 0) return A('Author to complete: use the appraisal write-up fields beside the Methods Summary');

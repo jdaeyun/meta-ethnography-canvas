@@ -42,7 +42,7 @@ Nothing to install and no account needed. Open it in a desktop browser:
 * **🧪 [Try the demo (AI-generated sample project)](https://jdaeyun.github.io/meta-ethnography-canvas/me_canvas.html?demo)** — four fictional papers and a two-reviewer analysis, with a few judgements deliberately left open to show how the app records them. It uses its own storage and does not touch your projects.
 * **📘 [1. Overview & Motivation](https://jdaeyun.github.io/meta-ethnography-canvas/index.html)**
 * **🛠️ [2. Step-by-Step User Manual](https://jdaeyun.github.io/meta-ethnography-canvas/manual.html)**
-* **🎓 [3. How This Workspace Reads Meta-Ethnography (with the eMERGe map)](https://jdaeyun.github.io/meta-ethnography-canvas/meta-ethnography-101.html)**
+* **🎓 [3. How This Workspace Reads Meta-Ethnography (with the eMERGe map)](https://jdaeyun.github.io/meta-ethnography-canvas/reading-meta-ethnography.html)**
 
 ---
 

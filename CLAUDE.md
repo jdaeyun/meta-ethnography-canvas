@@ -33,7 +33,7 @@ app/js/demo.js         ?demo mode: seeds the AI-generated demo project into a se
 app/checklists/        CASP Checklist for Qualitative Research (2024) as data, under its own licence (LICENSE-CASP.md, CC BY-NC-SA 4.0)
 app/demo/              AI-GENERATED sample PDFs, project JSON and demo-data.js (rebuild with tools/demo/, see below)
 demo.html              redirects to me_canvas.html?demo (so the offline edition can open the demo by double-click)
-site/                  website (GitHub Pages): index.html (overview), manual.html, meta-ethnography-101.html,
+site/                  website (GitHub Pages): index.html (overview), manual.html, reading-meta-ethnography.html (the old meta-ethnography-101.html redirects to it),
                        css/site.css, css/tailwind.css, js/site.js. Plain HTML. Tailwind v4 is prebuilt into css/tailwind.css
                        (committed; `npm run css:site` after using a class that appears nowhere else in site/), separate from the app's Tailwind 3.
                        img/*.png and preview.png (social-media card) are taken from the demo by tools/site/make-screenshots.mjs:
@@ -109,5 +109,5 @@ Tests
 
 Releases
 - Edit only `app/version.js`; the workflow syncs the rest and publishes (§13.4). One version per group of merged pull
-  requests. A visible or behavioural change updates the manual (and the position page, meta-ethnography-101.html, if relevant). Demo content is AI-generated and
+  requests. A visible or behavioural change updates the manual (and the position page, reading-meta-ethnography.html, if relevant). Demo content is AI-generated and
   stays labelled (rebuild: §13.2).
