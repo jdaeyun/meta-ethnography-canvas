@@ -540,7 +540,7 @@ async function wrapFirstOrderInSecondOrder(f, initialConceptLabel = '') {
     text: `[Concept derived from 1st Order Quote, p.${f.page}]: "${f.text}"`,
     page: f.page,
     rectsMap: {},
-    note: label.trim() || 'Descriptive Theme (from 1st Order Quote)',
+    note: label.trim() || 'Descriptive label (from 1st Order Quote)',
     nuanceNote: f.nuanceNote || '',
     concordanceStatus: 'pending',
     concordanceNote: '',

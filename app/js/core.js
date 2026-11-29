@@ -636,7 +636,9 @@ function isSecRefutational(sec, cid) {
 // How a study's construct relates to a row it was placed in. A placement starts as 'unjudged': silence is not agreement,
 // and refutational translation is the one most often overlooked (eMERGe criterion 13).
 // 'other_aspect': the construct belongs near the row but neither agrees nor contrasts with it: it speaks to another aspect
-// of the topic (Noblit & Hare's third relation, the material of a line of argument; eMERGe criterion 12).
+// of the topic. This is the app's way of recording material a line-of-argument synthesis can build on (Noblit & Hare's
+// line of argument draws together studies that address different aspects); it is not a separate relation in Noblit & Hare.
+// (eMERGe criterion 12)
 // (CELL_RELATIONS: logic.js)
 function secRelation(sec, cid) { return relationIn(state, sec, cid); }
 // A row's reciprocal / refutational character is derived from its judged cells (each study's relation is set per cell),
@@ -675,8 +677,8 @@ function contribSymbol(docSecs, cid) {
   return kinds.map(k => CONTRIB_SYMBOLS[k]).join(' / ');
 }
 // An empty cell (no construct of this study in this row) says nothing by itself. The reviewer can record that the study was
-// checked and does not address the theme, or that it addresses a different aspect of the topic (Noblit & Hare's third way
-// studies relate, which leads to a line of argument; eMERGe S4, criterion 11).
+// checked and does not address the row, or that it addresses a different aspect of the topic (recorded as material a line of
+// argument can build on; eMERGe S4, criterion 11).
 // (EMPTY_CELL_STATUS: logic.js)
 function emptyCellInfo(c, docId) {
   const v = c.cellStatus && c.cellStatus[docId];

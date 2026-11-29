@@ -11,7 +11,7 @@ document.getElementById('toggleContextRow').addEventListener('change', (e) => {
   state.showContextRow = e.target.checked;
   renderMatrixTable();
 });
-// Fold the 3rd Order Theme column to a narrow strip (more room for the study columns); the setting is remembered
+// Fold the 3rd Order Interpretation column to a narrow strip (more room for the study columns); the setting is remembered
 state.matrixThemeFolded = lsGet('me_theme_folded') === 'true';
 function setThemeFolded(folded) {
   flushAllPendingSaves();
@@ -717,7 +717,7 @@ let matrixRowObserver = null;
 const matrixRowHeights = {};
 
 // ---- Empty cell: nothing placed. Record whether the study was checked and does not address the row,
-// or addresses a different aspect of the topic (Phase 4: the third way studies relate) ----
+// or addresses a different aspect of the topic (Phase 4: material a line of argument can build on) ----
 function buildEmptyCell(cluster, doc) {
   normalizeCluster(cluster);
   const info = emptyCellInfo(cluster, doc.id);
@@ -789,12 +789,12 @@ function renderMatrixTable() {
     <th>
       <div class="theme-head-full flex items-start justify-between gap-2">
         <div>
-          <div class="text-xs font-bold text-slate-800">3rd Order Theme (Your Synthesis)</div>
-          <div class="text-xs font-normal text-slate-500 mt-0.5">Use the tabs below each theme title to switch between Synthesis, CERQual, and Team Perspectives</div>
+          <div class="text-xs font-bold text-slate-800">3rd Order Interpretation (Your Synthesis)</div>
+          <div class="text-xs font-normal text-slate-500 mt-0.5">Use the tabs below each row title to switch between Synthesis, CERQual, and Team Perspectives</div>
         </div>
         <button type="button" class="theme-fold-btn shrink-0 px-1.5 py-0.5 bg-white border border-slate-200 rounded hover:bg-slate-100 text-slate-600 cursor-pointer text-xs" title="Fold this column to a narrow strip (more room for the studies)">◀</button>
       </div>
-      <button type="button" class="theme-head-strip theme-unfold-btn px-1 py-0.5 bg-white border border-slate-200 rounded hover:bg-slate-100 text-slate-600 cursor-pointer text-xs" title="Expand the theme column">▶</button>
+      <button type="button" class="theme-head-strip theme-unfold-btn px-1 py-0.5 bg-white border border-slate-200 rounded hover:bg-slate-100 text-slate-600 cursor-pointer text-xs" title="Expand the interpretation column">▶</button>
     </th>
   `;
   htr.querySelector('.theme-fold-btn').onclick = () => setThemeFolded(true);
@@ -862,7 +862,7 @@ function renderMatrixTable() {
     const emptyTr = document.createElement('tr');
     emptyTr.innerHTML = `
       <td colspan="${visibleDocCount() + 1}" class="p-10 text-center text-slate-400 text-xs">
-        Click <b>"+ Add Theme Row (3rd Order)"</b> above or drag any 2nd Order Construct onto the left drop zone to start building your synthesis matrix.
+        Click <b>"+ Add Interpretation Row (3rd Order)"</b> above or drag any 2nd Order Construct onto the left drop zone to start building your synthesis matrix.
       </td>
     `;
     tbody.appendChild(emptyTr);
@@ -951,7 +951,7 @@ function renderMatrixTable() {
         <!-- Always visible: the title, the row's status and its place in the order. Everything else about the row
              (reviewer, history, the study that established it, merge / split, delete) opens with ⋯, so the header stays
              light while reading and translating; nothing is hidden for good and no data changes. -->
-        <input type="text" class="cluster-title w-full text-xs font-bold border border-slate-300 rounded px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-600" placeholder="3rd Order Construct / Theme Name..." value="${escapeHtml(cluster.thirdOrderTitle)}">
+        <input type="text" class="cluster-title w-full text-xs font-bold border border-slate-300 rounded px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-600" placeholder="3rd Order interpretation (row title)..." value="${escapeHtml(cluster.thirdOrderTitle)}">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center flex-wrap gap-1 min-w-0">
             <span class="cl-conc-pill text-[11px] px-1.5 py-px rounded border font-semibold ${cBadge.cls}">${cBadge.label}</span>
@@ -1496,7 +1496,7 @@ function matrixActionContext(el) {
 function cellNotePlaceholder(rel) {
   return rel === 'refutational' ? 'Explain how this study contrasts or disagrees in this row...'
     : rel === 'other_aspect' ? 'Which other aspect of the topic does this speak to, and how might it feed the line of argument?'
-    : rel === 'unjudged' ? 'Read it against the row: does it translate into it (reciprocal) or contrast with it (refutational)?' : 'Note on how this concept fits into this theme...';
+    : rel === 'unjudged' ? 'Read it against the row: does it translate into it (reciprocal) or contrast with it (refutational)?' : 'Note on how this concept fits into this interpretation...';
 }
 // A pill in the row header (team status, CERQual) shows its new value
 function setRowPill(tr, cls, meta) {

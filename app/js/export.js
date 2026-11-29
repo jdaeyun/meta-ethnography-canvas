@@ -239,9 +239,9 @@ function getTable2bSpec() {
   const allSeconds = state.annotations.filter(a => a.type === 'second_order').map(normalizeAnnotation);
   return {
     title: 'Table 2b. Concept-by-Study Contribution Matrix Across Included Studies',
-    caption: `Showing which primary studies contributed 2nd order constructs to each 3rd order theme (${TABLE2B_LEGEND}). ${TABLE2B_NOTE}`,
+    caption: `Showing which primary studies contributed 2nd order constructs to each 3rd order interpretation (${TABLE2B_LEGEND}). ${TABLE2B_NOTE}`,
     headers: [
-      '3rd Order Construct (Theme)',
+      '3rd Order Interpretation',
       ...state.docs.map((d, idx) => [[{ t: getDisplayName(d) }], ...(idx === 0 ? [[{ t: firstStudyMeta().short, tone: 'accent', small: true }]] : [])]),
       'CERQual Confidence'
     ],
@@ -776,7 +776,7 @@ function getMethodSections() {
   const byPair = new Map(); aspectCells.forEach(x => { const k = x.cluster.id + '|' + x.doc.id; byPair.set(k, (byPair.get(k) || false) || x.used); });
   const otherAspect = byPair.size, aspectUsed = [...byPair.values()].filter(Boolean).length;
   const otherAspectHtml = !otherAspect ? ''
-    : ` In ${otherAspect} ${otherAspect === 1 ? 'instance' : 'instances'} a study addressed a different aspect of a theme rather than translating into it (◇ in Table 2b)`
+    : ` In ${otherAspect} ${otherAspect === 1 ? 'instance' : 'instances'} a study addressed a different aspect of a row's interpretation rather than translating into it (◇ in Table 2b)`
       + (aspectUsed ? `; the line-of-argument synthesis drew on ${aspectUsed === otherAspect ? (otherAspect === 1 ? 'it' : 'all of them') : aspectUsed + ' of them'} (marked in Table 2). ${PH('how these different aspects were brought into the line of argument')}`
         : `. ${PH('whether and how these different aspects were used in the line-of-argument synthesis (none is marked as used in the Research Aim & Overall Model drawer)')}`);
   // How the rows were based: on the construct of one study (◆), or with no single base (every placement judged)
