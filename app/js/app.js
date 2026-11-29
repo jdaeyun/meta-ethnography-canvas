@@ -27,6 +27,15 @@ async function promptReassignItemReviewer(item, storeName, refreshFn) {
   if (refreshFn) refreshFn();
 }
 
+async function requestPersistentStorage() {
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    if (navigator.storage.persisted && await navigator.storage.persisted()) return;
+    const granted = await navigator.storage.persist();
+    if (!granted) console.warn('Persistent storage was not granted; keep regular JSON backups.');
+  } catch (e) { console.warn('storage.persist() unavailable:', e); }
+}
+
 function sanitizeProjectCode(raw) {
   return String(raw || '').trim().toUpperCase().replace(/\s+/g, '-');
 }
@@ -147,16 +156,9 @@ function openSetupIfIncomplete() {
 window.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('[data-mec="version"]').forEach(el => { if (window.ME_CANVAS && window.ME_CANVAS.version) el.textContent = window.ME_CANVAS.version; });
   const revInput = document.getElementById('reviewerIdInput');
-  // Ask the browser to keep IndexedDB data (prevents automatic eviction, e.g. Safari's 7-day rule)
-  try {
-    if (navigator.storage && navigator.storage.persist) {
-      const already = navigator.storage.persisted ? await navigator.storage.persisted() : false;
-      if (!already) {
-        const granted = await navigator.storage.persist();
-        if (!granted) console.warn('Persistent storage was not granted; keep regular JSON backups.');
-      }
-    }
-  } catch (e) { console.warn('storage.persist() unavailable:', e); }
+  // Ask the browser to keep IndexedDB data (prevents automatic eviction, e.g. Safari's 7-day rule). Not awaited: Firefox asks
+  // the user in a prompt and the promise waits for the answer, so the project must not wait for it to open
+  requestPersistentStorage();
   if (DEMO_MODE) await seedDemoIfEmpty();
   ensureInitialReviewerLogin();
 
@@ -460,6 +462,22 @@ window.ondrop = async e => {
   const me = Math.random().toString(36).slice(2);
   const others = new Set();
   const refresh = () => { banner.classList.toggle('hidden', others.size === 0); banner.classList.toggle('flex', others.size > 0); };
+  // A tab's "bye" is not always delivered (Firefox drops a message posted while the page closes; a crashed tab sends none).
+  // So each tab also holds a Web Lock of its own for as long as it is open, which the browser releases when the tab goes:
+  // while another tab is listed, the held locks are counted again every few seconds and on return to this tab.
+  const lockPrefix = 'mec-tab-' + DB_NAME + '-';
+  const locks = navigator.locks && navigator.locks.request && navigator.locks.query ? navigator.locks : null;
+  if (locks) locks.request(lockPrefix + me, () => new Promise(() => {})).catch(() => { /* no lock: the "bye" alone is used */ });
+  const recount = async () => {
+    if (!locks || !others.size) return;
+    try {
+      const { held = [] } = await locks.query();
+      const open = new Set(held.map(l => String(l.name || '')).filter(n => n.startsWith(lockPrefix)).map(n => n.slice(lockPrefix.length)));
+      if (!open.has(me)) return; // this tab's own lock is not listed (yet): the count cannot be trusted
+      [...others].forEach(id => { if (!open.has(id)) others.delete(id); });
+      refresh();
+    } catch (err) { /* the count is not available: the "bye" alone is used */ }
+  };
   ch.onmessage = e => {
     const m = e.data;
     if (!m || m.from === me) return;
@@ -470,6 +488,8 @@ window.ondrop = async e => {
   };
   try { ch.postMessage({ type: 'hello', from: me }); } catch (err) { return; }
   window.addEventListener('pagehide', () => { try { ch.postMessage({ type: 'bye', from: me }); } catch (err) { /* channel closed */ } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) recount(); });
+  setInterval(recount, 3000);
   document.getElementById('multiTabDismissBtn')?.addEventListener('click', () => { banner.classList.add('hidden'); banner.classList.remove('flex'); });
 })();
 

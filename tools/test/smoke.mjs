@@ -1,11 +1,11 @@
-// Smoke tests for Meta-Ethnography Canvas (Playwright + Chromium). Run: npm test
-// First time on a machine: npx playwright install chromium
+// Smoke tests for Meta-Ethnography Canvas (Playwright). Run: npm test
+// First time on a machine: npx playwright install chromium (and firefox / webkit to run those: BROWSER=firefox npm run test:smoke)
 // Serves the repository folder on a local port and drives the ?demo project (its own IndexedDB, so nothing real is touched).
 // The groups are in sections by feature, each named with its tag: [Rules] [Saving] [Studies] [Extraction] [Matrix] [Drawer]
 // [Audit] [Exports] [Compare] [Backup] [UI]. Each section ends with "Cases from earlier reviews": smaller checks, one block
 // each (in braces, so a block's names stay its own), sharing one page. A new check goes into the section of the feature it is
 // about. Run one section: ONLY="[Matrix]" npm run test:smoke
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,7 +25,12 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/me_canvas.html`;
 
-const browser = await chromium.launch();
+// The browser engine: BROWSER=chromium (default) | firefox | webkit (CI runs all three)
+const BROWSER = process.env.BROWSER || 'chromium';
+const engine = { chromium, firefox, webkit }[BROWSER];
+if (!engine) { console.error(`BROWSER must be chromium, firefox or webkit (not "${BROWSER}")`); process.exit(2); }
+const browser = await engine.launch();
+console.log(`Browser: ${BROWSER} ${browser.version()}`);
 let failures = 0, passes = 0;
 const check = (name, ok, extra = '') => { if (ok) { passes++; console.log(`  ok   ${name}`); } else { failures++; console.log(`  FAIL ${name} ${extra}`); } };
 // A check whose setup did not find what it needs in the demo ({ skip: true }) fails, instead of passing without checking anything
@@ -269,6 +274,26 @@ await group('[Saving] Text edits are saved AND audit-logged even without blur (t
   }
   check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
   await p.context().close();
+});
+
+await group('[Saving] Start-up does not wait for the browser to answer the request for persistent storage', async () => {
+  // Firefox asks the user whether the site may keep its data, and navigator.storage.persist() waits for the answer: the
+  // project must open meanwhile. Here the answer never comes.
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await ctx.addInitScript(BUSY_PROBE);
+  await ctx.addInitScript(() => {
+    if (navigator.storage) {
+      Object.defineProperty(navigator.storage, 'persisted', { value: () => Promise.resolve(false) });
+      Object.defineProperty(navigator.storage, 'persist', { value: () => new Promise(() => {}) });
+    }
+  });
+  const p = await ctx.newPage();
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(BASE + '?demo');
+  const opened = await p.waitForFunction(() => typeof state !== 'undefined' && state.docs && state.docs.length > 0, null, { timeout: 15000 }).then(() => true, () => false);
+  check('the project opens while the persistent-storage request is still unanswered', opened);
+  check('no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
 });
 
 await group('[Saving] Start-up: with the project code only in the database, the setup opens after it is read and shows it', async () => {
@@ -3186,6 +3211,13 @@ await group('[UI] Safety and accessibility', async () => {
   check('second tab: warning in both tabs', await bannerShown(p) && await bannerShown(p2));
   await p2.close();
   check('warning clears when the other tab closes', await p.waitForFunction(() => document.getElementById('multiTabBanner').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true, () => false));
+  // A closing tab's goodbye can be lost (Firefox drops a message posted while the page closes; a crashed tab sends none):
+  // the warning still clears, because the closed tab no longer holds its Web Lock
+  const p3 = await ctx.newPage(); await p3.goto(BASE + '?demo');
+  check('a third tab: the warning shows again', await bannerShown(p));
+  await p3.evaluate(() => { const post = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!(m && m.type === 'bye')) return post.call(this, m); }; });
+  await p3.close();
+  check('warning clears when the other tab closes without saying goodbye', await p.waitForFunction(() => document.getElementById('multiTabBanner').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true, () => false));
   await p.focus('#backupJsonBtn');
   await p.evaluate(() => { const m = document.getElementById('richTieModal'); m.classList.remove('hidden'); m.classList.add('flex'); });
   await settle(p);
@@ -3317,6 +3349,7 @@ await group('[UI] Content-Security-Policy: the app works under it, and no reques
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#downloadWordDocBtn')]);
     check(`${where}: Word export works under it`, (await dl.path()) !== null);
     check(`${where}: nothing the app needs is blocked`, p.cspRefusals.length === 0, p.cspRefusals.slice(0, 2).join(' | '));
+    const errorsBefore = p.pageErrors.length;
     const sent = await p.evaluate(async () => {
       const r = [];
       try { await fetch('https://example.com/x'); r.push('fetch'); } catch (e) {}
@@ -3324,7 +3357,9 @@ await group('[UI] Content-Security-Policy: the app works under it, and no reques
       return r;
     });
     check(`${where}: data cannot be sent out (fetch, image beacon)`, sent.length === 0, sent.join(','));
-    check(`${where}: no page errors`, p.pageErrors.length === 0, p.pageErrors.join(' | '));
+    // The refusal of the test's own requests above is not an error of the app (WebKit reports a refused fetch on file:// as one)
+    const appErrors = p.pageErrors.filter((e, i) => i < errorsBefore || !/example\.com/.test(e));
+    check(`${where}: no page errors`, appErrors.length === 0, appErrors.join(' | '));
     await p.context().close();
   }
 });

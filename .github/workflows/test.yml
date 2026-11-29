@@ -1,5 +1,6 @@
-# Runs the whole test suite (npm test: type check, the one-save-path rules, unit and scenario tests, the smoke tests in
-# Chromium) on every pull request and on every push to main, so a change is tested where everyone can see the result.
+# Runs the tests on every pull request and on every push to main, so a change is tested where everyone can see the result.
+# Chromium: the whole of npm test (type check, the one-save-path rules, unit and scenario tests, smoke tests).
+# Firefox and WebKit (Safari's engine, as Playwright builds it for Linux): the smoke tests. All three must pass.
 name: Tests
 
 on:
@@ -17,8 +18,13 @@ concurrency:
 
 jobs:
   test:
+    name: ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +33,13 @@ jobs:
           cache: npm
       - name: Install dependencies (exact versions from package-lock.json)
         run: npm ci
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
-      - name: npm test
+      - name: Install ${{ matrix.browser }} for Playwright
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: npm test (everything)
+        if: matrix.browser == 'chromium'
         run: npm test
+      - name: Smoke tests in ${{ matrix.browser }}
+        if: matrix.browser != 'chromium'
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm run test:smoke
