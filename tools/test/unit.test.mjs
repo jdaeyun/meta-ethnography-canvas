@@ -422,3 +422,16 @@ test('two reviewers\' extracts of the identical PDF are paired by the place they
   // The features worked out once give the same similarity as the text
   assert.equal(L.similarityOfFeatures(L.textFeatures('Night work is lonely'), L.textFeatures('night work is lonely!')), 1);
 });
+
+test('map columns do not depend on the order the relations were added: the same model, the same columns', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  const links = [
+    { id: '1', from: 'a', to: 'b', type: 'leads' }, { id: '2', from: 'b', to: 'c', type: 'leads' }, { id: '3', from: 'c', to: 'a', type: 'leads' },
+    { id: '4', from: 'c', to: 'd', type: 'encompasses' }, { id: '5', from: 'e', to: 'b', type: 'mutual' }, { id: '6', from: 'e', to: 'd', type: 'contradicts' }
+  ];
+  const ref = JSON.stringify(plain(L.flowColumnRanks(ids, links).rank));
+  // every rotation and the reverse of the list of relations
+  const orders = [...links.map((_, i) => [...links.slice(i), ...links.slice(0, i)]), [...links].reverse()];
+  orders.forEach((o, i) => assert.equal(JSON.stringify(plain(L.flowColumnRanks(ids, o).rank)), ref, `order ${i}`));
+  assert.deepEqual(plain(L.flowColumnRanks(ids, links).rank).a, 0, 'in the cycle a → b → c → a, the relation back up to the first row is left out');
+});

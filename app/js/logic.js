@@ -2355,10 +2355,15 @@ function flowColumnRanks(ids, links) {
   // Every directed relation (leads to, encompasses, is understood through) sets the columns, left to right; a model built only
   // of ⊃ or ≈ would otherwise stack every construct in one column
   const leads = links.filter(l => isDirectedLink(l.type));
-  // Drop back-edges (cycles) for ranking only
+  // Drop back-edges (cycles) for ranking only. The relations are walked in the order of the rows (ids), not in the order they
+  // were added: the same model always gets the same columns, and in a cycle the relation that runs back up the row order is
+  // the one left out of the ranking
+  const idx = new Map(ids.map((id, i) => [id, i]));
+  const at = id => (idx.has(id) ? /** @type {number} */ (idx.get(id)) : ids.length);
   const out = {}; ids.forEach(id => out[id] = []);
   const state3 = {}; const forward = new Set();
-  leads.forEach(l => out[l.from].push(l));
+  leads.forEach(l => { if (out[l.from]) out[l.from].push(l); });
+  ids.forEach(id => out[id].sort((a, b) => (at(a.to) - at(b.to)) || String(a.type).localeCompare(String(b.type)) || String(a.id).localeCompare(String(b.id))));
   const dfs = id => {
     state3[id] = 1;
     out[id].forEach(l => {
@@ -2378,7 +2383,8 @@ function flowColumnRanks(ids, links) {
   }
   // Constructs joined only by ⇄ / ⚡ sit in the same column as their partner, along a chain of any length (A → B ⇄ C ⇄ D)
   const placed = new Set(leads.flatMap(l => [l.from, l.to]));
-  const loose = links.filter(l => !isDirectedLink(l.type));
+  const loose = links.filter(l => !isDirectedLink(l.type))
+    .sort((a, b) => (Math.min(at(a.from), at(a.to)) - Math.min(at(b.from), at(b.to))) || (Math.max(at(a.from), at(a.to)) - Math.max(at(b.from), at(b.to))) || String(a.id).localeCompare(String(b.id)));
   for (let moved = true; moved;) {
     moved = false;
     loose.forEach(l => {
