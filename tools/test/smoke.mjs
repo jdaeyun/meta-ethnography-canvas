@@ -3211,6 +3211,13 @@ await group('[UI] Safety and accessibility', async () => {
   check('second tab: warning in both tabs', await bannerShown(p) && await bannerShown(p2));
   await p2.close();
   check('warning clears when the other tab closes', await p.waitForFunction(() => document.getElementById('multiTabBanner').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true, () => false));
+  // A closing tab's goodbye can be lost (Firefox drops a message posted while the page closes; a crashed tab sends none):
+  // the warning still clears, because the closed tab no longer holds its Web Lock
+  const p3 = await ctx.newPage(); await p3.goto(BASE + '?demo');
+  check('a third tab: the warning shows again', await bannerShown(p));
+  await p3.evaluate(() => { const post = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!(m && m.type === 'bye')) return post.call(this, m); }; });
+  await p3.close();
+  check('warning clears when the other tab closes without saying goodbye', await p.waitForFunction(() => document.getElementById('multiTabBanner').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true, () => false));
   await p.focus('#backupJsonBtn');
   await p.evaluate(() => { const m = document.getElementById('richTieModal'); m.classList.remove('hidden'); m.classList.add('flex'); });
   await settle(p);
