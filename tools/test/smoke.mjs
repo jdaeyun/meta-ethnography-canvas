@@ -1,11 +1,11 @@
-// Smoke tests for Meta-Ethnography Canvas (Playwright + Chromium). Run: npm test
-// First time on a machine: npx playwright install chromium
+// Smoke tests for Meta-Ethnography Canvas (Playwright). Run: npm test
+// First time on a machine: npx playwright install chromium (and firefox / webkit to run those: BROWSER=firefox npm run test:smoke)
 // Serves the repository folder on a local port and drives the ?demo project (its own IndexedDB, so nothing real is touched).
 // The groups are in sections by feature, each named with its tag: [Rules] [Saving] [Studies] [Extraction] [Matrix] [Drawer]
 // [Audit] [Exports] [Compare] [Backup] [UI]. Each section ends with "Cases from earlier reviews": smaller checks, one block
 // each (in braces, so a block's names stay its own), sharing one page. A new check goes into the section of the feature it is
 // about. Run one section: ONLY="[Matrix]" npm run test:smoke
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,7 +25,12 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/me_canvas.html`;
 
-const browser = await chromium.launch();
+// The browser engine: BROWSER=chromium (default) | firefox | webkit (CI runs all three)
+const BROWSER = process.env.BROWSER || 'chromium';
+const engine = { chromium, firefox, webkit }[BROWSER];
+if (!engine) { console.error(`BROWSER must be chromium, firefox or webkit (not "${BROWSER}")`); process.exit(2); }
+const browser = await engine.launch();
+console.log(`Browser: ${BROWSER} ${browser.version()}`);
 let failures = 0, passes = 0;
 const check = (name, ok, extra = '') => { if (ok) { passes++; console.log(`  ok   ${name}`); } else { failures++; console.log(`  FAIL ${name} ${extra}`); } };
 // A check whose setup did not find what it needs in the demo ({ skip: true }) fails, instead of passing without checking anything
