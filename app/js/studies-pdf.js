@@ -1725,7 +1725,7 @@ async function sortStudiesByMode(mode) {
   if (mode === 'year' && getOrderStrategy() !== 'chronological') {
     await setOrderStrategy('chronological', { reason: 'Set automatically by the Year▲ sort.' });
   } else if (mode === 'richness' && getOrderStrategy() !== 'index') {
-    await setOrderStrategy('index', { reason: 'Set automatically by the Rich★ sort (most conceptually rich study first, as index paper).' });
+    await setOrderStrategy('index', { reason: 'Set automatically by the Richness sort (most conceptually rich study first, as index paper).' });
   }
 
   showSnackbar(mode === 'year' ? 'Sorted studies chronologically (Year ▲)' : 'Sorted studies by Conceptual Richness (★)');

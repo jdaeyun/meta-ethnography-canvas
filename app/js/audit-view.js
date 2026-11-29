@@ -39,7 +39,7 @@ function renderAuditView() {
   });
   const rowSel = document.getElementById('auditFilterRow');
   const prevRow = rowSel.value;
-  rowSel.innerHTML = '<option value="all">🟣 All 3rd Order rows</option>' + state.clusters.map((c, i) => `<option value="${escapeHtml(c.id)}">#${i + 1} ${escapeHtml(clusterLabel(c))}</option>`).join('');
+  rowSel.innerHTML = '<option value="all">🟣 All rows</option>' + state.clusters.map((c, i) => `<option value="${escapeHtml(c.id)}">#${i + 1} ${escapeHtml(clusterLabel(c))}</option>`).join('');
   rowSel.value = state.clusters.some(c => c.id === prevRow) ? prevRow : 'all';
   state.docs.forEach(d => {
     const opt = document.createElement('option');

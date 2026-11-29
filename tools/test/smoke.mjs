@@ -188,11 +188,11 @@ const group = async (name, fn) => {
 // ====================================================================================================================
 
 await group('[Rules] eMERGe wording: structured around, not endorsed by', async () => {
-  for (const f of ['site/index.html', 'site/manual.html', 'site/meta-ethnography-101.html']) {
+  for (const f of ['site/index.html', 'site/manual.html', 'site/reading-meta-ethnography.html']) {
     const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
     check(`${f}: states it is independent of eMERGe`, t.includes('not affiliated with, or endorsed by, the eMERGe project'));
   }
-  const all = ['README.md', 'me_canvas.html', 'site/index.html', 'site/manual.html', 'site/meta-ethnography-101.html', 'app/js/export.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  const all = ['README.md', 'me_canvas.html', 'site/index.html', 'site/manual.html', 'site/reading-meta-ethnography.html', 'app/js/export.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   check('no "eMERGe Methods Summary" (reads as an official eMERGe product)', !all.includes('eMERGe Methods Summary'));
   check('no "eMERGe Phases" (the phases are Noblit and Hare\'s)', !/eMERGe<\/em> Phases|eMERGe Phases/.test(all));
 });
@@ -616,7 +616,7 @@ await group('[Saving] Cases from earlier reviews', async () => {
 // [Studies] Studies and PDFs (Tab 1): import, order, study #1, appraisal, reading and search
 // ====================================================================================================================
 
-await group('[Studies] Rich★ sort: richness only, ties keep order, dialog for ties', async () => {
+await group('[Studies] Richness sort: richness only, ties keep order, dialog for ties', async () => {
   const p = await openDemo();
   const order = () => p.evaluate(() => state.docs.map(d => d.id));
   await p.evaluate(() => { state.docs.forEach(d => { d.richness = 'Rich'; d.quality = 'Low'; }); state.docs[3].quality = 'High'; });
@@ -717,7 +717,7 @@ await group('[Studies] A renamed PDF reconnects by its fingerprint; website show
   check('the overview lists Table 1b and Appendices B and C', ['Table 1b', 'Appendix B', 'Appendix C'].every(t => index.includes(t)));
   check('two main buttons in the hero', (index.slice(index.indexOf('<section'), index.indexOf('</section>')).match(/rounded-xl[^"]*transition"/g) || []).length === 2);
   check('no outdated table count or file-name-only reconnect', !manual.includes('all five tables') && !index.includes('reconnect them by filename'));
-  check('site Tailwind pinned to an exact version', !/@tailwindcss\/browser@4"/.test(index + manual + fs.readFileSync(path.join(ROOT, 'site/meta-ethnography-101.html'), 'utf8')));
+  check('site Tailwind pinned to an exact version', !/@tailwindcss\/browser@4"/.test(index + manual + fs.readFileSync(path.join(ROOT, 'site/reading-meta-ethnography.html'), 'utf8')));
 });
 
 await group('[Studies] Switching study quickly: the last click wins, also while a commit is pending', async () => {
@@ -1522,6 +1522,38 @@ await group('[Matrix] Row header: title and status always shown; row tools open 
   check('⋯ opens the row tools', await p.evaluate(id => { const tr = document.querySelector(`tr[data-cluster-id="${id}"]`); return tr.querySelector('.del-cluster').offsetParent !== null && tr.querySelector('.cl-tools-toggle').getAttribute('aria-expanded') === 'true'; }, r.id));
   await p.evaluate(() => renderMatrixTable()); await settle(p);
   check('open row tools stay open when the matrix is drawn again', await p.evaluate(id => { const tr = document.querySelector(`tr[data-cluster-id="${id}"]`); return !!tr && tr.querySelector('.del-cluster').offsetParent !== null; }, r.id));
+  check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
+  await p.context().close();
+});
+
+await group('[Matrix] A row is a working row until its 3rd order interpretation (Step B) is written', async () => {
+  const p = await openDemo();
+  await tab(p, 'matrix'); await settle(p);
+  const n0 = await p.evaluate(() => state.clusters.length);
+  await p.click('#addMatrixRowBtn'); await settle(p);
+  const id = await p.evaluate(n => state.clusters.length > n ? state.clusters[state.clusters.length - 1].id : '', n0);
+  check('Add Row adds a row', !!id);
+  if (id) {
+    await p.evaluate(cid => document.querySelector(`tr[data-cluster-id="${cid}"]`).scrollIntoView({ block: 'center' }), id); await settle(p); // rows are built lazily
+    const pill = () => p.evaluate(rid => (document.querySelector(`tr[data-cluster-id="${rid}"] .cl-stage-pill`) || {}).textContent || '', id);
+    check('a new row is shown as a working row', /Working row/.test(await pill()), await pill());
+    check('a demo row with Step B is shown as a 3rd order interpretation', await p.evaluate(() => {
+      const c = state.clusters.find(x => (x.synthesisNote || '').trim());
+      const el = c && document.querySelector(`tr[data-cluster-id="${c.id}"] .cl-stage-pill`);
+      return !!el && /3rd order interpretation/.test(el.textContent);
+    }));
+    check('Table 2 marks the working row as such', await p.evaluate(rid => {
+      const i = state.clusters.findIndex(c => c.id === rid);
+      return rtText(getTable2Spec().rows[i][0]).includes('working row');
+    }, id));
+    await p.locator(`tr[data-cluster-id="${id}"] .cluster-note`).fill('What the translation shows beyond any one study.');
+    check('writing Step B turns it into a 3rd order interpretation while typing', /3rd order interpretation/.test(await pill()), await pill());
+    await p.locator(`tr[data-cluster-id="${id}"] .cluster-note`).blur(); await settle(p);
+    check('… and Table 2 no longer calls it a working row', await p.evaluate(rid => {
+      const i = state.clusters.findIndex(c => c.id === rid);
+      return !rtText(getTable2Spec().rows[i][0]).includes('working row');
+    }, id));
+  }
   check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
   await p.context().close();
 });
@@ -2601,9 +2633,9 @@ await group('[Compare] Compare: bulk import comes in as Discuss; Big Q wording i
   check('bulk-imported constructs are "Discuss", not agreed', await p.evaluate(() => { const got = state.annotations.filter(a => /^Only the peer read this passage/.test(a.text)); return got.length === 2 && got.every(a => a.concordanceStatus === 'discuss'); }));
   const code = ['compare.js', 'export.js'].map(f => fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8')).join('\n');
   check('no "Resolution Mode", "Inter-Reviewer Agreement", "discrepancies were resolved" or "Concordance:" label', !/Resolution Mode|Inter-Reviewer Agreement|discrepancies were resolved|Concordance:/.test(code));
-  const pages = ['site/index.html', 'site/meta-ethnography-101.html', 'README.md'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + code;
+  const pages = ['site/index.html', 'site/reading-meta-ethnography.html', 'README.md'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + code;
   check('no "raw participant quotes", "real data" or "coding full-text PDFs"', !/raw participant quote|grounded in real data|coding full-text PDFs/.test(pages));
-  const site = ['site/index.html', 'site/manual.html', 'site/meta-ethnography-101.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  const site = ['site/index.html', 'site/manual.html', 'site/reading-meta-ethnography.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   check('site: no "simply groups", "orders of data", "rigorous meta-ethnography", "Divergent Interpretations", "settled together", "Combining findings" or a sort that sets the Index Paper', !/simply groups|\(\"orders\"\) of data|"orders"\) of data|rigorous meta-ethnography|Divergent Interpretations|settled together|Combining findings|to set your <strong>Index Paper/.test(site));
   const app = fs.readdirSync(path.join(ROOT, 'app/js')).map(f => fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8')).join('\n') + fs.readFileSync(path.join(ROOT, 'me_canvas.html'), 'utf8');
   check('no "consensus", "deviant case", "sampling bias", "was resolved", "weighted", "reflexivity was handled" or "reviewer concordance" in the app', !/consensus|deviant case|sampling bias|was resolved|weighted|reflexivity was handled|reviewer concordance/i.test(app));
@@ -3276,7 +3308,7 @@ await group('[UI] Research Aim drawer scrolls; study storyline is visible; site 
   // ahead: then every marker must still show one and the same version (the one last synced), none left behind or hand-written
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'sync-version.mjs'), '--check'], { cwd: ROOT, encoding: 'utf8' });
-  const markers = ['me_canvas.html', 'site/index.html', 'site/manual.html', 'site/meta-ethnography-101.html']
+  const markers = ['me_canvas.html', 'site/index.html', 'site/manual.html', 'site/reading-meta-ethnography.html']
     .flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<(\w+) data-mec="version">([^<]*)<\/\1>/g)].map(m => m[2]));
   const cff = (fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8').match(/^version: "([^"]+)"/m) || [])[1];
   const shown = new Set([...markers, cff]);
@@ -3371,7 +3403,7 @@ await group('[UI] Layout at laptop widths: no overlap in the header or view tool
   check('the PDF toolbar stays inside the PDF pane', await p.evaluate(() => { const bar = document.getElementById('zoomOutBtn').parentElement, pane = document.getElementById('pdfViewerContainer'); const b = bar.getBoundingClientRect(), q = pane.getBoundingClientRect(); return b.left >= q.left - 1 && b.right <= q.right + 1; }));
   check('shortened tab labels keep the full name as a tooltip', await p.evaluate(() => document.getElementById('viewPubBtn').title === '4. Export Tables'));
   await p.context().close();
-  const pages = ['index.html', 'manual.html', 'meta-ethnography-101.html'].map(f => fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  const pages = ['index.html', 'manual.html', 'reading-meta-ethnography.html'].map(f => fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
   check('website uses its prebuilt Tailwind CSS, not a CDN', pages.every(h => h.includes('href="css/tailwind.css"') && !/tailwindcss\/browser|unpkg\.com/.test(h)) && fs.existsSync(path.join(ROOT, 'site/css/tailwind.css')));
   const css = fs.readFileSync(path.join(ROOT, 'site/css/tailwind.css'), 'utf8');
   check('the prebuilt CSS has the classes the pages use', ['shadow-xs', 'min-w-0', 'bg-indigo-700'].every(c => css.includes('.' + c)));

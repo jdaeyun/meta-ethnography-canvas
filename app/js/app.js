@@ -323,7 +323,7 @@ function renderWelcomeGuideIfNeeded() {
             <i class="ph ph-table text-lg text-purple-600"></i>
           </div>
           <div class="text-xs font-bold text-slate-800">Translate & Synthesize</div>
-          <p class="text-[13px] text-slate-600 leading-relaxed">Open Tab 2 (<b>Matrix</b>) to group 2nd Order concepts into <b>3rd Order Interpretations</b> across studies.</p>
+          <p class="text-[13px] text-slate-600 leading-relaxed">Open Tab 2 (<b>Matrix</b>) to place 2nd Order concepts side by side in rows, translate them, and write your <b>3rd order interpretation</b> of each row.</p>
         </div>
       </div>
 

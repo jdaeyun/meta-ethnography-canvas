@@ -476,7 +476,7 @@ Test both ways after changes: `npm run serve` (http) and double-clicking me_canv
 `.github/workflows/pages.yml` publishes site/ together with the app (me_canvas.html, app/) to GitHub Pages
 (https://jdaeyun.github.io/meta-ethnography-canvas/) on every push to main that touches them. The pages sit next to
 the app, link to it as `me_canvas.html` and read `app/version.js` for version / DOI (js/site.js). When a change is
-visible in the UI or changes how something works, update the manual (and the 101 if relevant) in site/.
+visible in the UI or changes how something works, update the manual (and the position page, reading-meta-ethnography.html, if relevant) in site/.
 Release checklist: edit ONLY `app/version.js` (version, released) and push to main (usually by merging a pull request). The
 `Sync version and publish release` workflow then (1) runs `tools/sync-version.mjs` (also `npm run sync-version`; `--check` only reports), which copies
 the version into CITATION.cff, README.md, me_canvas.html and the site pages (the fallback text of `<span data-mec="version">`), (2) creates the GitHub

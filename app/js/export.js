@@ -88,6 +88,7 @@ function rowStatusNotes(c, { short = false } = {}) {
   const out = [];
   if (c.autoSeeded && !c.seedConfirmed) out.push(short ? 'provisional' : `provisional: seeded from ${firstStudyMeta().long}, not yet confirmed`);
   if (c.baselineChange) out.push('study #1 changed; translation not yet re-read');
+  if (!rowHasInterpretation(c)) out.push(short ? 'working row' : 'working row: 3rd order interpretation (Step B) not yet written');
   return out;
 }
 // Pages of every passage of a cell's constructs (Table 2b)
@@ -179,7 +180,7 @@ function getTable1Spec() {
 // The first cell of a row in Tables 2 and 2b: the row's title, its status notes and (Table 2) its type and team status
 function rowTitleCell(c, { full = true } = {}) {
   return [
-    [{ t: c.thirdOrderTitle || '(Untitled 3rd Order Construct)', b: true }, ...rowStatusNotes(c, { short: !full }).map(n => ({ t: ` (${n})`, tone: 'accent', small: true }))],
+    [{ t: c.thirdOrderTitle || '(Untitled row)', b: true }, ...rowStatusNotes(c, { short: !full }).map(n => ({ t: ` (${n})`, tone: 'accent', small: true }))],
     [{ t: full ? 'Type: ' : '', b: true, small: true, tone: 'muted' }, { t: clusterTranslationLabel(c), small: true, tone: 'muted' }],
     ...(full ? [[{ t: 'Team status: ', b: true, small: true, tone: 'muted' }, { t: concordanceLabel(c.concordanceStatus), small: true, tone: 'muted' }]] : [])
   ];
@@ -678,7 +679,7 @@ function getEmergeChecklist() {
       [19, 'Recommendations and conclusions', 'Implications for policy, practice and/or theory', A('Author to complete (Discussion)')] ] },
     { name: 'Part 3\nExtensions (not common to every meta-ethnography)', items: [
       ['Ext. 1', 'Format and content of the output', 'e.g., abstract and other output formats', A('Author to complete (supplementary eMERGe extension)')],
-      ['Ext. 2', 'Methodological strengths and limitations of primary studies', 'Rationale for (not) appraising, the tool, the judgement on each domain for each study, and how the appraisal was used', (() => {
+      ['Ext. 2', 'Methodological strengths and limitations of primary studies', 'Rationale for (not) assessing, the tool, a table of the assessment for each domain for each study (with evidence for the judgements), and how the assessments were used', (() => {
         const hasPolicy = !!(loa.appraisalPolicy || loa.appraisalUse);
         const appraised = state.docs.filter(d => d.quality || hasAppraisalDomains(d));
         if (!hasPolicy && appraised.length === 0) return A('Author to complete: use the appraisal write-up fields beside the Methods Summary');
@@ -692,7 +693,7 @@ function getEmergeChecklist() {
         return missing.length ? P('Appraisal policy / use → Methods Summary; domain judgements → Table 1b; still: ' + missing.join('; '))
           : R('Appraisal policy / use → Methods Summary; judgement on each domain → Table 1b');
       })()],
-      ['Ext. 3', 'GRADE-CERQual confidence in review findings', 'Confidence in each finding, with all four components incl. methodological limitations, in a Summary of Qualitative Findings table (guidance for applying CERQual to a line of argument / theory is still to be developed)', nCl === 0 ? A('No 3rd order constructs yet') : (assessed === nCl ? R('Table 3') : (assessed > 0 ? P('Table 3 (some findings are still unrated)') : A('No finding assessed yet')))] ] }
+      ['Ext. 3', 'GRADE-CERQual confidence in review findings', 'If CERQual is used: confidence in each finding, with all four components incl. methodological limitations, in a Summary of Qualitative Findings table (guidance for applying CERQual to a line of argument / theory is still to be developed)', nCl === 0 ? A('No 3rd order constructs yet') : (assessed === nCl ? R('Table 3') : (assessed > 0 ? P('Table 3 (some findings are still unrated)') : A('No finding assessed yet')))] ] }
   ];
   const rows = [];
   phases.forEach(ph => ph.items.forEach((it, i) => {

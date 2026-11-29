@@ -515,14 +515,14 @@ function renderComparisonTabContent() {
         </button>
       </div>
       <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
-        <h4 class="text-xs font-bold text-slate-800">🟣 Peer's 3rd Order Rows</h4>
+        <h4 class="text-xs font-bold text-slate-800">🟣 Peer's Rows</h4>
         <div id="peerClustersList" class="space-y-2"></div>
       </div>
     `;
 
     const clList = restBox.querySelector('#peerClustersList');
     if (peerClusters.length === 0) {
-      clList.innerHTML = `<div class="text-xs text-slate-400">No 3rd order rows in the other reviewer's file.</div>`;
+      clList.innerHTML = `<div class="text-xs text-slate-400">No rows in the other reviewer's file.</div>`;
     } else {
       // A row of theirs that is not here by id or title: the rows here that hold the same constructs, offered as candidates
       // (that they are the same interpretation is the reviewer's reading: suggestPeerRowMatches, logic.js)
