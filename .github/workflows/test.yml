@@ -1,7 +1,6 @@
 # Runs the tests on every pull request and on every push to main, so a change is tested where everyone can see the result.
 # Chromium: the whole of npm test (type check, the one-save-path rules, unit and scenario tests, smoke tests).
-# Firefox and WebKit (Safari's engine, as Playwright builds it for Linux): the smoke tests. They do not block a pull request
-# yet (continue-on-error) while the differences they find are worked through.
+# Firefox and WebKit (Safari's engine, as Playwright builds it for Linux): the smoke tests. All three must pass.
 name: Tests
 
 on:
@@ -22,7 +21,6 @@ jobs:
     name: ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: ${{ matrix.browser != 'chromium' }}
     strategy:
       fail-fast: false
       matrix:
