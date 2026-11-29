@@ -20,7 +20,7 @@ const L = vm.runInContext(`({ applyOps, checkInvariants, planMergeRows, planSpli
   opAddConceptLink, opRemoveConceptLink, opAddPassage, opRemovePassage, opAbsorbPassage, opSplitPassage, opExtractedText, opConstructTeamStatus, opLabelSource, opWrapQuote,
   opAddMapRelation, opRemoveMapRelation, opAspectUse, opAddTeamModel, opRemoveTeamModel, opWriteupField, opSaveDrawer,
   opOrderStrategy, opStudyOrder, opBaselineCheck, opRemoveStudy, opStudyInfo, opAppraisalAnswer,
-  opProvisionalAgreement, opPeerSetAside, opImportPeerRelations, opImportPeerRow, opMergePeerLogs, opPeerPlacement, opImportPeerConstruct, peerStudyStub, peerRowMapOf, sameRowTitle,
+  opProvisionalAgreement, opPeerSetAside, opImportPeerRelations, opImportPeerRow, opMergePeerLogs, opPeerPlacement, opImportPeerConstruct, peerStudyStub, peerRowMapOf, sameRowTitle, suggestPeerRowMatches, opConfirmPeerRow,
   opTrailReason, opDeleteTrailEntry, opItemReviewer, opReattributeAll, opProjectSetup })`, ctx);
 // The names an operation's entries need (the app passes study names and judgement labels: OP_NAMES, undo-audit.js)
 const H = { docName: id => `Study ${id}`, relLabel: r => `● ${r}` };
@@ -557,6 +557,29 @@ test('operations of Compare: a study and constructs of the other reviewer import
   assert.ok(sec(p, 'ps1').clusterIds.includes('pr9') && sec(p, 'ps1').clusterRelations.pr9 === 'refutational' && !sec(p, 'ps1')._peerRows);
   assert.equal(row(p, 'pr9').baseDocId, 'pd', 'the row, not set yet, takes the study of the construct placed');
   assertConsistent(p, 'row arrived');
+});
+
+test('Compare: a row of the other reviewer\'s with another title is offered by the constructs both rows hold, and placed only when the reviewer confirms it', () => {
+  const p = makeProject();
+  place(p, 's_d2_1', 'r1');
+  // Their file: the same constructs (paired: annoMap), their row r1 renamed and given another id, and one construct of theirs
+  // imported here earlier, waiting for that row
+  const peerClusters = [{ id: 'pr1', thirdOrderTitle: 'Alone with it' }, { id: 'pr2', thirdOrderTitle: 'Row 2' }];
+  const peerAnnotations = [
+    { id: 'ps1', type: 'second_order', clusterIds: ['pr1'] }, { id: 'ps2', type: 'second_order', clusterIds: ['pr1'] },
+    { id: 'ps3', type: 'second_order', clusterIds: ['pr2'] }];
+  const annoMap = { ps1: 's_d1_1', ps2: 's_d2_1', ps3: 's_d1_2' };
+  L.applyOps(p, [{ store: 'annotations', put: { ...sec(p, 's_d3_2'), _peerRows: { pr1: { clusterRelations: 'refutational', _title: 'Alone with it' } } } }]);
+  const sug = plain(L.suggestPeerRowMatches(p, { peerClusters, peerAnnotations, annoMap }));
+  assert.deepEqual(sug.map(x => [x.peerRowId, x.candidates[0].rowId, x.candidates[0].shared]), [['pr1', 'r1', 2]], 'their row 2 is here by title; their renamed row is offered as your r1');
+  assert.ok(!sec(p, 's_d3_2').clusterIds.includes('r1'), 'nothing is placed by the suggestion itself');
+  const r = run(p, L.opConfirmPeerRow(p, { peerRowId: 'pr1', peerTitle: 'Alone with it', rowId: 'r1', peerReviewer: 'B', shared: 2 }));
+  assert.equal(r.entries[0].kind, 'peer_row_match');
+  assert.ok(/same interpretation as "Row 1"/.test(r.entries[0].action) && /share 2 construct/.test(r.entries[0].detail));
+  assert.equal(sec(p, 's_d3_2').clusterRelations.r1, 'refutational', 'the construct waiting for their row comes in with their judgement');
+  assert.deepEqual(plain(L.suggestPeerRowMatches(p, { peerClusters, peerAnnotations, annoMap, confirmed: { pr1: 'r1' } })), [], 'confirmed: no longer offered');
+  assert.equal(L.peerRowMapOf(p, peerClusters, { pr1: 'r1' }).pr1, 'r1');
+  assertConsistent(p, 'confirmed peer row');
 });
 
 test('operations of the trail and the project setup: reasons kept with their history, deletions recorded, reviewers', () => {

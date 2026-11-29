@@ -317,7 +317,11 @@ wording kept) and the reviewer name (re-attribution); they can be deleted (undoa
 - **Merge restore**: add what is new, fill empty texts of what exists (`mergeFillEmpty`, on copies), keep local values on
   conflict; everything, tidied (`tidyRefsOps`), in one `saveChange` with the entry about the merge.
 - **Compare** (compare.js): match the peer's studies to local ones (`matchPeerDocs`: id, file hash, DOI, name, title),
-  then constructs by text similarity. The reviewer imports, sets aside or marks agreed, item by item. Items imported
+  then constructs (`matchPeerAnnotations`, logic.js: best pairs first over the whole file; the same record, then the same
+  highlighted place in the identical PDF by fingerprint (`highlightOverlap`), then similar wording, from text features worked
+  out once per text). Peer rows are matched by id or title; one with another title is offered by the constructs both rows hold
+  (`suggestPeerRowMatches`) and read as the same only when the reviewer confirms it (`opConfirmPeerRow`, logged; kept for the
+  comparison in `cmp.confirmedRows`). The reviewer imports, sets aside or marks agreed, item by item. Items imported
   before what they belong to keep the peer's links in `_peerParentIds` / `_peerRows` until it arrives.
 
 ## 10. Tests and what they guard

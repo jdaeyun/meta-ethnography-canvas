@@ -16,7 +16,7 @@ const L = vm.runInContext(`({ LOG_KINDS, LOG_ACTION, appendixSeries, isMemoLog, 
   mergeFillTexts, MERGE_FILL_TEXT, stableJson, sameRecord, computeTextSimilarity, isDirectedLink, linkPairOffsets, flowColumnRanks,
   joinSeparator, joinTextItems, extractSurnameFromAuthorString, YEAR_RE, yearFromPdfDate, remapRowDocIds, checkInvariants,
   remapDocIds, remapDocRecord, purgeDocRefs, dropGoneDocRefs, purgeClusterRefs, moveRowLinks, liveRowLinks, takeOutOfRow, putIntoRow, rowFieldsOf,
-  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps })`, ctx);
+  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps, highlightOverlap, matchPeerAnnotations, textFeatures, similarityOfFeatures })`, ctx);
 // Objects made inside the context have that context's prototypes: compare them as plain JSON
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -400,4 +400,25 @@ test('what a write changed: the rows a construct leaves and enters, the studies,
   const gone = L.affectedByOps(project, [{ store: 'annotations', del: 's1' }, { store: 'logs', put: { id: 'l' } }, { store: 'meta', put: { id: 'loa_main' } }]);
   assert.deepEqual([...gone.rows], ['r1']);
   assert.ok(gone.logs && gone.loa);
+});
+
+test('two reviewers\' extracts of the identical PDF are paired by the place they highlighted, before their wording', () => {
+  const line = (top, left = 0.1, width = 0.8) => ({ left, top, width, height: 0.015 });
+  const passage = { 2: [line(0.40), line(0.42), line(0.44)] };
+  assert.equal(L.highlightOverlap(passage, passage), 1);
+  assert.ok(L.highlightOverlap(passage, { 2: [line(0.40), line(0.42)] }) >= 0.6, 'a slightly shorter selection of the same passage');
+  assert.equal(L.highlightOverlap(passage, { 3: [line(0.40)] }), 0, 'another page');
+  assert.ok(L.highlightOverlap(passage, { 2: [line(0.42, 0.3, 0.05)] }) < 0.3, 'a two-word fragment inside it is not enough to pair (0.3)');
+  // One reviewer corrected the extracted text (line breaks, a hyphen): the wording differs, the place is the same
+  const local = [{ id: 'l1', docId: 'd', type: 'first_order', page: '2', text: 'We were alone on the ward at night and nobody came', rectsMap: passage },
+                 { id: 'l2', docId: 'd', type: 'first_order', page: '2', text: 'Completely different words about staffing levels', rectsMap: { 2: [line(0.70)] } }];
+  const peer = [{ id: 'p1', docId: 'pd', type: 'first_order', page: '2', text: 'We were al- one on the ward', rectsMap: { 2: [line(0.40), line(0.42), line(0.44)] } }];
+  const byPlace = L.matchPeerAnnotations(local, peer, { pd: 'd' }, new Set(['d']));
+  assert.deepEqual(plain(byPlace.map(m => [m.pi, m.li, m.basis])), [[0, 0, 'position']]);
+  // A different copy of the paper (another fingerprint): positions say nothing, wording decides
+  const byText = L.matchPeerAnnotations(local, [{ ...peer[0], text: 'We were alone on the ward at night and nobody came!' }], { pd: 'd' }, new Set());
+  assert.deepEqual(plain(byText.map(m => [m.li, m.basis])), [[0, 'text']]);
+  assert.deepEqual(plain(L.matchPeerAnnotations(local, [{ ...peer[0], docId: 'other' }], { pd: 'd' }, new Set(['d']))), [], 'only within the same study');
+  // The features worked out once give the same similarity as the text
+  assert.equal(L.similarityOfFeatures(L.textFeatures('Night work is lonely'), L.textFeatures('night work is lonely!')), 1);
 });

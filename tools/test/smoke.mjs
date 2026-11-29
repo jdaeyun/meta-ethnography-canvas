@@ -2715,12 +2715,41 @@ await group('[Compare] Compare: a study added from the peer brings its within-st
 await group('[Compare] Cases from earlier reviews', async () => {
   const p = await openDemo();
   {
+    // Their file holds my rows under other titles and ids (copies of my project): the rows are offered by the constructs both
+    // hold, and read as the same only when I confirm it; identical PDFs pair the extracts by the place they highlight
+    // (the PDFs' fingerprints are worked out a few seconds after start-up)
+    await p.waitForFunction(() => state.docs.length && state.docs.every(d => d.sha256), null, { timeout: 20000 });
+    const r = await p.evaluate(async () => {
+      const peer = JSON.parse(JSON.stringify({ docs: state.docs, annotations: state.annotations, clusters: state.clusters, logs: [], loa: state.loa, projectCode: state.projectCode, reviewerId: 'Peer' }));
+      const target = state.clusters.find(c => state.annotations.some(a => a.type === 'second_order' && a.clusterIds.includes(c.id)));
+      const pr = peer.clusters.find(c => c.id === target.id);
+      pr.id = 'peer_renamed_row'; pr.thirdOrderTitle = 'Worded differently by the other reviewer';
+      peer.annotations.forEach(a => { if (Array.isArray(a.clusterIds)) a.clusterIds = a.clusterIds.map(x => x === target.id ? 'peer_renamed_row' : x); });
+      peer.annotations.forEach(a => { a.id = 'peer_' + a.id; a.text = a.text + ' '; if (Array.isArray(a.parentIds)) a.parentIds = a.parentIds.map(x => 'peer_' + x); }); // other ids, the same places
+      document.getElementById('compareJsonModalBtn').click();
+      await processPeerJsonFile(new File([JSON.stringify(peer)], 'peer.json'));
+      const cmp = state.peerComparison;
+      const byPlace = cmp.matchedPairs.filter(m => m.basis === 'position').length;
+      setCompareTab('clusters_logs'); renderComparisonTabContent();
+      const btn = [...document.querySelectorAll('#peerClustersList [data-action="row-same"]')].find(b => b.dataset.rowId === target.id);
+      if (!btn) return { byPlace, offered: false };
+      btn.click(); await __mecIdle();
+      const shown = [...document.querySelectorAll('#peerClustersList > div')].some(d => d.textContent.includes('Read as your row'));
+      return { byPlace, pairs: cmp.matchedPairs.length, offered: true, logged: state.logs[0].kind === 'peer_row_match', shown };
+    });
+    check('Compare: extracts of the identical PDF are paired by the place they highlight', r.byPlace > 0 && r.byPlace === r.pairs, JSON.stringify(r));
+    check('Compare: a row of theirs under another title is offered by the constructs both rows hold, and read as the same when confirmed (logged)', r.offered && r.logged && r.shown, JSON.stringify(r));
+    await p.evaluate(() => { document.getElementById('closeCompareModalBtn').click(); state.peerComparison = null; });
+    await settle(p);
+  }
+  {
     // Peer construct placed in a row that exists here under another id but the same title
     const placed = await p.evaluate(async () => {
       const peer = JSON.parse(JSON.stringify({ docs: state.docs, annotations: state.annotations, clusters: state.clusters, logs: [], loa: state.loa, reviewerId: 'Peer' }));
       const row = peer.clusters[0], oldId = row.id; row.id = 'peer_row_x'; row.thirdOrderTitle = '  ' + row.thirdOrderTitle.toUpperCase() + ' ';
       const sec = peer.annotations.find(a => a.type === 'second_order' && a.docId !== state.docs[0].id);
-      sec.id = 'peer_new_sec'; sec.text = 'A passage only the peer extracted, about something else entirely'; sec.clusterIds = ['peer_row_x'];
+      // (another passage: other words and another place; in the identical PDF the same place would be the same passage)
+      sec.id = 'peer_new_sec'; sec.text = 'A passage only the peer extracted, about something else entirely'; sec.clusterIds = ['peer_row_x']; delete sec.rectsMap;
       sec.clusterRelations = { peer_row_x: 'refutational' }; sec.clusterComments = { peer_row_x: 'peer reason' };
       await processPeerJsonFile(new File([JSON.stringify(peer)], 'peer.json'));
       const item = state.peerComparison.peerOnlyAnnos.find(x => x.peerAnno.id === 'peer_new_sec');
