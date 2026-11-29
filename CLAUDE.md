@@ -109,5 +109,5 @@ Tests
 
 Releases
 - Edit only `app/version.js`; the workflow syncs the rest and publishes (§13.4). One version per group of merged pull
-  requests. A visible or behavioural change updates the manual (and the 101 if relevant). Demo content is AI-generated and
+  requests. A visible or behavioural change updates the manual (and the position page, meta-ethnography-101.html, if relevant). Demo content is AI-generated and
   stays labelled (rebuild: §13.2).

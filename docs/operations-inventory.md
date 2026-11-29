@@ -96,24 +96,24 @@ section "Operations inventory".
 | 343 | `setSeedChoice` |  | saveChange | `seed_choice` · translation_process · choice === 'seed' ? 'Rows start from study #1: its 2nd Order co… |  |  |  |
 | 629 | `renderSecondOrderPool` | `bindPendingCommit(ntInput)` | runOperation(opNotTranslated) |  |  |  |  |
 | 761 | `buildEmptyCell` | `bindPendingCommit(note)` | runOperation(opEmptyCellNote) |  |  |  |  |
-| 1151 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).save` | dbPut(clusters) |  |  |  |  |
-| 1152 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).log` |  | `row_title` · third_order · LOG_ACTION.rowTitle [rows] |  |  |  |
-| 1173 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-trans')).log` |  | `step_a` · translation_process · Updated Step A Translation Summary for "…" [rows] |  |  |  |
-| 1185 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-note')).log` |  | `step_b` · third_order · Updated Step B 3rd Order Definition & Interpretation for "…" [rows] |  |  |  |
-| 1197 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-reflex')).log` |  | `row_reflexive` · reflexive_memo · Reflexive note on "…" [rows] |  |  |  |
-| 1355 | `buildRowBody` | `bindTextField(card.querySelector('.sec-label-input')).log` |  | `construct_label` · matrix_mapping · Updated 2nd Order Summary Label (…) [rows] |  |  |  |
-| 1384 | `buildRowBody` | `bindTextField(cmtInput).log` |  | `cell_note` · third_order · Updated note on how a concept fits "…" (…, p.…) [rows] |  |  |  |
-| 1515 | `MATRIX_ACTIONS['row-team']` |  | runOperation(opRowTeamStatus) |  |  |  |  |
-| 1521 | `MATRIX_ACTIONS['row-seed-confirm']` |  | runOperation(opConfirmSeed) |  |  |  |  |
-| 1522 | `MATRIX_ACTIONS['row-base']` |  | runOperation(opSetRowBase) |  |  |  |  |
-| 1526 | `MATRIX_ACTIONS['row-rebase']` |  | runOperation(opSetRowBase) |  |  |  |  |
-| 1527 | `MATRIX_ACTIONS['row-reread']` |  | runOperation(opRereadRow) |  |  |  |  |
-| 1539 | `MATRIX_ACTIONS['row-cerqual']` |  | runOperation(opRowCerqual) |  |  |  |  |
-| 1547 | `MATRIX_ACTIONS['cell-judge']` |  | runOperation(opJudge) |  |  |  |  |
-| 1562 | `MATRIX_ACTIONS['empty-status']` |  | runOperation(opEmptyCellStatus) |  |  |  |  |
-| 1594 | `moveClusterOrder` |  | runOperation(opMoveRow) |  |  |  |  |
-| 1781 | `mergeRows` |  | saveChange | `row_merge` · third_order · Merged row "…" into "…" [rows] | row_merge |  |  |
-| 1799 | `splitRow` |  | saveChange | `row_split` · third_order · Split … construct(s) off "…" into a new row "…" [rows] | row_split | createNewClusterRow |  |
+| 1152 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).save` | dbPut(clusters) |  |  |  |  |
+| 1153 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).log` |  | `row_title` · third_order · LOG_ACTION.rowTitle [rows] |  |  |  |
+| 1178 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-trans')).log` |  | `step_a` · translation_process · Updated Step A Translation Summary for "…" [rows] |  |  |  |
+| 1190 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-note')).log` |  | `step_b` · third_order · Updated Step B 3rd Order Definition & Interpretation for "…" [rows] |  |  |  |
+| 1202 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-reflex')).log` |  | `row_reflexive` · reflexive_memo · Reflexive note on "…" [rows] |  |  |  |
+| 1360 | `buildRowBody` | `bindTextField(card.querySelector('.sec-label-input')).log` |  | `construct_label` · matrix_mapping · Updated 2nd Order Summary Label (…) [rows] |  |  |  |
+| 1389 | `buildRowBody` | `bindTextField(cmtInput).log` |  | `cell_note` · third_order · Updated note on how a concept fits "…" (…, p.…) [rows] |  |  |  |
+| 1520 | `MATRIX_ACTIONS['row-team']` |  | runOperation(opRowTeamStatus) |  |  |  |  |
+| 1526 | `MATRIX_ACTIONS['row-seed-confirm']` |  | runOperation(opConfirmSeed) |  |  |  |  |
+| 1527 | `MATRIX_ACTIONS['row-base']` |  | runOperation(opSetRowBase) |  |  |  |  |
+| 1531 | `MATRIX_ACTIONS['row-rebase']` |  | runOperation(opSetRowBase) |  |  |  |  |
+| 1532 | `MATRIX_ACTIONS['row-reread']` |  | runOperation(opRereadRow) |  |  |  |  |
+| 1544 | `MATRIX_ACTIONS['row-cerqual']` |  | runOperation(opRowCerqual) |  |  |  |  |
+| 1552 | `MATRIX_ACTIONS['cell-judge']` |  | runOperation(opJudge) |  |  |  |  |
+| 1567 | `MATRIX_ACTIONS['empty-status']` |  | runOperation(opEmptyCellStatus) |  |  |  |  |
+| 1599 | `moveClusterOrder` |  | runOperation(opMoveRow) |  |  |  |  |
+| 1786 | `mergeRows` |  | saveChange | `row_merge` · third_order · Merged row "…" into "…" [rows] | row_merge |  |  |
+| 1804 | `splitRow` |  | saveChange | `row_split` · third_order · Split … construct(s) off "…" into a new row "…" [rows] | row_split | createNewClusterRow |  |
 
 ## app/js/audit-view.js (3)
 
@@ -159,18 +159,18 @@ Pure: `(project, args, names) → { ops, entries }` or null. Run by `runOperatio
 
 | Line | Operation | Entry kinds | Run from |
 |---|---|---|---|
-| 767 | `opRowTeamStatus` | `row_team` | matrix.js:1515 |
-| 780 | `opConfirmSeed` | `seed_confirm` | matrix.js:1521 |
-| 792 | `opSetRowBase` | `row_base` | matrix.js:1522, matrix.js:1526 |
-| 817 | `opRereadRow` | `row_reread` | matrix.js:1527 |
-| 834 | `opRowCerqual` | `row_cerqual` | matrix.js:1539 |
-| 857 | `opEmptyCellStatus` | `empty_cell` | matrix.js:1562 |
+| 767 | `opRowTeamStatus` | `row_team` | matrix.js:1520 |
+| 780 | `opConfirmSeed` | `seed_confirm` | matrix.js:1526 |
+| 792 | `opSetRowBase` | `row_base` | matrix.js:1527, matrix.js:1531 |
+| 817 | `opRereadRow` | `row_reread` | matrix.js:1532 |
+| 834 | `opRowCerqual` | `row_cerqual` | matrix.js:1544 |
+| 857 | `opEmptyCellStatus` | `empty_cell` | matrix.js:1567 |
 | 877 | `opEmptyCellNote` | `empty_cell` | matrix.js:761 |
-| 891 | `opJudge` | `judgement` | matrix.js:1547 |
+| 891 | `opJudge` | `judgement` | matrix.js:1552 |
 | 910 | `opPlace` | `empty_cell`, `place` | matrix.js:99 |
 | 930 | `opUnplace` | `unplace` | matrix.js:142 |
 | 944 | `opNotTranslated` | `not_translated` | matrix.js:629 |
-| 958 | `opMoveRow` | `row_reorder` | matrix.js:1594 |
+| 958 | `opMoveRow` | `row_reorder` | matrix.js:1599 |
 | 987 | `opLinkQuote` | `quote_link` | extraction.js:340 |
 | 998 | `opUnlinkQuote` | `quote_unlink` | extraction.js:372 |
 | 1011 | `opLabelSource` | `label_source` | extraction.js:374 |

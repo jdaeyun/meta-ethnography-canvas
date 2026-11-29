@@ -616,7 +616,7 @@ await group('[Saving] Cases from earlier reviews', async () => {
 // [Studies] Studies and PDFs (Tab 1): import, order, study #1, appraisal, reading and search
 // ====================================================================================================================
 
-await group('[Studies] Rich★ sort: richness only, ties keep order, dialog for ties', async () => {
+await group('[Studies] Richness sort: richness only, ties keep order, dialog for ties', async () => {
   const p = await openDemo();
   const order = () => p.evaluate(() => state.docs.map(d => d.id));
   await p.evaluate(() => { state.docs.forEach(d => { d.richness = 'Rich'; d.quality = 'Low'; }); state.docs[3].quality = 'High'; });
@@ -1522,6 +1522,38 @@ await group('[Matrix] Row header: title and status always shown; row tools open 
   check('⋯ opens the row tools', await p.evaluate(id => { const tr = document.querySelector(`tr[data-cluster-id="${id}"]`); return tr.querySelector('.del-cluster').offsetParent !== null && tr.querySelector('.cl-tools-toggle').getAttribute('aria-expanded') === 'true'; }, r.id));
   await p.evaluate(() => renderMatrixTable()); await settle(p);
   check('open row tools stay open when the matrix is drawn again', await p.evaluate(id => { const tr = document.querySelector(`tr[data-cluster-id="${id}"]`); return !!tr && tr.querySelector('.del-cluster').offsetParent !== null; }, r.id));
+  check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
+  await p.context().close();
+});
+
+await group('[Matrix] A row is a working row until its 3rd order interpretation (Step B) is written', async () => {
+  const p = await openDemo();
+  await tab(p, 'matrix'); await settle(p);
+  const n0 = await p.evaluate(() => state.clusters.length);
+  await p.click('#addMatrixRowBtn'); await settle(p);
+  const id = await p.evaluate(n => state.clusters.length > n ? state.clusters[state.clusters.length - 1].id : '', n0);
+  check('Add Row adds a row', !!id);
+  if (id) {
+    await p.evaluate(cid => document.querySelector(`tr[data-cluster-id="${cid}"]`).scrollIntoView({ block: 'center' }), id); await settle(p); // rows are built lazily
+    const pill = () => p.evaluate(rid => (document.querySelector(`tr[data-cluster-id="${rid}"] .cl-stage-pill`) || {}).textContent || '', id);
+    check('a new row is shown as a working row', /Working row/.test(await pill()), await pill());
+    check('a demo row with Step B is shown as a 3rd order interpretation', await p.evaluate(() => {
+      const c = state.clusters.find(x => (x.synthesisNote || '').trim());
+      const el = c && document.querySelector(`tr[data-cluster-id="${c.id}"] .cl-stage-pill`);
+      return !!el && /3rd order interpretation/.test(el.textContent);
+    }));
+    check('Table 2 marks the working row as such', await p.evaluate(rid => {
+      const i = state.clusters.findIndex(c => c.id === rid);
+      return rtText(getTable2Spec().rows[i][0]).includes('working row');
+    }, id));
+    await p.locator(`tr[data-cluster-id="${id}"] .cluster-note`).fill('What the translation shows beyond any one study.');
+    check('writing Step B turns it into a 3rd order interpretation while typing', /3rd order interpretation/.test(await pill()), await pill());
+    await p.locator(`tr[data-cluster-id="${id}"] .cluster-note`).blur(); await settle(p);
+    check('… and Table 2 no longer calls it a working row', await p.evaluate(rid => {
+      const i = state.clusters.findIndex(c => c.id === rid);
+      return !rtText(getTable2Spec().rows[i][0]).includes('working row');
+    }, id));
+  }
   check('no page errors', p.pageErrors.length === 0, p.pageErrors.join(' | '));
   await p.context().close();
 });

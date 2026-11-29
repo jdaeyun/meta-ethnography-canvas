@@ -797,8 +797,8 @@ function renderMatrixTable() {
     <th>
       <div class="theme-head-full flex items-start justify-between gap-2">
         <div>
-          <div class="text-xs font-bold text-slate-800">3rd Order Interpretation (Your Synthesis)</div>
-          <div class="text-xs font-normal text-slate-500 mt-0.5">Use the tabs below each row title to switch between Synthesis, CERQual, and Team Perspectives</div>
+          <div class="text-xs font-bold text-slate-800">Rows: Translation &amp; 3rd Order Interpretation</div>
+          <div class="text-xs font-normal text-slate-500 mt-0.5">A row is a working juxtaposition until its 3rd order interpretation (Step B) is written. The tabs below each row title switch between Synthesis, CERQual and Team Perspectives</div>
         </div>
         <button type="button" class="theme-fold-btn shrink-0 px-1.5 py-0.5 bg-white border border-slate-200 rounded hover:bg-slate-100 text-slate-600 cursor-pointer text-xs" title="Fold this column to a narrow strip (more room for the studies)">◀</button>
       </div>
@@ -870,7 +870,7 @@ function renderMatrixTable() {
     const emptyTr = document.createElement('tr');
     emptyTr.innerHTML = `
       <td colspan="${visibleDocCount() + 1}" class="p-10 text-center text-slate-400 text-xs">
-        Click <b>"+ Add Interpretation Row (3rd Order)"</b> above or drag any 2nd Order Construct onto the left drop zone to start building your synthesis matrix.
+        Click <b>"+ Add Row"</b> above or drag any 2nd Order Construct onto the left drop zone to start building your synthesis matrix.
       </td>
     `;
     tbody.appendChild(emptyTr);
@@ -946,10 +946,11 @@ function renderMatrixTable() {
         <!-- Always visible: the title, the row's status and its place in the order. Everything else about the row
              (reviewer, history, the study that established it, merge / split, delete) opens with ⋯, so the header stays
              light while reading and translating; nothing is hidden for good and no data changes. -->
-        <input type="text" class="cluster-title w-full text-xs font-bold border border-slate-300 rounded px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-600" placeholder="3rd Order interpretation (row title)..." value="${escapeHtml(cluster.thirdOrderTitle)}">
+        <input type="text" class="cluster-title w-full text-xs font-bold border border-slate-300 rounded px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-600" placeholder="Row title (what these concepts speak to)..." value="${escapeHtml(cluster.thirdOrderTitle)}">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center flex-wrap gap-1 min-w-0">
             <span class="cl-conc-pill text-[11px] px-1.5 py-px rounded border font-semibold ${cBadge.cls}">${cBadge.label}</span>
+            ${(() => { const m = rowStageMeta(cluster); return `<span class="cl-stage-pill text-[11px] px-1.5 py-px rounded border font-semibold ${m.cls}" title="${escapeHtml(m.title)}">${m.label}</span>`; })()}
             <span class="cl-cerqual-pill text-[11px] px-1.5 py-px rounded border font-semibold ${cqBadge.cls}">${cqBadge.label}</span>
             ${cluster.baseDocId === '' ? '' : (() => { const b = rowBaseDocId(cluster); const d = b && state.docs.find(x => x.id === b); return d ? `<span class="cl-base-pill text-[11px] px-1.5 py-px rounded border border-slate-300 bg-white text-slate-700 truncate max-w-[10rem]" title="◆ Established by ${escapeHtml(getDisplayName(d))}: its cards in this row are what the other studies are translated into. Change it under ⋯.">◆ ${escapeHtml(getDisplayName(d))}</span>` : `<span class="cl-base-pill text-[11px] px-1.5 py-px rounded border border-slate-300 bg-white text-slate-500" title="No single base: every study's cards are judged. Change it under ⋯.">◆ none</span>`; })()}
             ${cluster.autoSeeded && !cluster.seedConfirmed ? `<button type="button" data-action="row-seed-confirm" class="cl-seed-confirm text-[11px] px-1.5 py-px rounded border border-amber-400 bg-amber-100 text-amber-900 font-semibold cursor-pointer" title="Auto-placed from study #1's 2nd order construct. The title is still the primary authors' wording, not yet your 3rd order interpretation. Click once you have reviewed / rewritten it.">🌱 Provisional · click to confirm</button>` : ''}
@@ -1015,7 +1016,7 @@ function renderMatrixTable() {
         <!-- SUB-PANEL 1: SYNTHESIS (Default) -->
         <div class="subpanel-synthesis space-y-2 ${activeSubTab === 'synthesis' ? '' : 'hidden'}">
           <div class="rounded border border-emerald-200 bg-emerald-50/40 p-1.5">
-            <label class="block text-xs font-bold text-emerald-900 mb-0.5" title="Phase 5 (Noblit & Hare): translate the studies into one another. Keep each study's own concepts and terms visible — name the study and its concept, then say how it maps onto (reciprocal) or challenges (refutational) the others, and what context explains the difference.">Step A · Translation Summary <span class="font-normal text-emerald-700">(Phase 5 — in the studies' own terms)</span></label>
+            <label class="block text-xs font-bold text-emerald-900 mb-0.5" title="Phase 5 (Noblit & Hare): translate the studies into one another. Keep each study's own concepts and terms visible — name the study and its concept, then say how it maps onto (reciprocal) or challenges (refutational) the others, and what may explain a difference: the context, or a competing interpretation.">Step A · Translation Summary <span class="font-normal text-emerald-700">(Phase 5 — in the studies' own terms)</span></label>
             <textarea class="cluster-trans w-full text-[13px] border border-emerald-300 rounded p-1.5 h-20 resize-y bg-white focus:outline-none focus:border-emerald-600 font-normal" placeholder="Study by study, keeping the authors' concepts: e.g., 'Smith's “holding back” corresponds to Lee's “protective silence” — both describe…; Tanaka's “open disclosure” runs counter to these, which may reflect the outpatient setting…'. Note what is shared, what differs or contradicts, and the context of each.">${escapeHtml(cluster.translationSummary)}</textarea>
           </div>
           <div class="rounded border border-indigo-200 bg-indigo-50/40 p-1.5">
@@ -1166,6 +1167,10 @@ function renderMatrixTable() {
     const stepBWarn = tdMeta.querySelector('.cl-stepb-warn');
     const refreshStepBWarn = () => {
       if (stepBWarn) stepBWarn.classList.toggle('hidden', !((cluster.synthesisNote || '').trim() && !(cluster.translationSummary || '').trim()));
+      const stage = tdMeta.querySelector('.cl-stage-pill'), m = rowStageMeta(cluster);
+      if (stage && stage.textContent !== m.label) {
+        stage.className = `cl-stage-pill text-[11px] px-1.5 py-px rounded border font-semibold ${m.cls}`; stage.textContent = m.label; stage.title = m.title;
+      }
     };
 
     bindTextField(tdMeta.querySelector('.cluster-trans'), {
@@ -1496,7 +1501,7 @@ function matrixActionContext(el) {
 }
 // The placeholder of a card's note, by how the card is judged
 function cellNotePlaceholder(rel) {
-  return rel === 'refutational' ? 'Explain how this study contrasts or disagrees in this row...'
+  return rel === 'refutational' ? 'How does this study contrast with the row, and what might explain it: a difference of context (setting, participants, time), or a competing interpretation or explanation of the same thing?'
     : rel === 'other_aspect' ? 'Which other aspect of the topic does this speak to, and how might it feed the line of argument?'
     : rel === 'unjudged' ? 'Read it against the row: does it translate into it (reciprocal) or contrast with it (refutational)?' : 'Note on how this concept fits into this interpretation...';
 }

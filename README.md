@@ -42,7 +42,7 @@ Nothing to install and no account needed. Open it in a desktop browser:
 * **🧪 [Try the demo (AI-generated sample project)](https://jdaeyun.github.io/meta-ethnography-canvas/me_canvas.html?demo)** — four fictional papers and a two-reviewer analysis, with a few judgements deliberately left open to show how the app records them. It uses its own storage and does not touch your projects.
 * **📘 [1. Overview & Motivation](https://jdaeyun.github.io/meta-ethnography-canvas/index.html)**
 * **🛠️ [2. Step-by-Step User Manual](https://jdaeyun.github.io/meta-ethnography-canvas/manual.html)**
-* **🎓 [3. Meta-Ethnography 101 & eMERGe Mapping](https://jdaeyun.github.io/meta-ethnography-canvas/meta-ethnography-101.html)**
+* **🎓 [3. How This Workspace Reads Meta-Ethnography (with the eMERGe map)](https://jdaeyun.github.io/meta-ethnography-canvas/meta-ethnography-101.html)**
 
 ---
 
@@ -102,7 +102,7 @@ meta-ethnography-canvas/
 ├── demo.html             # Opens the demo (me_canvas.html?demo); works offline too
 ├── app/                  # App code (js/), styles (css/), version.js, the CASP checklist (checklists/, own licence),
 │                         # bundled libraries (vendor/), AI-generated demo data (demo/)
-├── site/                 # Website pages: index, manual (with screenshots in img/), Meta-Ethnography 101
+├── site/                 # Website pages: index, manual (with screenshots in img/), How This Workspace Reads Meta-Ethnography
 ├── tools/                # Tests (test/), the demo builder (demo/), website screenshots (site/), dev helpers (dev/),
 │                         # the version sync, vendor copy and the offline-edition readme
 ├── docs/                 # Operations inventory (generated)

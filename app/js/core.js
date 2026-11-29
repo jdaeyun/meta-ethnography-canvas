@@ -683,6 +683,14 @@ function clusterTranslationType(c) {
   if (refut === 0) return 'reciprocal';
   return recip ? 'mixed' : 'refutational';
 }
+// A row is a working juxtaposition of concepts until the reviewer writes its 3rd order interpretation (Step B); only then is it
+// shown and exported as one (the row's title alone is not yet an interpretation)
+function rowHasInterpretation(c) { return !!String((c && c.synthesisNote) || '').trim(); }
+function rowStageMeta(c) {
+  return rowHasInterpretation(c)
+    ? { label: '🟣 3rd order interpretation', cls: 'bg-purple-50 text-purple-800 border-purple-300', title: 'Step B is written: this row holds your 3rd order interpretation.' }
+    : { label: '◌ Working row', cls: 'bg-white text-slate-500 border-slate-300 border-dashed', title: 'A working juxtaposition: the concepts are placed side by side for translation. It becomes a 3rd order interpretation once you write Step B (Synthesis tab).' };
+}
 function clusterUnjudgedCount(c) { return clusterSecsTranslated(c).filter(a => secRelation(a, c.id) === 'unjudged').length; }
 function clusterTranslationLabel(c) {
   const t = clusterTranslationType(c);
@@ -701,7 +709,7 @@ function contribSymbol(docSecs, cid) {
 }
 // An empty cell (no construct of this study in this row) says nothing by itself. The reviewer can record that the study was
 // checked and does not address the row, or that it addresses a different aspect of the topic (recorded as material a line of
-// argument can build on; eMERGe S4, criterion 11).
+// argument can build on; eMERGe criteria 11–12).
 // (EMPTY_CELL_STATUS: logic.js)
 function emptyCellInfo(c, docId) {
   const v = c.cellStatus && c.cellStatus[docId];
