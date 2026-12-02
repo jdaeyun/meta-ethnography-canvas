@@ -57,7 +57,7 @@ async function seedDemoIfEmpty() {
     lsRemove('unbackedSince'); updateBackupReminder(); // a fresh demo has nothing to back up
     lsSet('me_reviewer_id', data.reviewerId);
     lsSet('me_project_code', data.projectCode);
-    lsRemove('me_hidden_studies');
+    lsRemove('me_hidden_studies'); state.hiddenStudyIds = new Set(); // (memory too: it was read at start-up)
     lsSet('me_demo_build', demo.build);
   } catch (err) {
     console.error('Demo could not be loaded:', err);

@@ -246,10 +246,11 @@ const AUDIT_ACTIONS = {
   // wording (opTrailReason, logic.js; the entry in memory changes once stored)
   'entry-reason': async ({ el, log, card }) => {
     const next = el.value.trim();
-    // What is saved is now the box's reference text: an edit after this one also holds a redraw back (renderAuditTimeline)
-    el.defaultValue = next;
-    if (!log || next === (log.rationale || '').trim()) return;
+    if (!log || next === (log.rationale || '').trim()) { el.defaultValue = next; return; }
     await runOperation(opTrailReason(state, { logId: log.id, reason: next, at: Date.now() }));
+    // Only once stored is it the box's reference text (an edit after this one also holds a redraw back: renderAuditTimeline);
+    // a refused write leaves the box marked as changed, so the reason is not taken for saved
+    el.defaultValue = next;
     const stamp = card && card.querySelector('.rationale-stamp');
     if (stamp) { stamp.textContent = rationaleStampText(log); stamp.classList.remove('hidden'); }
   },

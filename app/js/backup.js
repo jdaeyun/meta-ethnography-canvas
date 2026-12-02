@@ -180,6 +180,9 @@ document.getElementById('jsonFileInput').addEventListener('change', async (e) =>
           updateUndoButtonUI();
         } catch (rbErr) {
           console.error('Rollback failed:', rbErr);
+          // Memory still shows the workspace as it was, so a Backup made now saves that, not the file that failed to restore
+          Object.assign(state, rollbackState);
+          updateUndoButtonUI();
           throw new Error(`${restoreErr.message}\n\nRollback ALSO failed (${rbErr.message}). Please restore from your most recent JSON backup.`);
         }
         throw new Error(`${restoreErr.message}\n\nYour previous workspace has been restored unchanged.`);
@@ -223,7 +226,7 @@ document.getElementById('jsonFileInput').addEventListener('change', async (e) =>
       const mergeRecord = (store, list, rec, fill, conflictLabel) => {
         const at = list.findIndex(x => x.id === rec.id);
         if (at < 0) { list.push(rec); addedPuts.push({ store, put: rec }); return true; }
-        const copy = { ...list[at] };
+        const copy = deepCopy(list[at]); // (deep: filling an empty part of a nested field must not change the record in memory)
         const r = fill(copy, rec);
         if (r.filled) { list[at] = copy; addedPuts.push({ store, put: copy }); mergeReport.filled++; }
         if (r.conflict(copy)) mergeReport.conflicts.push(conflictLabel(copy, r));
@@ -271,7 +274,7 @@ document.getElementById('jsonFileInput').addEventListener('change', async (e) =>
       /** @type {DbOp[]} */
       const loaOps = [];
       if (data.loa) {
-        const loa = /** @type {Record<string, any>} */ ({ ...state.loa, id: 'loa_main' });
+        const loa = /** @type {Record<string, any>} */ ({ ...deepCopy(state.loa), id: 'loa_main' });
         const r = mergeFillEmpty(loa, data.loa, ['id', 'projectCode', 'updatedAt', 'mapPositions', 'mapLayout']);
         if (r.conflicts.length) mergeReport.conflicts.push(`Research Aim & Overall Model: ${r.conflicts.join(', ')}`);
         // Concept-map relations taken from the backup between rows not in this project are dropped

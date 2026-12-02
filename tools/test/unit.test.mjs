@@ -16,7 +16,8 @@ const L = vm.runInContext(`({ LOG_KINDS, LOG_ACTION, appendixSeries, isMemoLog, 
   mergeFillTexts, MERGE_FILL_TEXT, stableJson, sameRecord, computeTextSimilarity, isDirectedLink, linkPairOffsets, flowColumnRanks,
   joinSeparator, joinTextItems, extractSurnameFromAuthorString, YEAR_RE, yearFromPdfDate, remapRowDocIds, checkInvariants,
   remapDocIds, remapDocRecord, purgeDocRefs, dropGoneDocRefs, purgeClusterRefs, moveRowLinks, liveRowLinks, takeOutOfRow, putIntoRow, rowFieldsOf,
-  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps, highlightOverlap, matchPeerAnnotations, textFeatures, similarityOfFeatures })`, ctx);
+  setAsideConceptLinks, attachWaitingConceptLinks, placementOpsFor, sortRows, sortStudies, rowOrderOps, planIntegrityRepair, applyOps, affectedByOps, highlightOverlap, matchPeerAnnotations, textFeatures, similarityOfFeatures,
+  linkTypeKey, linkTypeOf, xmlSafeText, tidyRefsOps, opImportPeerRow, peerRowPlacementOps })`, ctx);
 // Objects made inside the context have that context's prototypes: compare them as plain JSON
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -73,8 +74,18 @@ test('project files are sanitised: prototype keys at every depth, records withou
   assert.ok(!Object.prototype.hasOwnProperty.call(out.annotations[0], 'constructor'));
   assert.ok(!Object.prototype.hasOwnProperty.call(out.loa, 'prototype'));
   const keys = L.sanitizeProjectData({ clusters: [{ id: '' }, { id: '  ' }, { id: NaN }, { id: Infinity }, { id: 0 }, { id: 'c1' }] });
-  assert.deepEqual(plain(keys.clusters.map(c => c.id)), [0, 'c1'], 'an empty, blank or non-finite id is not a usable key');
+  assert.deepEqual(plain(keys.clusters.map(c => c.id)), ['0', 'c1'], 'an empty, blank or non-finite id is not a usable key; a number becomes its text');
   assert.equal(keys._droppedRecords, 4);
+  // A numeric id and the references to it become text together; an id used twice or named like a property of every object is left out
+  const nums = L.sanitizeProjectData({ docs: [{ id: 7 }, { id: '7' }, { id: 'toString' }, { id: '__proto__x' }],
+    annotations: [{ id: 1, docId: 7, type: 'second_order', clusterIds: [3], clusterRelations: { 3: 'reciprocal' } }], clusters: [{ id: 3, baseDocId: 7 }],
+    loa: { links: [{ id: 'l', from: 3, to: 3, type: 'leads' }, null] } });
+  assert.deepEqual(plain(nums.docs.map(d => d.id)), ['7', '__proto__x']);
+  assert.equal(nums._droppedRecords, 2);
+  assert.deepEqual(plain(nums.annotations[0].clusterIds), ['3']);
+  assert.equal(nums.annotations[0].docId, '7');
+  assert.equal(nums.clusters[0].baseDocId, '7');
+  assert.equal(nums.loa.links[0].from, '3');
 });
 
 test('flow columns: a chain of ⇄ / ⚡ relations takes the column of the construct it hangs from', () => {
@@ -434,4 +445,49 @@ test('map columns do not depend on the order the relations were added: the same 
   const orders = [...links.map((_, i) => [...links.slice(i), ...links.slice(0, i)]), [...links].reverse()];
   orders.forEach((o, i) => assert.equal(JSON.stringify(plain(L.flowColumnRanks(ids, o).rank)), ref, `order ${i}`));
   assert.deepEqual(plain(L.flowColumnRanks(ids, links).rank).a, 0, 'in the cycle a → b → c → a, the relation back up to the first row is left out');
+});
+
+test('a relation type is one of the known names wherever it is drawn; text for XML loses control bytes', () => {
+  assert.equal(L.linkTypeKey('mutual'), 'mutual');
+  ['x" onload="alert(1)', 'toString', '__proto__', undefined, 5].forEach(t => assert.equal(L.linkTypeKey(t), 'leads', String(t)));
+  assert.equal(L.linkTypeOf('toString').label, 'leads to');
+  assert.equal(L.xmlSafeText('a\u0000b\u000Bc\u000Cd\te\nf\uFFFE'), 'abcd\te\nf');
+});
+
+test('integrity repair and tidying: a construct of a study that is not here is deleted, not only reported', () => {
+  const project = { docs: [{ id: 'd1' }], annotations: [{ id: 'a1', docId: 'd1', type: 'second_order', clusterIds: [] }, { id: 'a2', docId: 'gone', type: 'first_order', parentIds: [] }], clusters: [], loa: {} };
+  const plan = L.planIntegrityRepair(project);
+  assert.ok(plan.ops.some(o => o.store === 'annotations' && o.del === 'a2'), JSON.stringify(plan.ops));
+  assert.equal(plan.remaining.length, 0);
+  // A study deleted by the ops takes the constructs the project holds of it along
+  const t = L.tidyRefsOps({ docs: [{ id: 'd1' }, { id: 'd2' }], annotations: [{ id: 'q', docId: 'd2', type: 'first_order', parentIds: [] }], clusters: [], loa: {} }, [{ store: 'docs', del: 'd2' }]);
+  assert.ok(t.ops.some(o => o.store === 'annotations' && o.del === 'q'));
+});
+
+test('a row of the other reviewer keeps no empty-cell record for a study not here, and their ◇ mark only with ◇', () => {
+  const project = { docs: [{ id: 'd1' }], annotations: [
+    { id: 's1', docId: 'd1', type: 'second_order', clusterIds: [], _peerRows: { pr: { clusterRelations: 'reciprocal', aspectUsedInLoa: true } } }
+  ], clusters: [], loa: {} };
+  const r = L.opImportPeerRow(project, { row: { id: 'r1', thirdOrderTitle: 'R', cellStatus: { d1: 'absent', peerOnly: 'absent' } }, peerRowId: 'pr', peerReviewer: 'P' });
+  const row = r.ops.find(o => o.store === 'clusters' && o.put.id === 'r1').put;
+  assert.deepEqual(plain(Object.keys(row.cellStatus)), ['d1']);
+  const sec = r.ops.find(o => o.store === 'annotations').put;
+  assert.ok(!(sec.aspectUsedInLoa || {}).r1, 'a mark without ◇ does not come along');
+  const after = plain(project);
+  L.applyOps(after, plain(r.ops));
+  assert.ok(after.clusters.some(c => c.id === 'r1') && after.annotations[0].clusterIds.includes('r1'));
+  assert.deepEqual(plain(L.checkInvariants(after)), []);
+});
+
+test('placing a construct in a row gives it a new list of rows (the record in memory keeps its own until written)', () => {
+  const ids = ['r1'];
+  const a = { id: 's', clusterIds: ids };
+  L.putIntoRow({ ...a }, 'r2');
+  assert.deepEqual(ids, ['r1']);
+});
+
+test('a quote written redraws the rows of the constructs it is linked to', () => {
+  const project = { docs: [{ id: 'd1' }], annotations: [{ id: 's', docId: 'd1', type: 'second_order', clusterIds: ['r1'] }, { id: 'q', docId: 'd1', type: 'first_order', parentIds: ['s'] }], clusters: [{ id: 'r1' }] };
+  const c = L.affectedByOps(project, [{ store: 'annotations', put: { id: 'q', docId: 'd1', type: 'first_order', parentIds: ['s'], text: 'changed' } }]);
+  assert.ok(c.rows.has('r1'));
 });

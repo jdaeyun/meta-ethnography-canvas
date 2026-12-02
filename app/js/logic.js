@@ -133,14 +133,51 @@ function sanitizeProjectData(data) {
     return v;
   };
   strip(data);
+  // Ids are compared with the keys of plain objects (a construct's per-row fields, a row's empty-cell records): a number
+  // becomes its text, everywhere it names a study, a row or a construct, so 5 and "5" name one record
+  const asKey = v => (typeof v === 'number' && Number.isFinite(v) ? String(v) : v);
+  const keyList = v => (Array.isArray(v) ? v.map(asKey) : v);
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  // The name of something every object has ("toString", "constructor"…) is not an id: `id in map` would hold for it anywhere
+  const protoName = id => typeof id === 'string' && (id === '__proto__' || Object.prototype.hasOwnProperty.call(Object.prototype, id));
   let dropped = 0;
   ['docs', 'annotations', 'clusters', 'logs'].forEach(k => {
     if (!Array.isArray(data[k])) return;
-    // A usable key: a non-empty string or a finite number ('' or NaN would be refused by the database part way through)
-    const ok = data[k].filter(r => r && typeof r === 'object' && !Array.isArray(r) && (typeof r.id === 'string' ? r.id.trim().length > 0 : Number.isFinite(r.id)));
+    const seen = new Set();
+    // A usable key: a non-empty string or a finite number ('' or NaN would be refused by the database part way through);
+    // a record whose id came already is left out (the first one stays), as two records cannot share one key
+    const ok = data[k].filter(r => {
+      if (!isObj(r) || !(typeof r.id === 'string' ? r.id.trim().length > 0 : Number.isFinite(r.id))) return false;
+      if (k !== 'logs') r.id = asKey(r.id);
+      if (protoName(r.id) || seen.has(r.id)) return false;
+      seen.add(r.id);
+      return true;
+    });
     dropped += data[k].length - ok.length;
     data[k] = ok;
   });
+  const list = k => (Array.isArray(data[k]) ? data[k] : []); // (a file whose lists are not lists is refused later, as invalid)
+  // Lists of records hold records (a null in one would stop the app where it is read); maps keyed by id are maps, not lists
+  const records = v => (Array.isArray(v) ? v.filter(isObj) : v);
+  const mapOf = (r, k) => { if (k in r && !isObj(r[k])) r[k] = {}; };
+  list('annotations').forEach(a => {
+    ['docId', 'clusterIds', 'parentIds'].forEach(k => { if (k in a) a[k] = k === 'docId' ? asKey(a[k]) : keyList(a[k]); });
+    if ('passages' in a) a.passages = records(a.passages);
+    ['clusterRelations', 'clusterComments', 'aspectUsedInLoa'].forEach(k => mapOf(a, k));
+  });
+  list('clusters').forEach(c => { mapOf(c, 'cellStatus'); });
+  list('docs').forEach(d => { if ('conceptLinks' in d) d.conceptLinks = records(d.conceptLinks); });
+  if (isObj(data.loa)) ['links', 'teamModels', 'peerSetAside'].forEach(k => { if (k in data.loa) data.loa[k] = records(data.loa[k]); });
+  list('clusters').forEach(c => { if ('baseDocId' in c) c.baseDocId = asKey(c.baseDocId); if ('seededFromId' in c) c.seededFromId = asKey(c.seededFromId); });
+  list('docs').forEach(d => {
+    if ('companionOf' in d) d.companionOf = asKey(d.companionOf);
+    if (Array.isArray(d.conceptLinks)) d.conceptLinks.forEach(l => { if (isObj(l)) { l.from = asKey(l.from); l.to = asKey(l.to); } });
+  });
+  list('logs').forEach(l => { if ('clusterIds' in l) l.clusterIds = keyList(l.clusterIds); });
+  if (isObj(data.loa)) {
+    if ('baselineDocId' in data.loa) data.loa.baselineDocId = asKey(data.loa.baselineDocId);
+    if (Array.isArray(data.loa.links)) data.loa.links.forEach(l => { if (isObj(l)) { l.from = asKey(l.from); l.to = asKey(l.to); } });
+  }
   if (dropped) data._droppedRecords = dropped;
   return data;
 }
@@ -253,7 +290,10 @@ function remapDocIds(project, toLocal) {
   const each = (list, f) => (Array.isArray(list) ? list.map(r => (isPlainObject(r) ? f(r) : r)) : list);
   const out = { ...project };
   if ('docs' in project) out.docs = each(project.docs, d => remapDocRecord(d, toLocal));
-  if ('annotations' in project) out.annotations = each(project.annotations, a => ({ ...a, docId: mapRefId(a.docId, toLocal) }));
+  // (a construct absorbed as a passage keeps a copy of itself, which names its study too)
+  const passagesOf = a => (Array.isArray(a.passages) ? { passages: a.passages.map(p => (isPlainObject(p) && isPlainObject(p.absorbed) && isPlainObject(p.absorbed.snapshot)
+    ? { ...p, absorbed: { ...p.absorbed, snapshot: { ...p.absorbed.snapshot, docId: mapRefId(p.absorbed.snapshot.docId, toLocal) } } } : p)) } : {});
+  if ('annotations' in project) out.annotations = each(project.annotations, a => ({ ...a, docId: mapRefId(a.docId, toLocal), ...passagesOf(a) }));
   if ('clusters' in project) out.clusters = each(project.clusters, c => remapRowDocIds(c, toLocal));
   if (isPlainObject(project.loa) && 'baselineDocId' in project.loa) out.loa = { ...project.loa, baselineDocId: mapRefId(project.loa.baselineDocId, toLocal) };
   return out;
@@ -403,8 +443,9 @@ function takeOutOfRow(a, rowId) {
 // Into the row, with exactly the given fields: anything left there from an earlier placement does not come back (a new
 // placement starts unjudged). What it changes in the row itself (base, empty-cell note): placementOpsFor.
 function putIntoRow(a, rowId, fields = {}) {
-  if (!Array.isArray(a.clusterIds)) a.clusterIds = [];
-  if (!a.clusterIds.includes(rowId)) a.clusterIds.push(rowId);
+  // (a new array: the list may be shared with the record in memory, which must not change before the write is made)
+  const ids = Array.isArray(a.clusterIds) ? a.clusterIds : [];
+  a.clusterIds = ids.includes(rowId) ? [...ids] : [...ids, rowId];
   ANNOTATION_ROW_FIELDS.forEach(k => {
     const has = a[k] && typeof a[k] === 'object' && rowId in a[k];
     if (k in fields && fields[k] !== undefined) a[k] = { ...(a[k] || {}), [rowId]: fields[k] };
@@ -514,7 +555,12 @@ function affectedByOps(project, ops) {
     if (o.store === 'annotations') {
       out.annotations.add(id);
       const cur = find(project.annotations, id), next = 'del' in o ? null : o.put;
-      [cur, next].forEach(a => { if (a) { out.docs.add(a.docId); rowsOf(a).forEach(r => out.rows.add(r)); } });
+      [cur, next].forEach(a => {
+        if (!a) return;
+        out.docs.add(a.docId); rowsOf(a).forEach(r => out.rows.add(r));
+        // A quote shows in the rows of the constructs it is linked to (before and after the write)
+        (Array.isArray(a.parentIds) ? a.parentIds : []).forEach(pid => rowsOf(find(project.annotations, pid)).forEach(r => out.rows.add(r)));
+      });
       continue;
     }
     if (o.store === 'clusters') {
@@ -644,8 +690,6 @@ function tidyRefsOps(project, ops) {
   const dropped = [];
   // A record brought back loses what is gone since; one already here loses what these ops take away
   const note = (store, id, back, away) => dropped.push(written.has(store + '|' + id) ? back : away);
-  const deletes = ops.some(o => 'del' in o);
-  const toCheck = store => deletes ? [...maps[store].values()] : out.filter(o => o.store === store && !('del' in o)).map(o => o.put);
   const rowIds = new Set(maps.clusters.keys());
   // A construct or quote of a study that is not here is not written (and, if the project holds it already, deleted)
   const inProject = new Set((project.annotations || []).map(a => a.id));
@@ -655,6 +699,16 @@ function tidyRefsOps(project, ops) {
     maps.annotations.delete(o.put.id); at.delete('annotations|' + o.put.id);
     return inProject.has(o.put.id) ? [{ store: 'annotations', del: o.put.id }] : [];
   });
+  // …and one the project holds already, of a study these ops delete (or that is not here), goes with it
+  [...maps.annotations.values()].forEach(a => {
+    if (!a || maps.docs.has(a.docId)) return;
+    dropped.push('an item of a study deleted since');
+    maps.annotations.delete(a.id);
+    if (inProject.has(a.id)) out.push({ store: 'annotations', del: a.id });
+  });
+  // (worked out after the lines above, which may turn a write into a deletion)
+  const deletes = out.some(o => 'del' in o);
+  const toCheck = store => deletes ? [...maps[store].values()] : out.filter(o => o.store === store && !('del' in o)).map(o => o.put);
   out.forEach((o, i) => { if (!('del' in o)) at.set(o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id), i); });
   // Constructs and quotes
   toCheck('annotations').forEach(a0 => {
@@ -729,7 +783,7 @@ function planIntegrityRepair(project) {
   ];
   const tidy = tidyRefsOps(project, all);
   const before = new Map(all.map(o => [o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id), stableJson(o.put)]));
-  const ops = tidy.ops.filter(o => !('del' in o) && before.get(o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id)) !== stableJson(o.put));
+  const ops = tidy.ops.filter(o => ('del' in o) || before.get(o.store + '|' + (o.store === 'meta' ? 'loa_main' : o.put.id)) !== stableJson(o.put));
   // (on copies: applyOps keeps a record's object and replaces its content)
   const after = deepCopy({ docs: project.docs || [], annotations: project.annotations || [], clusters: project.clusters || [], logs: [], loa: project.loa || {} });
   applyOps(after, deepCopy(ops));
@@ -1218,7 +1272,7 @@ function opSplitPassage(project, { secId, passageId, newId, reviewer = '' }, h) 
   /** @type {any[]} */
   let quotes = [];
   if (p.absorbed && p.absorbed.snapshot) {
-    restored = normAnnoBy(h, deepCopy(p.absorbed.snapshot));
+    restored = normAnnoBy(h, { ...deepCopy(p.absorbed.snapshot), docId: sec.docId }); // a passage of this study is split off into it
     if (!restored.id || annoOf(project, restored.id)) restored.id = newId();
     // The rows it brought with it go back with it (only those the construct it joined did not have already)
     (p.absorbed.addedClusterIds || []).forEach(cid => takeOutOfRow(kept, cid));
@@ -1270,17 +1324,27 @@ const LINK_TYPES = {
   encompasses: { sym: '⊃', label: 'encompasses', color: '#b45309', dash: '' },
   metaphor: { sym: '≈', label: 'is understood through the metaphor of', color: '#0369a1', dash: '2 3' }
 };
+// A relation's type as a key of LINK_TYPES (an unknown or crafted type from an imported file reads as "leads to"):
+// the key goes into SVG ids and attributes, so it must be one of these names, never the stored text
+/** @param {any} t @returns {string} */
+function linkTypeKey(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(LINK_TYPES, t) ? t : 'leads'; }
+/** @param {any} t */
+function linkTypeOf(t) { return LINK_TYPES[/** @type {keyof typeof LINK_TYPES} */ (linkTypeKey(t))]; }
+// Characters XML 1.0 does not allow (control bytes PDF text layers often carry): a .docx or .svg holding one does not open
+const XML_ILLEGAL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+/** @param {any} s @returns {string} */
+function xmlSafeText(s) { return String(s ?? '').replace(XML_ILLEGAL_RE, ''); }
 /** @param {any} c */
 function clusterLabel(c) { return (c && c.thirdOrderTitle && c.thirdOrderTitle.trim()) || '(Untitled row)'; }
 /** @param {any} project @param {any} l */
-const relationText = (project, l) => `"${clusterLabel(rowOf(project, l.from))}" ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} "${clusterLabel(rowOf(project, l.to))}"`;
+const relationText = (project, l) => `"${clusterLabel(rowOf(project, l.from))}" ${linkTypeOf(l.type).sym} "${clusterLabel(rowOf(project, l.to))}"`;
 /** @param {any} project @param {Record<string, any>} fields */
 const loaOp = (project, fields) => ({ store: 'meta', put: { ...(project.loa || {}), id: 'loa_main', ...fields, updatedAt: Date.now() } });
 // A relation between two rows in the map (the same relation twice, or B–A for one without direction, is not added)
 /** @param {any} project @param {{ link: any }} a @returns {OpResult | null} */
 function opAddMapRelation(project, { link }) {
   const links = Array.isArray(project.loa && project.loa.links) ? project.loa.links : [];
-  if (!link || link.from === link.to || !rowOf(project, link.from) || !rowOf(project, link.to) || !LINK_TYPES[link.type]) return null;
+  if (!link || link.from === link.to || !rowOf(project, link.from) || !rowOf(project, link.to) || linkTypeKey(link.type) !== link.type) return null;
   if (links.some(l => l.type === link.type && ((l.from === link.from && l.to === link.to) || (!isDirectedLink(link.type) && l.from === link.to && l.to === link.from)))) return null;
   const m = LINK_TYPES[link.type];
   return {
@@ -1339,7 +1403,7 @@ function opAddTeamModel(project, { model, how }) {
   return {
     ops: [loaOp(project, { teamModels: [...models, model] })],
     entries: [{ kind: 'team_model', category: 'team_model', action: `Recorded independent model of @${model.reviewer}${model.title ? ': "' + model.title + '"' : ''}`,
-      detail: `${how}\n${model.flow ? 'Flow: ' + model.flow + '\n' : ''}${links.length ? 'Relations: ' + links.map(l => `${l.from} ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} ${l.to}`).join('; ') + '\n' : ''}${model.narrative ? 'Narrative: ' + model.narrative : ''}` }]
+      detail: `${how}\n${model.flow ? 'Flow: ' + model.flow + '\n' : ''}${links.length ? 'Relations: ' + links.map(l => `${l.from} ${linkTypeOf(l.type).sym} ${l.to}`).join('; ') + '\n' : ''}${model.narrative ? 'Narrative: ' + model.narrative : ''}` }]
   };
 }
 /** @param {any} project @param {{ modelId: string }} a @returns {OpResult | null} */
@@ -1526,7 +1590,9 @@ function peerRowPlacementOps(project, peerRowId, localRowId = peerRowId, newRow 
     const peerFields = {};
     ANNOTATION_ROW_FIELDS.forEach(k => { if (k in w) peerFields[k] = w[k]; });
     const c = { ...a, clusterIds: [...(a.clusterIds || [])], _peerRows: { ...a._peerRows } };
-    putIntoRow(c, localRowId, { ...peerFields, ...rowFieldsOf(a, localRowId) });
+    const fields = /** @type {Record<string, any>} */ ({ ...peerFields, ...rowFieldsOf(a, localRowId) });
+    if (fields.aspectUsedInLoa && fields.clusterRelations !== 'other_aspect') delete fields.aspectUsedInLoa; // the mark goes with ◇ only
+    putIntoRow(c, localRowId, fields);
     delete c._peerRows[peerRowId];
     if (!Object.keys(c._peerRows).length) delete c._peerRows;
     ops.push({ store: 'annotations', put: c });
@@ -1565,8 +1631,8 @@ function opImportPeerRelations(project, { peerLinks, peerReviewer, newId }) {
   const links = [...((project.loa && project.loa.links) || [])];
   let skipped = 0;
   for (const l of peerLinks || []) {
-    const f = byTitle(l.from), t = byTitle(l.to);
-    if (!f || !t || f.id === t.id) { skipped++; continue; }
+    const f = l && byTitle(l.from), t = l && byTitle(l.to);
+    if (!f || !t || f.id === t.id || linkTypeKey(l.type) !== l.type) { skipped++; continue; } // an unknown type is not a relation here
     if (links.some(x => x.type === l.type && ((x.from === f.id && x.to === t.id) || (!isDirectedLink(l.type) && x.from === t.id && x.to === f.id)))) continue;
     links.push({ id: newId(), from: f.id, to: t.id, type: l.type, note: (l.note ? l.note + ' ' : '') + `[from @${peerReviewer}]` });
   }
@@ -1582,6 +1648,11 @@ function opImportPeerRelations(project, { peerLinks, peerReviewer, newId }) {
 /** @param {any} project @param {{ row: any, peerRowId: string, peerReviewer: string }} a @returns {OpResult | null} */
 function opImportPeerRow(project, { row, peerRowId, peerReviewer }) {
   if (!row || rowOf(project, row.id)) return null;
+  // An empty-cell record for a study of theirs that is not here is not kept (no row here names a study that is not here)
+  if (isPlainObject(row.cellStatus)) {
+    const docIds = new Set((project.docs || []).map(d => d.id));
+    row = { ...row, cellStatus: Object.fromEntries(Object.entries(row.cellStatus).filter(([id]) => docIds.has(id))) };
+  }
   const waiting = peerRowPlacementOps(project, peerRowId, row.id, row);
   return {
     ops: [{ store: 'clusters', put: row }, ...waiting.ops],
@@ -1672,8 +1743,12 @@ function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer,
     raw.parentIds = [...new Set(ok)];
     if (waiting.length) raw._peerParentIds = waiting; else delete raw._peerParentIds;
   }
-  if (Array.isArray(raw.clusterIds)) {
+  if (raw.type !== 'second_order') { // only a 2nd Order construct is placed in rows
+    delete raw.clusterIds;
+    ANNOTATION_ROW_FIELDS.forEach(k => { delete raw[k]; });
+  } else {
     const rowMap = peerRowMapOf(project, peerClusters, confirmedRows);
+    if (!Array.isArray(raw.clusterIds)) raw.clusterIds = [];
     /** @type {Record<string, any>} */
     const waitingRows = {};
     raw.clusterIds.forEach(id => {
@@ -1682,13 +1757,20 @@ function opImportPeerConstruct(project, { peerAnno, docId, status, peerReviewer,
       waitingRows[id] = pRow && pRow.thirdOrderTitle ? { _title: pRow.thirdOrderTitle } : {}; // the title lets a row made here later take them in
       ANNOTATION_ROW_FIELDS.forEach(k => { if (raw[k] && typeof raw[k] === 'object' && id in raw[k]) waitingRows[id][k] = raw[k][id]; });
     });
-    raw.clusterIds = [...new Set(raw.clusterIds.map(id => rowMap[id]).filter(Boolean))];
+    // Each row here takes its fields from one of their rows (the first in their list that maps to it), never a mix of two
+    /** @type {Record<string, string>} */
+    const from = {};
+    raw.clusterIds.forEach(id => { if (id && rowMap[id] && !(rowMap[id] in from)) from[rowMap[id]] = id; });
+    raw.clusterIds = Object.keys(from);
     ANNOTATION_ROW_FIELDS.forEach(k => {
-      if (!raw[k] || typeof raw[k] !== 'object') return;
+      const src = raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k]) ? raw[k] : {};
+      /** @type {Record<string, any>} */
       const out = {};
-      Object.keys(raw[k]).forEach(id => { if (rowMap[id] && !(rowMap[id] in out)) out[rowMap[id]] = raw[k][id]; });
+      Object.entries(from).forEach(([local, peer]) => { if (Object.prototype.hasOwnProperty.call(src, peer)) out[local] = src[peer]; });
       raw[k] = out;
     });
+    // The line-of-argument mark goes with a ◇ judgement in that row
+    Object.keys(raw.aspectUsedInLoa).forEach(id => { if (raw.aspectUsedInLoa[id] && raw.clusterRelations[id] !== 'other_aspect') delete raw.aspectUsedInLoa[id]; });
     if (Object.keys(waitingRows).length) raw._peerRows = waitingRows; else delete raw._peerRows;
   }
   if (raw.type === 'second_order' && docId === ((project.docs || [])[0] || {}).id) raw.indexSeeded = true;
@@ -2039,6 +2121,19 @@ function revertRowCards(project, entry, ids, kept, splitBasesDiffer) {
           kept.push(`a cell note on p.${a.page} made in the split-off row, added to the one in the original row`);
         } else {
           kept.push(`${what(k)} on p.${a.page} made in the split-off row, not carried: the original row has its own`);
+        }
+        delete a[k][rid];
+      } else if (!sameJ(cur, b.keys[ki][j]) && !a.clusterIds.includes(rid)) {
+        // Changed after the operation in a row the card now leaves (e.g. the merged row, on Undo of a merge): it cannot stay
+        // there. A cell note goes with the card to the row it returns to; a judgement (and its mark) is not carried, as it was
+        // made against that row's base.
+        a[k] = { ...(a[k] || {}) };
+        const back = ids.find(x => x !== rid && a.clusterIds.includes(x));
+        if (k === 'clusterComments' && cur && back) {
+          a[k][back] = `${a[k][back] ? a[k][back] + '\n\n' : ''}[From the merged row] ${cur}`;
+          kept.push(`a cell note on p.${a.page} made after it, added to the cell the card returns to`);
+        } else if (cur !== undefined && cur !== '' && cur !== false) {
+          kept.push(`${what(k)} on p.${a.page} made after it in a row the card leaves, not carried`);
         }
         delete a[k][rid];
       } else if (!sameJ(cur, b.keys[ki][j])) kept.push(`${what(k)} on p.${a.page}`);

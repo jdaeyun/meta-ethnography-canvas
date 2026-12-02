@@ -82,6 +82,15 @@ function flashSaveStatus(status = 'saved') {
 }
 
 const pendingSaveCleanups = new Set();
+// An action that must not run twice at once (a double click on a button that adds or splits something): a call made while
+// one with the same key is running does nothing and returns undefined
+const actionsRunning = new Set();
+/** @template T @param {string} key @param {() => Promise<T>} fn @returns {Promise<T | undefined>} */
+async function oneAtATime(key, fn) {
+  if (actionsRunning.has(key)) return undefined;
+  actionsRunning.add(key);
+  try { return await fn(); } finally { actionsRunning.delete(key); }
+}
 // Saves and commits already started (a draft save whose pause is over, a commit begun on leaving the box): a deletion or a
 // backup waits for them too, or a write still running could land after the deletion and bring the record back
 const savesInFlight = new Set();
@@ -145,6 +154,8 @@ function bindPendingCommit(el, commitFn) {
 function bindTextField(el, { get, set, record, save, log, after, onInput, delay = 350 }) {
   let committed = String(get() || '').trim();
   let timer = null, editing = false;
+  // A record deleted since the box was built (or whose box was drawn again for another copy) is not written back by it
+  const stillHere = () => { const r = record(); return !!(r && r.put && recordOf(state, r.store, r.store === 'meta' ? 'loa_main' : r.put.id)); };
   const saveDraft = save || (() => { const r = record(); return dbPut(r.store, r.put); });
   el.addEventListener('input', () => {
     // An edit starts from the text as stored now (it may have been changed elsewhere since the box was built, e.g. on the
@@ -154,10 +165,11 @@ function bindTextField(el, { get, set, record, save, log, after, onInput, delay 
     if (onInput) onInput(el.value);
     flashSaveStatus('saving');
     clearTimeout(timer);
-    timer = setTimeout(() => { timer = null; trackSave(Promise.resolve().then(saveDraft)).catch(e => console.error('Save error:', e)); }, delay);
+    timer = setTimeout(() => { timer = null; if (stillHere()) trackSave(Promise.resolve().then(saveDraft)).catch(e => console.error('Save error:', e)); }, delay);
   });
   return bindPendingCommit(el, async () => {
     clearTimeout(timer); timer = null; // the commit writes the record itself
+    if (!stillHere()) return; // deleted meanwhile: nothing to save, and nothing brought back
     const next = el.value.trim();
     set(next);
     const prev = committed;
@@ -858,6 +870,7 @@ function showUndoSnackbar(message) {
 let choiceDismissOpen = null;
 function askChoice({ title = 'Choose', body = '', choices = [], cancelLabel = 'Cancel' } = {}) {
   const modal = document.getElementById('choiceModal');
+  const wasOpen = !modal.classList.contains('hidden'); // (before the question it replaces is dismissed, which hides it)
   if (choiceDismissOpen) choiceDismissOpen();
   document.getElementById('choiceModalTitle').textContent = title;
   document.getElementById('choiceModalCancelBtn').textContent = cancelLabel;
@@ -894,6 +907,7 @@ function askChoice({ title = 'Choose', body = '', choices = [], cancelLabel = 'C
     // already open (a new question replacing the last), and does nothing when the focus is already there
     modal.dataset.focusId = 'choiceModalCancelBtn';
     modal.classList.remove('hidden'); modal.classList.add('flex');
+    if (wasOpen) modal.dispatchEvent(new Event('modal-reopened')); // (to the front: modalAccessibility, app.js)
     setTimeout(() => { const b = document.getElementById('choiceModalCancelBtn'); if (document.activeElement !== b) b.focus(); }, 20);
   });
 }
