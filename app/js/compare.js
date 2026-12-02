@@ -480,7 +480,7 @@ function renderComparisonTabContent() {
       ['Outcome of relating studies (Item 12)', state.loa.relateOutcome, peerLoa.relateOutcome], ['Studies synthesized (Item 15)', state.loa.synthStudies, peerLoa.synthStudies],
       ['Where the model applies (Item 16)', state.loa.modelContext, peerLoa.modelContext]
     ].filter(r => (r[1] || r[2]));
-    const linkLine = (l, inOther) => `<div>${inOther ? '✓' : '<span class="text-slate-500 font-bold">◇</span>'} ${escapeHtml(l.from)} <b style="color:${(LINK_TYPES[l.type] || LINK_TYPES.leads).color}">${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym}</b> ${escapeHtml(l.to)}${l.note ? ` <span class="text-slate-400">— ${escapeHtml(l.note)}</span>` : ''}</div>`;
+    const linkLine = (l, inOther) => `<div>${inOther ? '✓' : '<span class="text-slate-500 font-bold">◇</span>'} ${escapeHtml(l.from)} <b style="color:${linkTypeOf(l.type).color}">${linkTypeOf(l.type).sym}</b> ${escapeHtml(l.to)}${l.note ? ` <span class="text-slate-400">— ${escapeHtml(l.note)}</span>` : ''}</div>`;
     const loaSection = document.createElement('div');
     loaSection.className = 'bg-white p-4 rounded-xl border border-orange-200 space-y-2.5';
     loaSection.innerHTML = `
@@ -733,7 +733,7 @@ const COMPARE_ACTIONS = {
     if (!cmp || !pc || (cmp.confirmedRows || {})[pc.id] || state.clusters.some(c => c.id === pc.id || sameRowTitle(c.thirdOrderTitle, pc.thirdOrderTitle))) return; // here already (a second click)
     await mergePeerAuditLogs();
     // The peer's study ids become the local ones wherever the row names a study (remapRowDocIds: its base, empty-cell
-    // records, re-reading note); an unmatched one stays as is, so it applies if that study is added later with that id
+    // records, re-reading note); an empty-cell record for a study not here is left out (opImportPeerRow)
     const fromPeer = remapRowDocIds({ ...JSON.parse(JSON.stringify(pc)), baseDocId: ('baseDocId' in pc) ? pc.baseDocId : null }, id => cmp.docMapPeerToLocal[id]);
     // Its own id where that is safe and free (a foreign file may carry any characters); it goes below the rows here
     const safeId = pc.id && /^[\w.-]+$/.test(String(pc.id)) && !state.clusters.some(c => c.id === pc.id);
@@ -758,7 +758,10 @@ const COMPARE_ACTIONS = {
     const action = COMPARE_ACTIONS[el.dataset.action];
     if (!action) return;
     ev.stopPropagation();
-    return Promise.resolve(action(compareActionContext(el)));
+    // One run per control at a time: a second click while the first is still writing does nothing (no double import)
+    if (el.dataset.busy) return;
+    el.dataset.busy = '1';
+    return Promise.resolve(action(compareActionContext(el))).finally(() => { delete el.dataset.busy; });
   };
   content.addEventListener('click', ev => run(ev, false));
   content.addEventListener('change', ev => run(ev, true));

@@ -4,7 +4,9 @@
 // The pages also fill these spans at run time from app/version.js; the fallback only shows when that file cannot load.
 // Usage: node tools/sync-version.mjs          update the files
 //        node tools/sync-version.mjs --check  only report (exit 1 if something is out of date)
-import fs from 'node:fs'; import vm from 'node:vm';
+import fs from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
+// Files are named from the repository root, wherever the script is started
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const check = process.argv.includes('--check');
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('app/version.js', 'utf8'), ctx);
@@ -19,7 +21,10 @@ const rules = {
   'README.md': [
     [new RegExp('\\*\\*Version ' + V + '\\*\\*'), `**Version ${version}**`],
     [new RegExp('\\(Version ' + V + '\\)'), `(Version ${version})`],
-    [new RegExp('(version\\s*=\\s*\\{)' + V + '(\\})'), `$1${version}$2`]]
+    [new RegExp('(version\\s*=\\s*\\{)' + V + '(\\})'), `$1${version}$2`],
+    // The year of the release in the APA and BibTeX citations (the BibTeX key stays: it is how the entry is cited)
+    [/(> Jeong, D\. Y\. \()\d{4}(\))/, `$1${year}$2`],
+    [/(\nyear\s*=\s*\{)\d{4}(\})/, `$1${year}$2`]]
 };
 const spanRules = [
   // any tag (<span>, <strong>, ...) may carry the data-mec marker; the closing tag must match the opening one

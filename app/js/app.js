@@ -567,6 +567,14 @@ window.ondrop = async e => {
       }
       wasOpen = open;
     }).observe(m, { attributes: true, attributeFilter: ['class'] });
+    // A dialog given a new question while it is open (closed and opened again at once, which the observer does not see as
+    // an opening): it comes to the front all the same
+    m.addEventListener('modal-reopened', () => {
+      if (m.classList.contains('hidden')) return;
+      if (openOrder.includes(id)) openOrder.splice(openOrder.indexOf(id), 1);
+      openOrder.push(id);
+      m.style.zIndex = String(200 + openOrder.length);
+    });
   });
   document.addEventListener('keydown', e => {
     const openId = openOrder.slice().reverse().find(visible) || MODALS.slice().reverse().find(visible);
@@ -603,6 +611,16 @@ function whenPointerReleased(fn) {
   events.forEach(([t, ev]) => t.addEventListener(ev, done, true));
 }
 
+// ---- Clickable areas that are not buttons ([data-keyclick]: a study in the list, the study header, a cell note) ----
+// Enter or Space on one does what a click does, as on a button (the element itself, not a control inside it)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = /** @type {HTMLElement | null} */ (e.target instanceof HTMLElement ? e.target : null);
+  if (!el || !el.dataset.keyclick || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  el.click();
+});
+
 // ---- Icon-only buttons get an accessible name from their tooltip ----
 // Elements the two body observers (icon labels, growing text boxes) never need to look into
 const SKIP_OBSERVED = new Set(['SPAN', 'BR', 'CANVAS', 'I', 'B', 'svg', 'path']);
@@ -614,6 +632,15 @@ const SKIP_OBSERVED = new Set(['SPAN', 'BR', 'CANVAS', 'I', 'B', 'svg', 'path'])
       if (b.hasAttribute('aria-label')) return;
       const hasText = (b.textContent || '').replace(/\s+/g, '').length > 0;
       if (!hasText && b.title) b.setAttribute('aria-label', b.title);
+    });
+    // A form control with no label of its own is named by its tooltip or, failing that, its placeholder
+    const fields = root.matches && root.matches('input, select, textarea') ? [root] : [];
+    root.querySelectorAll && root.querySelectorAll('input:not([aria-label]):not([type="hidden"]), select:not([aria-label]), textarea:not([aria-label])').forEach(f => fields.push(f));
+    fields.forEach(f => {
+      if (f.hasAttribute('aria-label') || f.hasAttribute('aria-labelledby') || f.type === 'hidden') return;
+      if ((f.labels && f.labels.length) || f.closest('label')) return;
+      const name = f.title || f.getAttribute('placeholder');
+      if (name) f.setAttribute('aria-label', name);
     });
   };
   label(document.body);

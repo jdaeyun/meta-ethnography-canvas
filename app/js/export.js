@@ -275,14 +275,14 @@ function getLoaBlockSpec() {
   const L = state.loa;
   const links = getLoaLinks();
   const models = Array.isArray(L.teamModels) ? L.teamModels : [];
-  const linkText = l => `${clusterLabel(state.clusters.find(c => c.id === l.from))} ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} ${clusterLabel(state.clusters.find(c => c.id === l.to))}${l.note ? ' (' + l.note + ')' : ''}`;
+  const linkText = l => `${clusterLabel(state.clusters.find(c => c.id === l.from))} ${linkTypeOf(l.type).sym} ${clusterLabel(state.clusters.find(c => c.id === l.to))}${l.note ? ' (' + l.note + ')' : ''}`;
   const items = [
     { label: 'Synthesis aim / review question:', text: L.aim },
     { label: 'Phase 4 — Process of relating studies:', text: L.relateProcess },
     { label: 'Studies synthesized (Item 15):', text: L.synthStudies },
     { label: 'Phase 4 — Outcome of relating studies:', text: L.relateOutcome },
     { label: 'Concept relationships:', text: links.map(linkText).join('; ') },
-    { label: 'Overarching Line of Argument Synthesis:', text: (L.title || L.flow || L.narrative) ? (L.title || '(Untitled Model)') : '', style: 'heading' },
+    { label: 'Overarching Line of Argument Synthesis:', text: (L.title || L.flow || L.narrative || links.length) ? (L.title || '(Untitled Model)') : '', style: 'heading' },
     { label: 'Relational flow:', text: L.flow, style: 'mono' },
     { label: '', text: L.narrative || ((L.title || L.flow) ? '(narrative not entered)' : ''), style: 'narrative' },
     { label: 'Where the model applies (Item 16):', text: L.modelContext }
@@ -290,7 +290,7 @@ function getLoaBlockSpec() {
   return {
     show: items.length > 0 || models.length > 0,
     items, map: links.length > 0,
-    models: models.map(m => ({ who: `@${m.reviewer}${m.title ? ' — ' + m.title : ''}`, text: [m.flow, (m.links || []).map(l => `${l.from} ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} ${l.to}`).join('; '), m.narrative].filter(Boolean).join(' | ') })),
+    models: models.map(m => ({ who: `@${m.reviewer}${m.title ? ' — ' + m.title : ''}`, text: [m.flow, (m.links || []).map(l => `${l.from} ${linkTypeOf(l.type).sym} ${l.to}`).join('; '), m.narrative].filter(Boolean).join(' | ') })),
     mergeNote: L.teamMergeNote || ''
   };
 }
@@ -447,7 +447,7 @@ function getNotTranslatedSpec() {
 // ---- Appendix C: how the concepts within each study relate (eMERGe criterion 13: relationships within studies) ----
 function getWithinStudyLinksSpec() {
   const rows = [];
-  state.docs.forEach(d => studyConceptLinks(d).forEach(l => rows.push([getDisplayName(d), conceptLinkText(l), (LINK_TYPES[l.type] || LINK_TYPES.leads).label, l.note || '-'])));
+  state.docs.forEach(d => studyConceptLinks(d).forEach(l => rows.push([getDisplayName(d), conceptLinkText(l), linkTypeOf(l.type).label, l.note || '-'])));
   return {
     title: 'Appendix C. Relationships between Concepts within Each Study',
     caption: 'How the second-order constructs of each primary study relate to one another in that account, as recorded by the reviewers while reading, so that these relationships could be preserved in translation (eMERGe criterion 13).',
@@ -718,15 +718,18 @@ const PH = (t, field = '') => `<span class="mec-gap" style="color:#2563eb; font-
 function getMethodSections() {
   const docCount = state.docs.length;
   const tools = new Set();
-  state.docs.forEach(d => { normalizeDoc(d); if (d.quality && d.appraisalTool) tools.add(d.appraisalTool); });
-  const anyQuality = state.docs.some(d => d.quality);
+  // A study counts as appraised with an overall judgement or with domain answers only (as in the eMERGe mapping and Table 1b)
+  const appraised = d => !!d.quality || hasAppraisalDomains(d);
+  state.docs.forEach(d => { normalizeDoc(d); if (appraised(d) && d.appraisalTool) tools.add(d.appraisalTool); });
+  const anyQuality = state.docs.some(appraised);
   const anyRichness = state.docs.some(d => d.richness);
   const toolStr = tools.size > 0 ? Array.from(tools).join(', ') : '';
   const polHtml = state.loa.appraisalPolicy ? escapeHtml(state.loa.appraisalPolicy) + ' ' : '';
   const useHtml = state.loa.appraisalUse ? escapeHtml(state.loa.appraisalUse) : PH('how appraisal was used, e.g., whether any study was excluded, and whether it informed the reading of the studies or the CERQual judgements', 'appraisalUse');
   const qualityHtml = anyQuality
     ? polHtml + `The methodological quality of each included study was appraised${toolStr ? ' using <b>' + escapeHtml(toolStr) + '</b>' : ' ' + PH('appraisal tool')}; ${getAppraisalDomainSpecs().length ? ' the judgement on each domain of the tool, with reasons, is reported for each study in Table 1b' + (getAppraisalDomainSpecs().length > 1 ? '–1c' : '') + ', and the reviewers\' overall judgements in Table 1. The checklist answers were not added up into a score.' : ' the overall judgements are reported in Table 1.'}${anyRichness ? ' Conceptual richness of each study was also recorded (Table 1).' : ''} ${useHtml}`
-    : (state.loa.appraisalPolicy ? polHtml + useHtml : PH('whether and how the quality of the included studies was appraised, and how appraisal was used', 'appraisalPolicy'));
+    : (state.loa.appraisalPolicy ? polHtml + useHtml : PH('whether and how the quality of the included studies was appraised, and how appraisal was used', 'appraisalPolicy'))
+      + (anyRichness ? ' Conceptual richness of each study was recorded (Table 1).' : '');
 
   const synthHtml = state.loa.synthStudies ? ' Studies included in the line-of-argument synthesis: ' + escapeHtml(state.loa.synthStudies) + '.' : '';
   const hasLoaModel = !!(state.loa.title || state.loa.flow || state.loa.narrative);
@@ -818,7 +821,7 @@ function getMethodSections() {
     : PH('whether and how GRADE-CERQual was applied; no finding has been assessed yet');
 
   const linksHtml = getLoaLinks().length
-    ? getLoaLinks().map(l => `${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.from)))} ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} ${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.to)))}${l.note ? ' (' + escapeHtml(l.note) + ')' : ''}`).join('; ')
+    ? getLoaLinks().map(l => `${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.from)))} ${linkTypeOf(l.type).sym} ${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.to)))}${l.note ? ' (' + escapeHtml(l.note) + ')' : ''}`).join('; ')
     : '';
 
   const L = state.loa;
@@ -948,7 +951,7 @@ document.getElementById('appendixModeSelect').addEventListener('change', e => {
 // would otherwise be read as a formula by Excel
 function csvCell(c) {
   let v = String(c ?? '');
-  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  if (/^[\s]*[=+\-@]/.test(v) || /^[\t\r\n]/.test(v)) v = "'" + v; // a formula even after leading spaces or a line break
   return `"${v.replace(/"/g, '""')}"`;
 }
 // The whole trail, oldest first, for a supplementary file (Appendix A in the paper may show only the key decisions)
@@ -957,7 +960,8 @@ document.getElementById('fullTrailCsvBtn').addEventListener('click', async () =>
   const logs = [...state.logs].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   const rows = [['Timestamp (ISO)', 'Timestamp', 'Reviewer', 'Category', 'Action', 'Detail', 'Before', 'After', 'Rationale', 'Key decision (Appendix A)', '3rd Order row ids', 'Entry id']];
   logs.forEach(l => {
-    rows.push([l.isoTime || new Date(l.timestamp).toISOString(), new Date(l.timestamp).toLocaleString(), l.reviewer || 'Unknown', getCategoryMeta(l.category).label,
+    const when = new Date(l.timestamp), dated = !isNaN(when.getTime()); // an entry without a valid time: blank, not a crash
+    rows.push([l.isoTime || (dated ? when.toISOString() : ''), dated ? when.toLocaleString() : '', l.reviewer || 'Unknown', getCategoryMeta(l.category).label,
       l.action || '', l.detail || '', l.fromVal || '', l.toVal || '', rationaleExportText(l), isKeyDecisionLog(l) ? 'yes' : 'no', (l.clusterIds || []).join(' '), l.id]);
   });
   const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
@@ -1063,6 +1067,8 @@ document.getElementById('copyMarkdownBtn').addEventListener('click', async () =>
   await flushAllPendingSaves();
   let md = '';
   const cleanMd = s => String(s || '-').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  // (text inside a cell, or a cell the preview leaves blank: nothing, not "-")
+  const inlineMd = s => (s ? cleanMd(s) : '');
 
   if (state.activePubTable === 'method') {
     md += `### Methods Summary (structured around eMERGe)\n\n`;
@@ -1073,7 +1079,7 @@ document.getElementById('copyMarkdownBtn').addEventListener('click', async () =>
     md += `|---|---|---|---|\n`;
     getEmergeChecklist().forEach(r => {
       const st = r.level === 'app' ? `**${r.text}**` : r.level === 'partial' ? `Partly: ${r.text}` : `[${r.text}]`;
-      md += `| ${cleanMd(r.phase.replace('\n', ' — '))} | ${cleanMd(r.no + '. ' + r.title)} | ${cleanMd(r.desc)} | ${cleanMd(st)} |\n`;
+      md += `| ${inlineMd(r.phase.replace('\n', ' — '))} | ${cleanMd(r.no + '. ' + r.title)} | ${cleanMd(r.desc)} | ${cleanMd(st)} |\n`;
     });
   } else if (state.activePubTable === 'table1') {
     md += specTableMd(getTable1Spec());
@@ -1092,9 +1098,11 @@ document.getElementById('copyMarkdownBtn').addEventListener('click', async () =>
     getTable3Specs().forEach(spec => {
       md += `### ${spec.title}\n\n*${spec.caption}*\n\n`;
       md += `| ${spec.headers.map(cleanMd).join(' | ')} |\n|${spec.headers.map(() => '---').join('|')}|\n`;
-      spec.rows.forEach(r => {
-        md += `| ${r.map((cell, i) => (i === 0 || (cell && typeof cell === 'object' && 'strong' in cell)) ? `**${cleanMd(t3CellText(cell))}**` : cleanMd(t3CellText(cell))).join(' | ')} |\n`;
-      });
+      // A finding's title in bold and its interpretation after it in plain text, as in the preview and the Word file
+      const t3Md = (cell, i) => cell && typeof cell === 'object' && 'title' in cell ? `**${cleanMd(cell.title)}**${cell.note ? ': ' + cleanMd(cell.note) : ''}`
+        : (i === 0 || (cell && typeof cell === 'object' && 'strong' in cell)) ? `**${cleanMd(t3CellText(cell))}**` : cleanMd(t3CellText(cell));
+      if (!spec.rows.length) md += `| No 3rd Order rows created yet. |${spec.headers.slice(1).map(() => ' - |').join('')}\n`;
+      spec.rows.forEach(r => { md += `| ${r.map(t3Md).join(' | ')} |\n`; });
       md += '\n';
     });
   } else {
@@ -1102,9 +1110,10 @@ document.getElementById('copyMarkdownBtn').addEventListener('click', async () =>
     md += `### ${ap.title}\n\n*${cleanMd(ap.caption)}*\n\n`;
     md += `| Timestamp | Reviewer | Category | Action / Memo | Before ➔ After | Rationale |\n`;
     md += `|---|---|---|---|---|---|\n`;
+    if (!ap.rows.length) md += `| No audit trail entries recorded yet. | - | - | - | - | - |\n`;
     ap.rows.forEach(r => {
       const diff = (r.fromVal || r.toVal) ? `${r.fromVal || ''} ➔ ${r.toVal || ''}` : '-';
-      md += `| ${cleanMd(r.when)} | @${cleanMd(r.reviewer)} | ${cleanMd(r.category)} | **${cleanMd(r.action)}** ${cleanMd(r.detail)} | ${cleanMd(diff)} | ${cleanMd(r.rationale)} |\n`;
+      md += `| ${cleanMd(r.when)} | @${cleanMd(r.reviewer)} | ${cleanMd(r.category)} | **${cleanMd(r.action)}**${r.detail ? ' ' + cleanMd(r.detail) : ''} | ${cleanMd(diff)} | ${cleanMd(r.rationale)} |\n`;
     });
     const nt = getNotTranslatedSpec();
     md += `\n### ${nt.title}\n\n*${nt.caption}*\n\n`;
@@ -1122,7 +1131,7 @@ document.getElementById('copyMarkdownBtn').addEventListener('click', async () =>
   showSnackbar(await copyPlainText(md) ? 'Markdown copied to the clipboard.' : 'The browser did not allow copying. Use Download instead, or allow clipboard access for this page.');
 });
 
-document.getElementById('downloadWordDocBtn').addEventListener('click', async () => {
+async function downloadWordDoc() {
   await flushAllPendingSaves();
   if (typeof docx === 'undefined') {
     showNotice('Word export is not available', 'The bundled Word library (app/vendor/docx/index.umd.js) failed to load. Check that the app/vendor folder is next to me_canvas.html (offline edition: extract the whole ZIP), then reload the page.');
@@ -1130,9 +1139,16 @@ document.getElementById('downloadWordDocBtn').addEventListener('click', async ()
   }
 
   const {
-    Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+    Document, Packer, Paragraph, Table, TableRow, TableCell,
     WidthType, BorderStyle, PageOrientation, PageBreak, TableLayoutType
   } = docx;
+  // docx.js escapes & < > " but writes control bytes as they are, and Word refuses a file holding one: every run drops them
+  class TextRun extends docx.TextRun {
+    /** @param {any} o */
+    constructor(o) { super(typeof o === 'string' ? xmlSafeText(o) : { ...o, text: xmlSafeText(o.text) }); }
+  }
+  // A text with line breaks as runs joined by breaks (Word reads "\n" inside a run as a space)
+  const brRuns = (text, opts) => String(text ?? '').split('\n').map((t, i) => new TextRun({ ...opts, text: t, ...(i ? { break: 1 } : {}) }));
 
   const borderTopBottomThick = { style: BorderStyle.SINGLE, size: 12, color: "0F172A" };
   const borderHeaderBottom = { style: BorderStyle.SINGLE, size: 8, color: "0F172A" };
@@ -1193,7 +1209,7 @@ document.getElementById('downloadWordDocBtn').addEventListener('click', async ()
     const lines = rtLines(cell);
     if (!lines.length) return [new Paragraph({ children: [new TextRun({ text: '-', font: "Times New Roman", size: 20 })] })];
     return lines.map(line => new Paragraph({
-      children: line.map(rtPiece).map(p => new TextRun({ text: p.t, bold: !!p.b, italics: !!p.i, color: p.tone ? RT_TONE[p.tone][1] : undefined, font: "Times New Roman", size: p.small ? 18 : 20 })),
+      children: line.map(rtPiece).flatMap(p => brRuns(p.t, { bold: !!p.b, italics: !!p.i, color: p.tone ? RT_TONE[p.tone][1] : undefined, font: "Times New Roman", size: p.small ? 18 : 20 })),
       spacing: { after: 60 }
     }));
   };
@@ -1214,7 +1230,7 @@ document.getElementById('downloadWordDocBtn').addEventListener('click', async ()
     const para = (label, text, { size = 22, before = 0, mono = false } = {}) => new Paragraph({
       children: [
         ...(label ? [new TextRun({ text: label + ' ', bold: true, font: "Times New Roman", size })] : []),
-        new TextRun({ text, font: mono ? "Courier New" : "Times New Roman", size })
+        ...brRuns(text, { font: mono ? "Courier New" : "Times New Roman", size })
       ],
       spacing: { before, after: 140 }
     });
@@ -1241,7 +1257,12 @@ document.getElementById('downloadWordDocBtn').addEventListener('click', async ()
     } else {
       spec.rows.forEach((r, ri) => {
         const isLast = ri === spec.rows.length - 1;
-        trs.push(new TableRow({ children: r.map((cell, ci) => makeCell(t3CellText(cell), { isLastRow: isLast, bold: ci === 0 || (cell && typeof cell === 'object' && 'strong' in cell) })) }));
+        // A finding: its title in bold, its interpretation (synthesis note) below in plain text, as in the preview
+        const findingCell = cell => [new Paragraph({ children: [new TextRun({ text: cell.title, bold: true, font: "Times New Roman", size: 20 })], spacing: { after: 60 } }),
+          ...(cell.note ? String(cell.note).split('\n').map(line => new Paragraph({ children: [new TextRun({ text: line, font: "Times New Roman", size: 18 })], spacing: { after: 60 } })) : [])];
+        trs.push(new TableRow({ children: r.map((cell, ci) => cell && typeof cell === 'object' && 'title' in cell
+          ? makeCell(findingCell(cell), { isLastRow: isLast })
+          : makeCell(t3CellText(cell), { isLastRow: isLast, bold: ci === 0 || (cell && typeof cell === 'object' && 'strong' in cell) })) }));
       });
     }
     return [
@@ -1412,6 +1433,15 @@ document.getElementById('downloadWordDocBtn').addEventListener('click', async ()
   a.download = `meta_ethnography_tables_${projTag}${new Date().toISOString().slice(0, 10)}.docx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// One file at a time (a second click while packing does nothing), and a failure is said, not lost in the console
+let wordExportBusy = false;
+document.getElementById('downloadWordDocBtn').addEventListener('click', async () => {
+  if (wordExportBusy) return;
+  wordExportBusy = true;
+  try { await downloadWordDoc(); }
+  catch (err) { console.error(err); showNotice('Word export failed', 'The .docx file could not be made: ' + ((err && err.message) || err) + '. The Markdown and CSV exports still hold the same tables.'); }
+  finally { wordExportBusy = false; }
 });
 
 document.getElementById('exportCsvBtn').addEventListener('click', async () => {

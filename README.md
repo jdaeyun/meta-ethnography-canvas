@@ -10,7 +10,7 @@
 
 It puts two jobs in one place: reading full-text PDFs and extracting constructs from them, and comparing studies in a synthesis matrix. It keeps 1st, 2nd and 3rd order constructs (participants' accounts, the primary authors' interpretations and the reviewers' interpretations, after Britten et al., 2002), quality appraisals, GRADE-CERQual ratings and links back to the exact PDF page together on your own computer.
 
-> 📌 **Scope note:** This tool is for the **synthesis steps after screening** phases 1 and 3–7 of Noblit and Hare's seven phases, by which eMERGe organises its reporting criteria; the Phase 1 aim and review question are saved in Project Setup). Do your database searching, duplicate removal and title/abstract screening in another tool first (for example Rayyan, Covidence or Zotero). Then bring your final included full-text PDFs here.
+> 📌 **Scope note:** This tool is for the **synthesis steps after screening** (phases 1 and 3–7 of Noblit and Hare's seven phases, by which eMERGe organises its reporting criteria; the Phase 1 aim and review question are saved in Project Setup). Do your database searching, duplicate removal and title/abstract screening in another tool first (for example Rayyan, Covidence or Zotero). Then bring your final included full-text PDFs here.
 
 ---
 

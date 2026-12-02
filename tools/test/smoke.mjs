@@ -737,6 +737,22 @@ await group('[Studies] Switching study quickly: the last click wins, also while 
 // Smaller cases found in reviews of earlier versions, each checked where it was fixed
 await group('[Studies] Cases from earlier reviews', async () => {
   {
+    // A study in the list is reached with Tab and opened with Enter, as a button
+    const p = await openDemo();
+    const r = await p.evaluate(() => {
+      const items = [...document.querySelectorAll('#studyList [data-keyclick]')];
+      const target = items.find(x => !x.hasAttribute('aria-current'));
+      return target ? { n: items.length, tab: target.tabIndex, idx: items.indexOf(target) } : { skip: true };
+    });
+    if (needs(r)) {
+      await p.evaluate(i => document.querySelectorAll('#studyList [data-keyclick]')[i].focus(), r.idx);
+      await p.keyboard.press('Enter'); await settle(p);
+      const opened = await p.evaluate(i => state.activeDocId === state.docs[i].id && document.querySelectorAll('#studyList [data-keyclick]')[i].getAttribute('aria-current') === 'true', r.idx);
+      check('a study in the list takes the focus and opens with Enter', r.tab === 0 && opened, JSON.stringify(r));
+    }
+    await p.close();
+  }
+  {
     // HiDPI: the page is drawn at the device pixel ratio and shown at its CSS size
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2 });
     await ctx.addInitScript(BUSY_PROBE);
@@ -1587,6 +1603,30 @@ await group('[Matrix] Cases from earlier reviews', async () => {
     check('a row the reviewer is typing in is not drawn again under the caret', r.typingKept, JSON.stringify(r));
   }
   {
+    // A button or menu of a row just used keeps the focus, yet the row is drawn again from the write (a removed card does not
+    // stay in it), and the focus is back on the same control
+    await tab(p, 'matrix'); await settle(p);
+    const r = await p.evaluate(async () => {
+      const usable = x => [...x.querySelectorAll('button[data-action]:not([disabled])')].find(b => b.offsetParent !== null);
+      const tr = [...document.querySelectorAll('#matrixTable tbody tr[data-cluster-id]')].find(x => usable(x) && x.querySelector('.cluster-title'));
+      if (!tr) return { skip: true };
+      const id = tr.dataset.clusterId, firstTd = tr.firstElementChild;
+      const btn = usable(tr); btn.focus();
+      if (document.activeElement !== btn) return { skip: true, why: 'the button did not take the focus' };
+      const action = btn.dataset.action;
+      await runOperation(opRowTeamStatus(state, { rowId: id, status: 'discuss', note: 'drawn with a button focused' }));
+      await __mecIdle();
+      const now = document.querySelector(`#matrixTable tr[data-cluster-id="${CSS.escape(id)}"]`);
+      const a = document.activeElement;
+      return { redrawn: now.firstElementChild !== firstTd && now.textContent.includes('drawn with a button focused'),
+        focusBack: !!a && now.contains(a) && a.dataset.action === action };
+    });
+    if (needs(r)) {
+      check('a row whose button has the focus is drawn again from the write', r.redrawn, JSON.stringify(r));
+      check('…and the focus is back on that button', r.focusBack, JSON.stringify(r));
+    }
+  }
+  {
     // Pool: opening "why not translated" by its summary does not leave the card undraggable
     await tab(p, 'matrix'); await settle(p);
     const dr = await p.evaluate(() => {
@@ -2079,6 +2119,22 @@ await group('[Drawer] Line-of-argument map: boxes can be moved, keep their place
 // Smaller cases found in reviews of earlier versions, each checked where it was fixed
 await group('[Drawer] Cases from earlier reviews', async () => {
   const p = await openDemo();
+  {
+    // A relation type from a file (a co-reviewer's, a hand-edited backup) goes into the map only as a known name
+    const r = await p.evaluate(() => {
+      const keep = state.loa.links;
+      const a = state.clusters[0], b = state.clusters[1];
+      if (!a || !b) return { skip: true };
+      state.loa.links = [{ id: 'lk_bad', from: a.id, to: b.id, type: 'x)" onmouseover="window.__pwned=1" data-x="' }];
+      try {
+        const svg = buildConceptMapSvg('pub', 640, 360) || '';
+        const box = document.createElement('div'); box.innerHTML = svg;
+        const line = box.querySelector('line, path[marker-end]');
+        return { attrs: line ? [...line.attributes].map(x => x.name) : [], marker: line ? line.getAttribute('marker-end') : '' };
+      } finally { state.loa.links = keep; }
+    });
+    if (needs(r)) check('an unknown relation type is drawn as "leads to", and adds no attribute to the map', !r.attrs.includes('onmouseover') && r.marker === 'url(#pub-ah-leads)', JSON.stringify(r));
+  }
   {
     // Only the title is shown in the drawer: typing Step A does not redraw the map; nothing is redrawn while the drawer is closed
     const redraws = await p.evaluate(async () => {

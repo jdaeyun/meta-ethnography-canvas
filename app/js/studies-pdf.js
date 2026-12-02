@@ -16,12 +16,12 @@ document.getElementById('pdfFileInput').addEventListener('change', async (e) => 
 // read the file and found it identical to the study's recorded fingerprint, it is not read or fingerprinted again.
 async function attachPdfFileToDoc(doc, file, { buffer = null, sha = '' } = {}) {
   const data = buffer || await file.arrayBuffer();
-  doc.hasBinary = true;
   const sameFile = !!sha && sha === doc.sha256;
   // Another file (or one not checked yet): its fingerprint is worked out again from the file itself, so an old one (e.g. from a
   // backup) never stands for it. The DOI stays: it describes the study (and may have been entered by hand), not the file.
-  if (!sameFile) { doc.fpDone = false; doc.sha256 = ''; }
-  await commitOps([{ store: 'pdf_binaries', put: { id: doc.id, data } }, { store: 'docs', put: doc }]); // the PDF and its study together
+  // (a copy is written: the study in memory follows once the write is made, and stays as it was if it is refused)
+  const next = { ...doc, hasBinary: true, ...(sameFile ? {} : { fpDone: false, sha256: '' }) };
+  await commitOps([{ store: 'pdf_binaries', put: { id: doc.id, data } }, { store: 'docs', put: next }]); // the PDF and its study together
   if (pdfSearchState.docId === doc.id) Object.assign(pdfSearchState, { docId: null, pageTexts: [] }); // its text index was the old file's
   ensureDocFingerprints(); // only studies not yet fingerprinted are read (e.g. one whose DOI was never looked for)
 }
@@ -79,7 +79,8 @@ async function ensureDocFingerprints() {
         const box = document.getElementById('metaDoi');
         if (doi && !d.doi && state.isEditMetaMode && state.activeDocId === d.id && box && !box.value.trim()) box.value = doi;
         // Bookkeeping (no save badge, no backup reminder); a study deleted meanwhile is not written back
-        if (state.docs.includes(d)) await commitOps([{ store: 'docs', put: { ...d, sha256, doi, fpDone: true } }], { quiet: true });
+        // (a DOI entered while the PDF was being read is the one kept: the one found only fills an empty field)
+        if (state.docs.includes(d)) await commitOps([{ store: 'docs', put: { ...d, sha256, doi: d.doi || doi, fpDone: true } }], { quiet: true });
       } catch (e) { console.warn('Fingerprinting skipped for one study:', e); }
     }
   } finally {
@@ -310,6 +311,12 @@ function renderStudyList() {
     const item = document.createElement('div');
     item.className = `p-2 rounded-lg flex items-start justify-between cursor-grab active:cursor-grabbing text-xs border transition ${isActive ? 'bg-indigo-50 border-indigo-300 text-indigo-900 font-bold shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
     item.draggable = true;
+    // Reachable by keyboard: Tab to it, Enter or Space opens the study (app.js: [data-keyclick])
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+    item.dataset.keyclick = '1';
+    item.setAttribute('aria-label', `Open study ${idx + 1}: ${dName}`);
+    if (isActive) item.setAttribute('aria-current', 'true');
 
     item.ondragstart = e => e.dataTransfer.setData('text/study-idx', String(idx));
     item.ondragover = e => {
@@ -459,6 +466,8 @@ async function layoutPdfPages(loadedPdf, isStale) {
 }
 
 let switchStudyToken = 0;
+// A study opened whose sidebar is not drawn yet (a zoom that took over its layout draws it: setPdfZoom)
+let sidebarOwed = false;
 async function switchStudy(id) {
   // Each call gets a token, taken BEFORE any wait: an older call that resumes after a newer one started simply stops
   // (prevents duplicated pages on rapid clicks / zoom, and an earlier click winning over a later one)
@@ -470,6 +479,7 @@ async function switchStudy(id) {
   const doc = state.docs.find(d => d.id === id);
   if (!doc) return;
   state.activeDocId = id;
+  sidebarOwed = true;
   renderStudyList();
   updateDocHeaderUI();
   populateMetaEditInputs();
@@ -480,8 +490,11 @@ async function switchStudy(id) {
     pageObserver = null;
   }
   if (state.activePdfDoc) {
-    try { await state.activePdfDoc.destroy(); } catch (e) {}
+    // (let go of first: while it closes, a newer call may open its own PDF, which must not be the one set to null)
+    const old = state.activePdfDoc;
     state.activePdfDoc = null;
+    try { await old.destroy(); } catch (e) {}
+    if (isStale()) return;
   }
 
   const wrapper = document.getElementById('pdfPagesWrapper');
@@ -493,6 +506,7 @@ async function switchStudy(id) {
 
     if (!pdfArrayBuffer || pdfArrayBuffer.byteLength === 0) {
       doc.hasBinary = false;
+      sidebarOwed = false;
       wrapper.innerHTML = `<div class="py-10 text-xs text-amber-700 bg-amber-50 px-5 py-4 rounded-lg border border-amber-200 max-w-md text-center"><b>PDF file not loaded yet</b> (Restored from backup).<br>Drop or add <code>${escapeHtml(doc.name)}</code> to view the PDF with all your saved highlights.</div>`;
       updateSidebar();
       return;
@@ -509,6 +523,7 @@ async function switchStudy(id) {
 
     if (!(await layoutPdfPages(loadedPdf, isStale))) return;
     renderHighlights();
+    sidebarOwed = false;
     updateSidebar();
   } catch (err) {
     if (isStale()) return;
@@ -545,6 +560,7 @@ async function setPdfZoom(newScale) {
     const myToken = ++switchStudyToken;
     if (!(await layoutPdfPages(state.activePdfDoc, () => myToken !== switchStudyToken))) return; // another study opened meanwhile: its place is its own
     renderHighlights();
+    if (sidebarOwed) { sidebarOwed = false; updateSidebar(); } // a study being opened when the zoom took over its layout
   } else {
     const docId = state.activeDocId;
     await switchStudy(docId);
@@ -713,7 +729,6 @@ async function saveCurrentMeta() {
   const val = id => document.getElementById(id).value.trim();
   const doiEl = document.getElementById('metaDoi'), doiRaw = doiEl.value.trim();
   const next = {
-    ...doc,
     author: val('metaAuthor'), etAl: document.getElementById('metaEtAl').checked, year: val('metaYear'), title: val('metaTitle'),
     doi: normalizeDoi(doiRaw) || '',
     setting: val('metaSetting'), participants: val('metaParticipants'), group: val('metaGroup'), methodology: val('metaMethodology'),
@@ -727,10 +742,14 @@ async function saveCurrentMeta() {
   if (doiRaw && !next.doi) showSnackbar('That is not a DOI (it starts with 10.…): it was not saved.');
   if (document.activeElement !== doiEl) doiEl.value = next.doi;
 
+  // A save started just before (a CASP reason committed on leaving its box as Save Info was clicked) lands first: the copy
+  // written here is made from the study as that save left it, so it does not write the older appraisal back
+  const earlier = [...savesInFlight];
+  if (earlier.length) await Promise.all(earlier.map(pr => pr.catch(() => {})));
   // Stored with an audit entry for each part that changed, in one transaction (opStudyInfo, logic.js)
   const groupChanged = (doc.group || '') !== next.group;
   const overviewChanged = (doc.studyOverview || '') !== next.studyOverview;
-  const fields = Object.fromEntries(Object.keys(next).filter(k => next[k] !== doc[k]).map(k => [k, next[k]]));
+  const fields = Object.fromEntries(Object.keys(next).filter(k => next[k] !== doc[k]).map(k => [k, next[k]])); // the dock's fields only
   await runOperation(opStudyInfo(state, { docId: doc.id, fields }, { ...OP_NAMES, nameOf: getDisplayName }));
   if (groupChanged && typeof renderStudyVisibilityBar === 'function') renderStudyVisibilityBar();
   // Only the open study's header and sidebar are drawn: if another study was opened meanwhile, they already show it
@@ -849,11 +868,15 @@ document.getElementById('saveMetaBtn').addEventListener('click', async () => {
 // fields into the active study before its first await, so a flush at the start of switchStudy() saves them to the right study.
 // One commit for the whole dock (not one per field), so several edited fields are saved in one go.
 let metaDirty = false;
-const commitMeta = async () => {
-  if (!metaDirty) return;
+// (tracked, so a backup or a project switch waits for it; a refused write stays pending and is tried again, as bindPendingCommit)
+const commitMeta = () => {
+  if (!metaDirty) return Promise.resolve();
   metaDirty = false;
   pendingSaveCleanups.delete(commitMeta);
-  await saveCurrentMeta();
+  return trackSave(saveCurrentMeta().catch(err => {
+    metaDirty = true; pendingSaveCleanups.add(commitMeta);
+    throw err;
+  }));
 };
 commitMeta.isCommit = true;
 ['metaAuthor', 'metaYear', 'metaTitle', 'metaDoi', 'metaSetting', 'metaParticipants', 'metaGroup', 'metaMethodology', 'metaFunder', 'metaContextNote', 'metaStudyOverview']
@@ -861,7 +884,7 @@ commitMeta.isCommit = true;
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => { metaDirty = true; pendingSaveCleanups.add(commitMeta); });
-    el.addEventListener('change', () => { if (document.hasFocus()) commitMeta(); }); // not when only the window lost focus
+    el.addEventListener('change', () => { if (document.hasFocus()) commitMeta().catch(e => console.error('Commit error:', e)); }); // not when only the window lost focus
   });
 
 document.querySelectorAll('.meta-drop-target').forEach(input => {
@@ -1020,7 +1043,8 @@ function selectionTextWithSpaces(range) {
   if (root && root.nodeType !== 1) root = root.parentElement;
   if (!root || !root.closest || !root.closest('#pdfPagesWrapper')) return range.toString();
   const candidates = root.matches('.textLayer span') ? [root] : [...root.querySelectorAll(root.closest('.textLayer') ? 'span' : '.textLayer span')];
-  const spans = candidates.filter(sp => sp.firstChild && sp.firstChild.nodeType === 3 && range.intersectsNode(sp));
+  // (the text itself, not its span: a selection that ends just before a span's text does not take that span)
+  const spans = candidates.filter(sp => sp.firstChild && sp.firstChild.nodeType === 3 && range.intersectsNode(sp.firstChild));
   if (!spans.length) return range.toString();
   let out = '';
   let prev = null;
@@ -1118,9 +1142,14 @@ document.addEventListener('mouseup', (e) => {
 // Merge same-line fragments and prevent vertical overlap across consecutive lines
 function mergeHighlightRects(normRects) {
   if (!Array.isArray(normRects) || normRects.length === 0) return [];
-  const sorted = normRects
+  // Top to bottom, then boxes of one line (tops within 0.006) left to right: grouped first, as a comparator that calls two
+  // tops "equal" within a tolerance is not a consistent order and sorts differently from one browser to another
+  const byTop = normRects
     .map(r => ({ left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height }))
-    .sort((a, b) => (Math.abs(a.top - b.top) < 0.006 ? a.left - b.left : a.top - b.top));
+    .sort((a, b) => a.top - b.top);
+  const rows = [];
+  byTop.forEach(r => { const row = rows[rows.length - 1]; if (row && Math.abs(r.top - row[0].top) < 0.006) row.push(r); else rows.push([r]); });
+  const sorted = rows.flatMap(row => row.sort((a, b) => a.left - b.left));
 
   // Step 1: Merge boxes on the same text line
   const lines = [];
@@ -1365,10 +1394,13 @@ async function ensurePdfTextIndex() {
 // No study is open any more (the last one deleted, a reset, a clean restore): let go of the PDF that was shown, its page
 // observer and its search index
 async function closeActivePdf() {
+  ++switchStudyToken; // a study still opening stops: nothing is to be shown
+  sidebarOwed = false;
   if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }
   if (state.activePdfDoc) {
-    try { await state.activePdfDoc.destroy(); } catch (e) { /* already closed */ }
+    const old = state.activePdfDoc;
     state.activePdfDoc = null;
+    try { await old.destroy(); } catch (e) { /* already closed */ }
   }
   Object.assign(pdfSearchState, { docId: null, pageTexts: [] });
   resetPdfSearchResults();
@@ -1384,7 +1416,10 @@ function resetPdfSearchResults() {
   ['pdfSearchStatus', 'pdfSearchPrevBtn', 'pdfSearchNextBtn'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
 }
 
+// Each search (and each clear) takes a number: a search still indexing when a newer one starts, or the box is cleared, stops
+let pdfSearchToken = 0;
 async function runPdfSearch(query, direction = 1) {
+  const myToken = ++pdfSearchToken;
   const statusEl = document.getElementById('pdfSearchStatus');
   const prevBtn = document.getElementById('pdfSearchPrevBtn');
   const nextBtn = document.getElementById('pdfSearchNextBtn');
@@ -1413,6 +1448,7 @@ async function runPdfSearch(query, direction = 1) {
   statusEl.classList.remove('hidden');
   const pages = await ensurePdfTextIndex();
   if (!pages) return; // another study was opened while indexing
+  if (myToken !== pdfSearchToken) return; // cleared, or another search started, while indexing
   const matchedPages = [];
   pages.forEach(p => {
     if (p.text.includes(q)) matchedPages.push(p.pageNum);

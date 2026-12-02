@@ -132,10 +132,11 @@ async function undoOneStep(last) {
       detail: `${(last.annotations || []).length} construct(s)/quote(s) restored.`
     }));
     if (isNew) {
+      // (the record written, as tidied, moves: not the copy kept on the Undo stack)
       const at = state.docs.findIndex(x => x.id === d.id);
-      if (at >= 0) state.docs.splice(at, 1);
+      const written = at >= 0 ? state.docs.splice(at, 1)[0] : d;
       const pos = Math.max(0, Math.min(state.docs.length, last.position ?? state.docs.length));
-      state.docs.splice(pos, 0, d);
+      state.docs.splice(pos, 0, written);
     }
     if (isNew) await persistDocOrder(); // after the entry: a change of #1 it causes is logged after it
     await switchStudy(d.id);

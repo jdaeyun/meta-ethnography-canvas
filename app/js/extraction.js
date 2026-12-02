@@ -304,7 +304,7 @@ function studyConceptLinks(doc) {
 }
 function conceptLinkText(l) {
   const lab = id => { const s = state.annotations.find(a => a.id === id); return s ? secShortLabel(s) : '(removed)'; };
-  const t = LINK_TYPES[l.type] || LINK_TYPES.leads;
+  const t = linkTypeOf(l.type);
   return `${lab(l.from)} ${t.sym} ${lab(l.to)}`;
 }
 function buildStudyConceptLinksBox(doc, seconds) {
@@ -318,7 +318,7 @@ function buildStudyConceptLinksBox(doc, seconds) {
   box.innerHTML = `
     <summary class="font-semibold text-violet-900 cursor-pointer select-none">🔗 How this study's concepts relate <span class="font-normal text-violet-700">(${links.length})</span></summary>
     <div class="mt-1 text-[11px] text-slate-500 leading-snug">Keep the account whole: record how the authors' concepts relate to one another in this study, so the relationships can be kept in view when you translate (eMERGe criterion 13). Reported in Appendix C.</div>
-    <ul class="mt-1.5 space-y-1">${links.map(l => `<li class="flex items-start gap-1.5"><span class="flex-1 text-slate-700"><b style="color:${(LINK_TYPES[l.type] || LINK_TYPES.leads).color}">${escapeHtml(conceptLinkText(l))}</b>${l.note ? ` <span class="text-slate-500">— ${escapeHtml(l.note)}</span>` : ''}</span><button type="button" data-action="concept-unlink" class="del-link text-slate-400 hover:text-rose-500 cursor-pointer" data-id="${escapeHtml(l.id)}" title="Remove this relationship"><i class="ph ph-x"></i></button></li>`).join('') || '<li class="text-slate-400">None recorded yet.</li>'}</ul>
+    <ul class="mt-1.5 space-y-1">${links.map(l => `<li class="flex items-start gap-1.5"><span class="flex-1 text-slate-700"><b style="color:${linkTypeOf(l.type).color}">${escapeHtml(conceptLinkText(l))}</b>${l.note ? ` <span class="text-slate-500">— ${escapeHtml(l.note)}</span>` : ''}</span><button type="button" data-action="concept-unlink" class="del-link text-slate-400 hover:text-rose-500 cursor-pointer" data-id="${escapeHtml(l.id)}" title="Remove this relationship"><i class="ph ph-x"></i></button></li>`).join('') || '<li class="text-slate-400">None recorded yet.</li>'}</ul>
     <div class="mt-2 grid grid-cols-1 gap-1">
       <select class="cl-from border border-slate-300 rounded px-1 py-0.5 bg-white">${seconds.map(opt).join('')}</select>
       <select class="cl-type border border-slate-300 rounded px-1 py-0.5 bg-white">${Object.entries(LINK_TYPES).map(([k, t]) => `<option value="${k}">${t.sym} ${escapeHtml(t.label)}</option>`).join('')}</select>
@@ -447,7 +447,8 @@ function annoUndo(label, annos) {
 function secShortLabel(s) { return s.note || ('"' + (s.text || '').slice(0, 40) + '…"'); }
 
 // From a PDF selection: add the selected text as another passage of an existing construct
-async function addSelectionAsPassage(secId) {
+function addSelectionAsPassage(secId) { return oneAtATime('passage', () => addSelectionAsPassageNow(secId)); }
+async function addSelectionAsPassageNow(secId) {
   const sec = state.annotations.find(a => a.id === secId && a.type === 'second_order');
   if (!sec || !state.pendingSelection?.txt) return;
   normalizeAnnotation(sec);
@@ -460,7 +461,9 @@ async function addSelectionAsPassage(secId) {
     by: state.reviewerId || 'Reviewer',
     addedAt: new Date().toISOString()
   };
-  await runOperation(project => opAddPassage(project, { secId: sec.id, passage: p }, OP_NAMES), { undo: annoUndo(`Added passage to "${secShortLabel(sec)}"`, [sec]) });
+  const done = await runOperation(project => opAddPassage(project, { secId: sec.id, passage: p }, OP_NAMES), { undo: annoUndo(`Added passage to "${secShortLabel(sec)}"`, [sec]) });
+  if (!done) return;
+  state.pendingSelection = null; // used: the same selection is not added a second time
   document.getElementById('selectionTooltip').classList.add('hidden');
   window.getSelection().removeAllRanges();
   showSnackbar(`Added as passage of "${secShortLabel(sec)}"`);
@@ -490,7 +493,8 @@ async function absorbAsPassage(source, target) {
 // The passage turns out to be a different interpretation: make it its own construct again (opSplitPassage, logic.js: both
 // constructs, the quotes that go back with it, what placing does in its rows and the entry in one transaction; Ctrl+Z also
 // removes the re-created construct)
-async function splitOffPassage(sec, pid) {
+function splitOffPassage(sec, pid) { return oneAtATime('passage', () => splitOffPassageNow(sec, pid)); }
+async function splitOffPassageNow(sec, pid) {
   const p = sec.passages.find(x => x.id === pid);
   if (!p) return;
   const done = await runOperation(project => opSplitPassage(project, { secId: sec.id, passageId: pid, reviewer: state.reviewerId || 'Reviewer',
@@ -765,7 +769,9 @@ document.getElementById('manualAddDrawer')?.addEventListener('keydown', (e) => {
 });
 
 // --- B. Direct 1st <-> 2nd Order Type Switching ---
-async function toggleAnnotationOrderType(annoId) {
+function toggleAnnotationOrderType(annoId) { return oneAtATime('order-switch', () => toggleAnnotationOrderTypeNow(annoId)); }
+async function toggleAnnotationOrderTypeNow(annoId) {
+  await flushAllPendingSaves(); // a label or note typed just before is stored first, so the switch starts from it
   const a = state.annotations.find(x => x.id === annoId);
   if (!a) return;
   normalizeAnnotation(a);

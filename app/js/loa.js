@@ -10,7 +10,7 @@ const loaDrawer = document.getElementById('loaDrawer');
 const loaCaret = document.getElementById('loaCaretIcon');
 
 document.getElementById('toggleLoaDrawerBtn').addEventListener('click', () => {
-  if (state.isLoaOpen && typeof commitLoaDrawer === 'function') commitLoaDrawer(); // closing the drawer saves what was typed
+  if (state.isLoaOpen && typeof commitLoaDrawer === 'function') commitLoaDrawer().catch(e => console.error('Commit error:', e)); // closing the drawer saves what was typed
   state.isLoaOpen = !state.isLoaOpen;
   loaDrawer.classList.toggle('hidden', !state.isLoaOpen);
   loaCaret.className = state.isLoaOpen ? 'ph ph-caret-up text-xs' : 'ph ph-caret-down text-xs';
@@ -33,7 +33,7 @@ function insertTextIntoLoaFlow(snippet) {
 // The map (state.loa.links) is the structured record; the text sketch can be written from it, then extended by hand
 function flowTextFromMap() {
   const label = id => `[${clusterLabel(state.clusters.find(c => c.id === id))}]`;
-  return getLoaLinks().map(l => `${label(l.from)} ${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym} ${label(l.to)}`).join('\n');
+  return getLoaLinks().map(l => `${label(l.from)} ${linkTypeOf(l.type).sym} ${label(l.to)}`).join('\n');
 }
 document.getElementById('loaFlowFromMapBtn').addEventListener('click', async () => {
   const el = document.getElementById('loaFlowInput');
@@ -117,10 +117,11 @@ function buildConceptMapSvg(prefix, width, height, layout = getLoaMapLayout()) {
   });
   const offsets = linkPairOffsets(links);
   links.forEach(l => {
-    const m = LINK_TYPES[l.type] || LINK_TYPES.leads;
+    const m = linkTypeOf(l.type);
     const e = edge(pos[l.from], pos[l.to]);
-    const markers = isDirectedLink(l.type) ? `marker-end="url(#${prefix}-ah-${l.type})"`
-                  : `marker-start="url(#${prefix}-ah-${l.type})" marker-end="url(#${prefix}-ah-${l.type})"`;
+    const k = linkTypeKey(l.type); // a known name only: it goes into the marker reference
+    const markers = isDirectedLink(k) ? `marker-end="url(#${prefix}-ah-${k})"`
+                  : `marker-start="url(#${prefix}-ah-${k})" marker-end="url(#${prefix}-ah-${k})"`;
     const title = `<title>${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.from)))} ${m.label} ${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.to)))}${l.note ? ' — ' + escapeHtml(l.note) : ''}</title>`;
     const style = `fill="none" stroke="${m.color}" stroke-width="1.8" ${m.dash ? `stroke-dasharray="${m.dash}"` : ''} ${markers}`;
     const o = offsets[l.id] || 0;
@@ -211,7 +212,7 @@ function buildFlowMapSvg(prefix) {
     defs += `<marker id="${prefix}-fl-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${v.color}"/></marker>`;
   });
   links.forEach(l => {
-    const m = LINK_TYPES[l.type] || LINK_TYPES.leads;
+    const m = linkTypeOf(l.type);
     const a = pos[l.from], b = pos[l.to];
     let d;
     const po = flowOffsets[l.id] || 0, so = sideOff(l); // parallel relations of one pair: their curves part by this much
@@ -230,7 +231,8 @@ function buildFlowMapSvg(prefix) {
       const ya = a.y + so / 4, yb = b.y + so / 4;
       d = `M${x1.toFixed(1)},${ya.toFixed(1)} C${cx.toFixed(1)},${ya.toFixed(1)} ${cx.toFixed(1)},${yb.toFixed(1)} ${x2.toFixed(1)},${yb.toFixed(1)}`;
     }
-    const markers = isDirectedLink(l.type) ? `marker-end="url(#${prefix}-fl-${l.type})"` : `marker-start="url(#${prefix}-fl-${l.type})" marker-end="url(#${prefix}-fl-${l.type})"`;
+    const k = linkTypeKey(l.type); // a known name only: it goes into the marker reference
+    const markers = isDirectedLink(k) ? `marker-end="url(#${prefix}-fl-${k})"` : `marker-start="url(#${prefix}-fl-${k})" marker-end="url(#${prefix}-fl-${k})"`;
     paths += `<path d="${d}" fill="none" stroke="${m.color}" stroke-width="1.8" ${m.dash ? `stroke-dasharray="${m.dash}"` : ''} ${markers}><title>${escapeHtml(a.label)} ${m.label} ${escapeHtml(b.label)}${l.note ? ' — ' + escapeHtml(l.note) : ''}</title></path>`;
   });
   let boxes = '';
@@ -250,11 +252,11 @@ function downloadConceptMapSvg() {
   const W = vb ? +vb[1] : 640, H = vb ? +vb[2] : 360;
   const legendH = 22;
   svg = svg.replace(/viewBox="0 0 [\d.]+ [\d.]+" width="100%" style="[^"]*"/, `viewBox="0 0 ${W} ${H + legendH}" width="${W}" height="${H + legendH}"`);
-  const legend = `<g font-family="Georgia, serif" font-size="10" fill="#334155"><text x="8" y="${H + 15}">${escapeHtml(state.loa.title || 'Line of argument')} — ${[...new Set(getLoaLinks().map(l => l.type))].map(t => (LINK_TYPES[t] || LINK_TYPES.leads)).map(m => m.sym + ' ' + m.label).join(' · ')}</text></g>`;
-  svg = svg.replace('</svg>', legend + '</svg>');
+  const legend = `<g font-family="Georgia, serif" font-size="10" fill="#334155"><text x="8" y="${H + 15}">${escapeHtml(state.loa.title || 'Line of argument')} — ${[...new Set(getLoaLinks().map(l => linkTypeKey(l.type)))].map(t => linkTypeOf(t)).map(m => m.sym + ' ' + m.label).join(' · ')}</text></g>`;
+  svg = svg.replace('</svg>', () => legend + '</svg>'); // a function: "$&" in a title is text, not a pattern
   // A white ground under the whole file (both layouts, legend included), so it stays readable on a dark slide
   svg = svg.replace(/(<svg[^>]*>)/, `$1<rect x="0" y="0" width="${W}" height="${H + legendH}" fill="#ffffff"/>`);
-  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml;charset=utf-8' });
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + xmlSafeText(svg)], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const projTag = fileNamePart(state.projectCode) ? fileNamePart(state.projectCode) + '_' : '';
@@ -321,7 +323,7 @@ function renderLoaMap() {
   const links = getLoaLinks();
   list.innerHTML = links.length === 0 ? '<div class="text-purple-400 italic">No relations yet. Pick two rows, a relation, and add.</div>' : '';
   links.forEach(l => {
-    const m = LINK_TYPES[l.type] || LINK_TYPES.leads;
+    const m = linkTypeOf(l.type);
     const row = document.createElement('div');
     row.className = 'flex items-start justify-between gap-1 border border-slate-200 rounded px-1.5 py-1 bg-white';
     row.innerHTML = `<div><b>${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.from)))}</b> <span style="color:${m.color}; font-weight:bold;">${m.sym}</span> <b>${escapeHtml(clusterLabel(state.clusters.find(c => c.id === l.to)))}</b>${l.note ? `<div class="text-slate-500">${escapeHtml(l.note)}</div>` : ''}</div><button type="button" data-action="relation-remove" data-link="${escapeHtml(l.id)}" class="text-slate-400 hover:text-rose-600 cursor-pointer" title="Remove relation">✕</button>`;
@@ -567,7 +569,7 @@ function renderTeamModels() {
       </div>
       <div class="font-semibold text-slate-800">${escapeHtml(m.title || '(untitled model)')}</div>
       ${m.flow ? `<div class="font-mono text-[11px] bg-slate-50 border border-slate-200 rounded px-1 py-0.5">${escapeHtml(m.flow)}</div>` : ''}
-      ${(m.links || []).length ? `<div class="space-y-0.5">${m.links.map(l => `<div>${counts[teamLinkKey(l)] === models.length ? '✓' : '◐'} ${escapeHtml(l.from)} <b style="color:${(LINK_TYPES[l.type] || LINK_TYPES.leads).color}">${(LINK_TYPES[l.type] || LINK_TYPES.leads).sym}</b> ${escapeHtml(l.to)}</div>`).join('')}</div>` : ''}
+      ${(m.links || []).length ? `<div class="space-y-0.5">${m.links.map(l => `<div>${counts[teamLinkKey(l)] === models.length ? '✓' : '◐'} ${escapeHtml(l.from)} <b style="color:${linkTypeOf(l.type).color}">${linkTypeOf(l.type).sym}</b> ${escapeHtml(l.to)}</div>`).join('')}</div>` : ''}
       ${m.narrative ? `<details><summary class="cursor-pointer text-slate-500">Narrative</summary><div class="whitespace-pre-wrap text-slate-700">${escapeHtml(m.narrative)}</div></details>` : ''}`;
     card.querySelector('.tm-adopt').onclick = async () => {
       const cur = ['loaTitleInput', 'loaFlowInput', 'loaNarrativeInput'].some(id => document.getElementById(id).value.trim());
@@ -676,11 +678,15 @@ function populateLoaInputs() {
 // The drawer's fields are saved together (one audit entry per section that changed): when the reviewer leaves the drawer,
 // closes it, switches tab or leaves the page (a pending commit, like every other text box), or clicks Save & Log now.
 const LOA_DRAWER_FIELD_IDS = () => ['loaAimInput', 'loaTitleInput', 'loaFlowInput', 'loaNarrativeInput', 'loaRelateOutcomeInput', ...LOA_EXTRA_FIELDS.map(f => f[1])];
-const commitLoaDrawer = async () => {
-  if (!loaDrawerDirty) return;
+// (tracked, so a backup or a project switch waits for it; a refused write stays pending and is tried again, as bindPendingCommit)
+const commitLoaDrawer = () => {
+  if (!loaDrawerDirty) return Promise.resolve();
   loaDrawerDirty = false;
   pendingSaveCleanups.delete(commitLoaDrawer);
-  await saveLoaDrawer({ quiet: true });
+  return trackSave(saveLoaDrawer({ quiet: true }).catch(err => {
+    loaDrawerDirty = true; pendingSaveCleanups.add(commitLoaDrawer);
+    throw err;
+  }));
 };
 commitLoaDrawer.isCommit = true;
 function markLoaDrawerDirty() { loaDrawerDirty = true; pendingSaveCleanups.add(commitLoaDrawer); }
@@ -695,7 +701,7 @@ loaDrawer.addEventListener('focusout', e => {
   const to = /** @type {Element | null} */ (e.relatedTarget);
   if (!document.hasFocus() || (to && (loaDrawer.contains(to) || to.closest('[role="dialog"]')))) return;
   if (!to && loaDrawerPointerDown) return;
-  commitLoaDrawer();
+  commitLoaDrawer().catch(e => console.error('Commit error:', e));
 });
 document.getElementById('saveLoaBtn').addEventListener('click', async () => {
   loaDrawerDirty = false; pendingSaveCleanups.delete(commitLoaDrawer);

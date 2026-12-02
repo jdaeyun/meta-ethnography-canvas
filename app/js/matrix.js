@@ -228,13 +228,32 @@ function refreshRowHistoryButtons(rowIds) {
 }
 // The built rows among these ids drawn again from the project, except one the reviewer is working in (its boxes keep what is
 // being typed and where the caret is). Returns false when a row cannot be drawn on its own (not in the table).
+// A row being typed in is left as it is (its field saves itself); a row whose button or menu was just used is drawn again,
+// with the focus put back on the same control. A row that leaves (or joins) the filter needs the whole table: false.
+/** @param {any} el */
+function isTextEntryControl(el) {
+  if (!el) return false;
+  if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
+  return el.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file'].includes(el.type);
+}
+/** @param {Element} el */
+function controlSelector(el) {
+  const attrs = [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  return attrs ? el.tagName.toLowerCase() + attrs : null;
+}
 function rebuildMatrixRows(ids) {
   if (divMatrix.classList.contains('hidden')) return true;
+  const visible = new Set(matrixVisibleClusters().map(c => c.id));
   for (const id of ids) {
     const tr = document.querySelector(`#matrixTable tr[data-cluster-id="${CSS.escape(id)}"]`);
-    if (!tr) { if (matrixVisibleClusters().some(c => c.id === id)) return false; continue; }
-    if (tr.contains(document.activeElement)) continue;
+    if (!tr) { if (visible.has(id)) return false; continue; }
+    if (!visible.has(id)) return false;
+    const active = document.activeElement;
+    const inRow = !!active && tr.contains(active);
+    if (inRow && isTextEntryControl(active)) continue;
+    const refocus = inRow && active ? controlSelector(active) : null;
     if (tr._rebuild) tr._rebuild();
+    if (refocus) { const again = tr.querySelector(refocus); if (again instanceof HTMLElement) again.focus({ preventScroll: true }); }
   }
   return true;
 }
@@ -1310,7 +1329,7 @@ function renderMatrixTable() {
             ${nuanceHtml}
             ${quotesHtml}
             <div class="matrix-card-detail mt-2 pt-1.5 border-t ${relMeta.dividerCls}">
-              <div class="sec-comment-view text-xs border border-slate-200 rounded px-1.5 py-1 bg-white cursor-text whitespace-pre-wrap break-words ${cellComment ? 'text-slate-700' : 'text-slate-400'}" title="${escapeHtml(cellComment || 'Click to write a note')}">${escapeHtml(cellComment || cellPlaceholder)}</div>
+              <div tabindex="0" role="button" data-keyclick="1" aria-label="Cell note (Enter to edit)" class="sec-comment-view text-xs border border-slate-200 rounded px-1.5 py-1 bg-white cursor-text whitespace-pre-wrap break-words ${cellComment ? 'text-slate-700' : 'text-slate-400'}" title="${escapeHtml(cellComment || 'Click to write a note')}">${escapeHtml(cellComment || cellPlaceholder)}</div>
               <textarea rows="3" class="sec-comment-input hidden w-full text-xs border border-indigo-400 rounded px-1.5 py-1 bg-white focus:outline-none focus:border-indigo-500 resize-y" placeholder="${cellPlaceholder}">${escapeHtml(cellComment)}</textarea>
             </div>
           `;
@@ -1784,6 +1803,7 @@ const ROW_PLAN_HELPERS = {
 };
 
 async function mergeRows(src, tgt, why) {
+  await flushAllPendingSaves(); // what was typed in either row is stored before the merge is worked out from it
   const plan = planMergeRows(state, src.id, tgt.id, ROW_PLAN_HELPERS);
   if (!plan) return null;
   const { srcTitle, tgtTitle, differing, rejudge } = plan;
@@ -1802,6 +1822,7 @@ async function mergeRows(src, tgt, why) {
 }
 
 async function splitRow(src, secIds, title, why) {
+  await flushAllPendingSaves(); // what was typed in the row is stored before the split is worked out from it
   const plan = planSplitRow(state, src.id, secIds, await createNewClusterRow(title, { silent: true, deferWrite: true }), ROW_PLAN_HELPERS);
   if (!plan) return null;
   const nw = plan.newRow;

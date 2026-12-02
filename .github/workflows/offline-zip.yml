@@ -18,6 +18,14 @@ jobs:
   offline-zip:
     runs-on: ubuntu-latest
     steps:
+      # The tag names a folder and a release: only a version tag is taken (no path, no option)
+      - name: Check the tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Not a version tag: '$TAG'"; exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
@@ -40,4 +48,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
-        run: gh release upload "$TAG" "$ZIP" --clobber
+        run: gh release upload --clobber -- "$TAG" "$ZIP"
