@@ -14,6 +14,7 @@ document.getElementById('toggleLoaDrawerBtn').addEventListener('click', () => {
   state.isLoaOpen = !state.isLoaOpen;
   loaDrawer.classList.toggle('hidden', !state.isLoaOpen);
   loaCaret.className = state.isLoaOpen ? 'ph ph-caret-up text-xs' : 'ph ph-caret-down text-xs';
+  document.getElementById('toggleLoaDrawerBtn').setAttribute('aria-expanded', String(state.isLoaOpen));
   if (state.isLoaOpen) renderLoaClusterChips();
 });
 

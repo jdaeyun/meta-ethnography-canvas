@@ -91,7 +91,7 @@ document.getElementById('jsonFileInput').addEventListener('change', async (e) =>
     // Validate the backup BEFORE touching the current workspace (clean restore and merge alike)
     if (!Array.isArray(data.docs) || !Array.isArray(data.annotations) ||
         (data.clusters && !Array.isArray(data.clusters)) || (data.logs && !Array.isArray(data.logs)) ||
-        (data.loa && typeof data.loa !== 'object')) {
+        (data.loa && (typeof data.loa !== 'object' || Array.isArray(data.loa)))) {
       throw new Error('Backup file structure is invalid (docs / annotations / clusters / logs must be arrays). Nothing was changed.');
     }
     // A save still waiting (text typed a moment ago) is written now, into the project it belongs to: never later, into the
@@ -155,7 +155,8 @@ document.getElementById('jsonFileInput').addEventListener('change', async (e) =>
       state.annotations = data.annotations.map(normalizeAnnotation);
       state.clusters = sortRows((data.clusters || []).filter(Boolean).map(normalizeCluster));
       // The research aim, model and the other project fields (a file without them: an empty model, stored as such)
-      if (data.loa) state.loa = { projectCode: incomingProjCode || '', aim: '', ...state.loa, ...data.loa, id: 'loa_main' };
+      // (the project code read from the file, top level or model, wins over an empty one in the model)
+      if (data.loa) state.loa = { aim: '', ...state.loa, ...data.loa, projectCode: incomingProjCode || '', id: 'loa_main' };
       /** @type {DbOp[]} */
       const puts = [...state.docs.map(d => ({ store: 'docs', put: d })), ...state.annotations.map(x => ({ store: 'annotations', put: x })),
         ...state.clusters.map(c => ({ store: 'clusters', put: c })), { store: 'meta', put: state.loa }];

@@ -647,10 +647,12 @@ const COMPARE_ACTIONS = {
     const item = peerItemIn(cmp && cmp.peerOnlyAnnos, peerAnno);
     if (!item) return; // already handled (a second click)
     const p = item.peerAnno;
-    cmp.peerOnlyAnnos.splice(cmp.peerOnlyAnnos.indexOf(item), 1);
-    (cmp.setAsideAnnos = cmp.setAsideAnnos || []).push(item);
     await runOperation(opPeerSetAside(state, { add: { peerId: p.id, reviewer: cmp.peerReviewer, textKey: peerSetAsideKey(p), at: Date.now(), by: state.reviewerId || '' },
       action: `Set Aside Peer-Only Construct from @${cmp.peerReviewer}`, detail: `${peerItemStudyName(item, true)} (p.${p.page}): "${String(p.text || '').slice(0, 70)}..."` }));
+    // (moved between the lists once stored: a refused write leaves it where it was)
+    const at = cmp.peerOnlyAnnos.indexOf(item);
+    if (at >= 0) cmp.peerOnlyAnnos.splice(at, 1);
+    (cmp.setAsideAnnos = cmp.setAsideAnnos || []).push(item);
     renderComparisonDashboard();
   },
   reconsider: async ({ cmp, peerAnno }) => {

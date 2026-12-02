@@ -236,10 +236,15 @@ function isTextEntryControl(el) {
   if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
   return el.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file'].includes(el.type);
 }
+// (a control of a card or an empty cell is found inside that card or cell: the row has one per study)
 /** @param {Element} el */
 function controlSelector(el) {
   const attrs = [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
-  return attrs ? el.tagName.toLowerCase() + attrs : null;
+  if (!attrs) return null;
+  const card = el.closest('.matrix-cell-card[data-sec-card]'), cell = el.closest('.empty-cell[data-doc-id]');
+  const within = card ? `.matrix-cell-card[data-sec-card="${CSS.escape(card.getAttribute('data-sec-card'))}"] `
+    : cell ? `.empty-cell[data-doc-id="${CSS.escape(cell.getAttribute('data-doc-id'))}"] ` : '';
+  return within + el.tagName.toLowerCase() + attrs;
 }
 function rebuildMatrixRows(ids) {
   if (divMatrix.classList.contains('hidden')) return true;
@@ -758,7 +763,7 @@ function buildEmptyCell(cluster, doc) {
       ${Object.entries(EMPTY_CELL_STATUS).map(([k, v]) => `<option value="${k}" ${info && info.status === k ? 'selected' : ''}>${v.symbol} ${escapeHtml(v.label)}</option>`).join('')}
     </select>
     ${info ? `<div class="matrix-card-detail w-full">
-      <div class="empty-note-view text-xs border border-slate-200 rounded px-1.5 py-1 bg-white cursor-text whitespace-pre-wrap break-words text-left ${info.note ? 'text-slate-700' : 'text-slate-400'}" title="${escapeHtml(info.note || 'Click to write a note')}">${escapeHtml(info.note || notePlaceholder)}</div>
+      <div tabindex="0" role="button" data-keyclick="1" aria-label="Note on this empty cell (Enter to edit)" class="empty-note-view text-xs border border-slate-200 rounded px-1.5 py-1 bg-white cursor-text whitespace-pre-wrap break-words text-left ${info.note ? 'text-slate-700' : 'text-slate-400'}" title="${escapeHtml(info.note || 'Click to write a note')}">${escapeHtml(info.note || notePlaceholder)}</div>
       <textarea rows="3" class="empty-note hidden w-full text-xs border border-indigo-400 rounded px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:border-indigo-500 resize-y" placeholder="${notePlaceholder}">${escapeHtml(info.note || '')}</textarea>
     </div>` : ''}`;
   wrap.dataset.docId = doc.id; // (the table's actions read the study from here: MATRIX_ACTIONS)
@@ -770,6 +775,7 @@ function buildEmptyCell(cluster, doc) {
     view.addEventListener('click', () => { view.classList.add('hidden'); note.classList.remove('hidden'); note.focus(); });
     note.addEventListener('mousedown', e => e.stopPropagation());
     note.addEventListener('blur', () => {
+      if (!document.hasFocus()) return; // only the window lost focus: the box stays open (its text is committed on the next real leave)
       const v = note.value.trim();
       view.textContent = v || notePlaceholder;
       view.title = v || 'Click to write a note';

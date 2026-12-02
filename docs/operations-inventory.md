@@ -32,17 +32,17 @@ section "Operations inventory".
 
 | Line | In | Trigger | Writes | Audit entries (kind · category · action; "alone" = written on its own) | Undo | Calls | Flags |
 |---|---|---|---|---|---|---|---|
-| 268 | `(top level)` | `document on 'click'` | commitOps |  |  | resetLoaMapLayout | `no-log` |
-| 362 | `pushMapLayoutUndo` |  |  |  | change |  |  |
-| 367 | `saveMapPositions` |  | dbPut(meta) |  | change (via pushMapLayoutUndo) | pushMapLayoutUndo | `no-log` |
-| 443 | `resetLoaMapLayout` |  | commitOps |  | change (via pushMapLayoutUndo) | pushMapLayoutUndo |  |
-| 462 | `LOA_ACTIONS['relation-add']` |  | runOperation(opAddMapRelation) |  |  |  |  |
-| 470 | `LOA_ACTIONS['relation-remove']` |  | runOperation(opRemoveMapRelation) |  |  |  |  |
-| 478 | `LOA_ACTIONS['aspect-use']` |  | runOperation(opAspectUse) |  |  |  |  |
-| 481 | `LOA_ACTIONS['team-model-remove']` |  | runOperation(opRemoveTeamModel) |  |  |  |  |
-| 534 | `addTeamModel` |  | runOperation(opAddTeamModel) |  |  |  |  |
-| 655 | `(top level)` | `bindPendingCommit(el)` | runOperation(opWriteupField) |  |  |  |  |
-| 711 | `saveLoaDrawer` |  | runOperation(opSaveDrawer) |  |  |  |  |
+| 269 | `(top level)` | `document on 'click'` | commitOps |  |  | resetLoaMapLayout | `no-log` |
+| 363 | `pushMapLayoutUndo` |  |  |  | change |  |  |
+| 368 | `saveMapPositions` |  | dbPut(meta) |  | change (via pushMapLayoutUndo) | pushMapLayoutUndo | `no-log` |
+| 444 | `resetLoaMapLayout` |  | commitOps |  | change (via pushMapLayoutUndo) | pushMapLayoutUndo |  |
+| 463 | `LOA_ACTIONS['relation-add']` |  | runOperation(opAddMapRelation) |  |  |  |  |
+| 471 | `LOA_ACTIONS['relation-remove']` |  | runOperation(opRemoveMapRelation) |  |  |  |  |
+| 479 | `LOA_ACTIONS['aspect-use']` |  | runOperation(opAspectUse) |  |  |  |  |
+| 482 | `LOA_ACTIONS['team-model-remove']` |  | runOperation(opRemoveTeamModel) |  |  |  |  |
+| 535 | `addTeamModel` |  | runOperation(opAddTeamModel) |  |  |  |  |
+| 656 | `(top level)` | `bindPendingCommit(el)` | runOperation(opWriteupField) |  |  |  |  |
+| 712 | `saveLoaDrawer` |  | runOperation(opSaveDrawer) |  |  |  |  |
 
 ## app/js/studies-pdf.js (13)
 
@@ -56,11 +56,11 @@ section "Operations inventory".
 | 247 | `checkBaselineChange` |  | commitOps, runOperation(…) |  |  |  |  |
 | 255 | `moveStudyOrder` |  |  | `study_order` · study_order · Changed the #1 Study (…)<br>`study_order` · study_order · Reordered Study Sequence for Translation |  | persistDocOrder |  |
 | 357 | `removeStudyWithReason` |  | runOperation(…) |  | delete_study | persistDocOrder |  |
-| 721 | `saveCurrentMeta` |  | runOperation(opStudyInfo) |  |  |  |  |
-| 783 | `saveAnswer` |  | runOperation(opAppraisalAnswer) |  |  |  |  |
-| 1245 | `addAnno` |  | commitOps |  |  |  | `no-log` |
-| 1722 | `sortStudiesByMode` |  |  | `study_order` · study_order · mode === 'year' ? 'Sorted Studies Chronologically (by Publicati… |  | persistDocOrder, setOrderStrategy |  |
-| 1833 | `(top level)` | `document.getElementById('richTieApplyBtn') on 'click'` | saveChange | `study_order` · study_order · Kept the order of studies tied on Conceptual Richness, with a r…<br>`study_order` · study_order · Ordered studies tied on Conceptual Richness by reviewer judgeme… |  | persistDocOrder |  |
+| 737 | `saveCurrentMeta` |  | runOperation(opStudyInfo) |  |  |  |  |
+| 804 | `saveAnswer` |  | runOperation(opAppraisalAnswer) |  |  |  |  |
+| 1266 | `addAnno` |  | commitOps |  |  |  | `no-log` |
+| 1743 | `sortStudiesByMode` |  |  | `study_order` · study_order · mode === 'year' ? 'Sorted Studies Chronologically (by Publicati… |  | persistDocOrder, setOrderStrategy |  |
+| 1854 | `(top level)` | `document.getElementById('richTieApplyBtn') on 'click'` | saveChange | `study_order` · study_order · Kept the order of studies tied on Conceptual Richness, with a r…<br>`study_order` · study_order · Ordered studies tied on Conceptual Richness by reviewer judgeme… |  | persistDocOrder |  |
 
 ## app/js/extraction.js (17)
 
@@ -92,28 +92,28 @@ section "Operations inventory".
 | 99 | `assignSecondOrderToCluster` |  | runOperation(opPlace) |  |  |  |  |
 | 107 | `deleteClusterRow` |  | saveChange | `row_delete` · third_order · Deleted 3rd Order Row [rows] | change |  |  |
 | 142 | `removeSecondOrderFromCluster` |  | runOperation(opUnplace) |  |  |  |  |
-| 280 | `seedIndexPaperRows` |  | commitOps, saveChange | `auto_place` · matrix_mapping · Auto-placed … 2nd Order construct(s) of the #1 study (…; …) as … [rows] |  | createNewClusterRow |  |
-| 362 | `setSeedChoice` |  | saveChange | `seed_choice` · translation_process · choice === 'seed' ? 'Rows start from study #1: its 2nd Order co… |  |  |  |
-| 648 | `renderSecondOrderPool` | `bindPendingCommit(ntInput)` | runOperation(opNotTranslated) |  |  |  |  |
-| 780 | `buildEmptyCell` | `bindPendingCommit(note)` | runOperation(opEmptyCellNote) |  |  |  |  |
-| 1171 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).save` | dbPut(clusters) |  |  |  |  |
-| 1172 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).log` |  | `row_title` · third_order · LOG_ACTION.rowTitle [rows] |  |  |  |
-| 1197 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-trans')).log` |  | `step_a` · translation_process · Updated Step A Translation Summary for "…" [rows] |  |  |  |
-| 1209 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-note')).log` |  | `step_b` · third_order · Updated Step B 3rd Order Definition & Interpretation for "…" [rows] |  |  |  |
-| 1221 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-reflex')).log` |  | `row_reflexive` · reflexive_memo · Reflexive note on "…" [rows] |  |  |  |
-| 1379 | `buildRowBody` | `bindTextField(card.querySelector('.sec-label-input')).log` |  | `construct_label` · matrix_mapping · Updated 2nd Order Summary Label (…) [rows] |  |  |  |
-| 1408 | `buildRowBody` | `bindTextField(cmtInput).log` |  | `cell_note` · third_order · Updated note on how a concept fits "…" (…, p.…) [rows] |  |  |  |
-| 1539 | `MATRIX_ACTIONS['row-team']` |  | runOperation(opRowTeamStatus) |  |  |  |  |
-| 1545 | `MATRIX_ACTIONS['row-seed-confirm']` |  | runOperation(opConfirmSeed) |  |  |  |  |
-| 1546 | `MATRIX_ACTIONS['row-base']` |  | runOperation(opSetRowBase) |  |  |  |  |
-| 1550 | `MATRIX_ACTIONS['row-rebase']` |  | runOperation(opSetRowBase) |  |  |  |  |
-| 1551 | `MATRIX_ACTIONS['row-reread']` |  | runOperation(opRereadRow) |  |  |  |  |
-| 1563 | `MATRIX_ACTIONS['row-cerqual']` |  | runOperation(opRowCerqual) |  |  |  |  |
-| 1571 | `MATRIX_ACTIONS['cell-judge']` |  | runOperation(opJudge) |  |  |  |  |
-| 1586 | `MATRIX_ACTIONS['empty-status']` |  | runOperation(opEmptyCellStatus) |  |  |  |  |
-| 1618 | `moveClusterOrder` |  | runOperation(opMoveRow) |  |  |  |  |
-| 1805 | `mergeRows` |  | saveChange | `row_merge` · third_order · Merged row "…" into "…" [rows] | row_merge |  |  |
-| 1824 | `splitRow` |  | saveChange | `row_split` · third_order · Split … construct(s) off "…" into a new row "…" [rows] | row_split | createNewClusterRow |  |
+| 285 | `seedIndexPaperRows` |  | commitOps, saveChange | `auto_place` · matrix_mapping · Auto-placed … 2nd Order construct(s) of the #1 study (…; …) as … [rows] |  | createNewClusterRow |  |
+| 367 | `setSeedChoice` |  | saveChange | `seed_choice` · translation_process · choice === 'seed' ? 'Rows start from study #1: its 2nd Order co… |  |  |  |
+| 653 | `renderSecondOrderPool` | `bindPendingCommit(ntInput)` | runOperation(opNotTranslated) |  |  |  |  |
+| 786 | `buildEmptyCell` | `bindPendingCommit(note)` | runOperation(opEmptyCellNote) |  |  |  |  |
+| 1177 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).save` | dbPut(clusters) |  |  |  |  |
+| 1178 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-title')).log` |  | `row_title` · third_order · LOG_ACTION.rowTitle [rows] |  |  |  |
+| 1203 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-trans')).log` |  | `step_a` · translation_process · Updated Step A Translation Summary for "…" [rows] |  |  |  |
+| 1215 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-note')).log` |  | `step_b` · third_order · Updated Step B 3rd Order Definition & Interpretation for "…" [rows] |  |  |  |
+| 1227 | `buildRowBody` | `bindTextField(tdMeta.querySelector('.cluster-reflex')).log` |  | `row_reflexive` · reflexive_memo · Reflexive note on "…" [rows] |  |  |  |
+| 1385 | `buildRowBody` | `bindTextField(card.querySelector('.sec-label-input')).log` |  | `construct_label` · matrix_mapping · Updated 2nd Order Summary Label (…) [rows] |  |  |  |
+| 1414 | `buildRowBody` | `bindTextField(cmtInput).log` |  | `cell_note` · third_order · Updated note on how a concept fits "…" (…, p.…) [rows] |  |  |  |
+| 1545 | `MATRIX_ACTIONS['row-team']` |  | runOperation(opRowTeamStatus) |  |  |  |  |
+| 1551 | `MATRIX_ACTIONS['row-seed-confirm']` |  | runOperation(opConfirmSeed) |  |  |  |  |
+| 1552 | `MATRIX_ACTIONS['row-base']` |  | runOperation(opSetRowBase) |  |  |  |  |
+| 1556 | `MATRIX_ACTIONS['row-rebase']` |  | runOperation(opSetRowBase) |  |  |  |  |
+| 1557 | `MATRIX_ACTIONS['row-reread']` |  | runOperation(opRereadRow) |  |  |  |  |
+| 1569 | `MATRIX_ACTIONS['row-cerqual']` |  | runOperation(opRowCerqual) |  |  |  |  |
+| 1577 | `MATRIX_ACTIONS['cell-judge']` |  | runOperation(opJudge) |  |  |  |  |
+| 1592 | `MATRIX_ACTIONS['empty-status']` |  | runOperation(opEmptyCellStatus) |  |  |  |  |
+| 1624 | `moveClusterOrder` |  | runOperation(opMoveRow) |  |  |  |  |
+| 1811 | `mergeRows` |  | saveChange | `row_merge` · third_order · Merged row "…" into "…" [rows] | row_merge |  |  |
+| 1830 | `splitRow` |  | saveChange | `row_split` · third_order · Split … construct(s) off "…" into a new row "…" [rows] | row_split | createNewClusterRow |  |
 
 ## app/js/audit-view.js (3)
 
@@ -129,22 +129,22 @@ section "Operations inventory".
 |---|---|---|---|---|---|---|---|
 | 599 | `COMPARE_ACTIONS['order-memo']` |  |  | `order_difference` · concordance · Noted a different translation order from @… (alone) |  |  |  |
 | 646 | `COMPARE_ACTIONS['set-aside']` |  | runOperation(opPeerSetAside) |  |  |  |  |
-| 656 | `COMPARE_ACTIONS[reconsider]` |  | runOperation(opPeerSetAside) |  |  |  |  |
-| 679 | `COMPARE_ACTIONS['mark-agreed']` |  | runOperation(opProvisionalAgreement) |  |  | mergePeerAuditLogs |  |
-| 704 | `COMPARE_ACTIONS['import-relations']` |  | runOperation(…) |  |  | mergePeerAuditLogs |  |
-| 723 | `COMPARE_ACTIONS['row-same']` |  | runOperation(opConfirmPeerRow) |  |  |  |  |
-| 732 | `COMPARE_ACTIONS['import-row']` |  | runOperation(opImportPeerRow) |  |  | mergePeerAuditLogs |  |
-| 772 | `mergePeerAuditLogs` |  | runOperation(…) |  |  |  |  |
-| 793 | `reattachWaitingByTitle` |  | runOperation(…) |  |  |  |  |
-| 814 | `reattachWaitingForRow` |  | saveChange | `peer_placement` · concordance · Placed … construct(s) imported from another reviewer in "…" [rows] |  |  |  |
-| 859 | `importPeerConstructNow` |  | commitOps, runOperation(…) |  |  | mergePeerAuditLogs, checkBaselineChange |  |
+| 658 | `COMPARE_ACTIONS[reconsider]` |  | runOperation(opPeerSetAside) |  |  |  |  |
+| 681 | `COMPARE_ACTIONS['mark-agreed']` |  | runOperation(opProvisionalAgreement) |  |  | mergePeerAuditLogs |  |
+| 706 | `COMPARE_ACTIONS['import-relations']` |  | runOperation(…) |  |  | mergePeerAuditLogs |  |
+| 725 | `COMPARE_ACTIONS['row-same']` |  | runOperation(opConfirmPeerRow) |  |  |  |  |
+| 734 | `COMPARE_ACTIONS['import-row']` |  | runOperation(opImportPeerRow) |  |  | mergePeerAuditLogs |  |
+| 774 | `mergePeerAuditLogs` |  | runOperation(…) |  |  |  |  |
+| 795 | `reattachWaitingByTitle` |  | runOperation(…) |  |  |  |  |
+| 816 | `reattachWaitingForRow` |  | saveChange | `peer_placement` · concordance · Placed … construct(s) imported from another reviewer in "…" [rows] |  |  |  |
+| 861 | `importPeerConstructNow` |  | commitOps, runOperation(…) |  |  | mergePeerAuditLogs, checkBaselineChange |  |
 
 ## app/js/backup.js (2)
 
 | Line | In | Trigger | Writes | Audit entries (kind · category · action; "alone" = written on its own) | Undo | Calls | Flags |
 |---|---|---|---|---|---|---|---|
 | 55 | `(top level)` | `document.getElementById('jsonFileInput') on 'change'` | dbClear(docs), dbClear(annotations), dbClear(clusters), dbClear(logs), dbClear(meta), dbPut(pdf_binaries), saveChange×2, dbDelete(pdf_binaries)×2, dbClear(st), dbPut(st) | `restore` · project_data · Restored the project from a JSON backup (clean restore)<br>`restore` · project_data · Merged a JSON backup into the project |  | checkBaselineChange, ensureDocFingerprints |  |
-| 352 | `resetProject` |  | dbClear(docs), dbClear(pdf_binaries), dbClear(annotations), dbClear(clusters), dbClear(logs), dbClear(meta) |  |  |  |  |
+| 353 | `resetProject` |  | dbClear(docs), dbClear(pdf_binaries), dbClear(annotations), dbClear(clusters), dbClear(logs), dbClear(meta) |  |  |  |  |
 
 ## app/js/demo.js (2)
 
@@ -159,56 +159,56 @@ Pure: `(project, args, names) → { ops, entries }` or null. Run by `runOperatio
 
 | Line | Operation | Entry kinds | Run from |
 |---|---|---|---|
-| 821 | `opRowTeamStatus` | `row_team` | matrix.js:1539 |
-| 834 | `opConfirmSeed` | `seed_confirm` | matrix.js:1545 |
-| 846 | `opSetRowBase` | `row_base` | matrix.js:1546, matrix.js:1550 |
-| 871 | `opRereadRow` | `row_reread` | matrix.js:1551 |
-| 888 | `opRowCerqual` | `row_cerqual` | matrix.js:1563 |
-| 911 | `opEmptyCellStatus` | `empty_cell` | matrix.js:1586 |
-| 931 | `opEmptyCellNote` | `empty_cell` | matrix.js:780 |
-| 945 | `opJudge` | `judgement` | matrix.js:1571 |
-| 964 | `opPlace` | `empty_cell`, `place` | matrix.js:99 |
-| 984 | `opUnplace` | `unplace` | matrix.js:142 |
-| 998 | `opNotTranslated` | `not_translated` | matrix.js:648 |
-| 1012 | `opMoveRow` | `row_reorder` | matrix.js:1618 |
-| 1041 | `opLinkQuote` | `quote_link` | extraction.js:340 |
-| 1052 | `opUnlinkQuote` | `quote_unlink` | extraction.js:372 |
-| 1065 | `opLabelSource` | `label_source` | extraction.js:374 |
-| 1077 | `opExtractedText` | `extract_edit` | extraction.js:341 |
-| 1091 | `opConstructTeamStatus` | `construct_team` | extraction.js:343 |
-| 1104 | `opAddConceptLink` | `within_study_link` | extraction.js:385 |
-| 1115 | `opRemoveConceptLink` | `within_study_unlink` | extraction.js:398 |
-| 1127 | `opDeleteConstruct` | `construct_delete` | extraction.js:433 |
-| 1148 | `opDeleteQuote` | `quote_delete` | extraction.js:360 |
-| 1162 | `opAddPassage` | `passage_add` | extraction.js:451 |
-| 1174 | `opRemovePassage` | `passage_remove` | extraction.js:505 |
-| 1223 | `opAbsorbPassage` | `passage_absorb` | extraction.js:474 |
-| 1266 | `opSplitPassage` | `passage_split` | extraction.js:497 |
-| 1307 | `opWrapQuote` | `wrap` | extraction.js:513 |
-| 1345 | `opAddMapRelation` | `map_relation` | loa.js:462 |
-| 1357 | `opRemoveMapRelation` | `map_relation` | loa.js:470 |
-| 1368 | `opAspectUse` | `aspect_use` | loa.js:478 |
-| 1399 | `opAddTeamModel` | `team_model` | loa.js:534 |
-| 1410 | `opRemoveTeamModel` | `team_model` | loa.js:481 |
-| 1421 | `opWriteupField` |  | loa.js:655 |
-| 1433 | `opSaveDrawer` | `aim`, `line_of_argument`, `relate_outcome` | loa.js:711 |
-| 1464 | `opOrderStrategy` | `order_strategy` | studies-pdf.js:172 |
-| 1477 | `opStudyOrder` |  |  |
-| 1486 | `opBaselineCheck` | `baseline_rows` |  |
-| 1520 | `opRemoveStudy` | `study_remove` |  |
-| 1539 | `opStudyInfo` | `subgroup`, `appraisal`, `study_overview`, `companion` | studies-pdf.js:721 |
-| 1564 | `opAppraisalAnswer` | `appraisal_answer` | studies-pdf.js:783 |
-| 1608 | `opProvisionalAgreement` | `provisional_agreement` | compare.js:679 |
-| 1622 | `opPeerSetAside` | `peer_set_aside` | compare.js:646, compare.js:656 |
-| 1629 | `opImportPeerRelations` | `peer_relations` |  |
-| 1649 | `opImportPeerRow` | `peer_row_import` | compare.js:732 |
-| 1666 | `opMergePeerLogs` | `peer_logs` |  |
-| 1682 | `opPeerPlacement` | `peer_placement` |  |
-| 1729 | `opImportPeerConstruct` | `peer_import` |  |
-| 1841 | `opConfirmPeerRow` | `peer_row_match` | compare.js:723 |
-| 1857 | `opTrailReason` |  | audit-view.js:247 |
-| 1867 | `opDeleteTrailEntry` | `trail_delete` | audit-view.js:261 |
-| 1879 | `opItemReviewer` | `reviewer_change` | app.js:9 |
-| 1893 | `opReattributeAll` | `reviewer_bulk` | app.js:182 |
-| 1909 | `opProjectSetup` | `project_setup` | app.js:89 |
+| 833 | `opRowTeamStatus` | `row_team` | matrix.js:1545 |
+| 846 | `opConfirmSeed` | `seed_confirm` | matrix.js:1551 |
+| 858 | `opSetRowBase` | `row_base` | matrix.js:1552, matrix.js:1556 |
+| 883 | `opRereadRow` | `row_reread` | matrix.js:1557 |
+| 900 | `opRowCerqual` | `row_cerqual` | matrix.js:1569 |
+| 923 | `opEmptyCellStatus` | `empty_cell` | matrix.js:1592 |
+| 943 | `opEmptyCellNote` | `empty_cell` | matrix.js:786 |
+| 957 | `opJudge` | `judgement` | matrix.js:1577 |
+| 976 | `opPlace` | `empty_cell`, `place` | matrix.js:99 |
+| 996 | `opUnplace` | `unplace` | matrix.js:142 |
+| 1010 | `opNotTranslated` | `not_translated` | matrix.js:653 |
+| 1024 | `opMoveRow` | `row_reorder` | matrix.js:1624 |
+| 1053 | `opLinkQuote` | `quote_link` | extraction.js:340 |
+| 1064 | `opUnlinkQuote` | `quote_unlink` | extraction.js:372 |
+| 1077 | `opLabelSource` | `label_source` | extraction.js:374 |
+| 1089 | `opExtractedText` | `extract_edit` | extraction.js:341 |
+| 1103 | `opConstructTeamStatus` | `construct_team` | extraction.js:343 |
+| 1116 | `opAddConceptLink` | `within_study_link` | extraction.js:385 |
+| 1127 | `opRemoveConceptLink` | `within_study_unlink` | extraction.js:398 |
+| 1139 | `opDeleteConstruct` | `construct_delete` | extraction.js:433 |
+| 1160 | `opDeleteQuote` | `quote_delete` | extraction.js:360 |
+| 1174 | `opAddPassage` | `passage_add` | extraction.js:451 |
+| 1186 | `opRemovePassage` | `passage_remove` | extraction.js:505 |
+| 1235 | `opAbsorbPassage` | `passage_absorb` | extraction.js:474 |
+| 1278 | `opSplitPassage` | `passage_split` | extraction.js:497 |
+| 1319 | `opWrapQuote` | `wrap` | extraction.js:513 |
+| 1357 | `opAddMapRelation` | `map_relation` | loa.js:463 |
+| 1369 | `opRemoveMapRelation` | `map_relation` | loa.js:471 |
+| 1380 | `opAspectUse` | `aspect_use` | loa.js:479 |
+| 1411 | `opAddTeamModel` | `team_model` | loa.js:535 |
+| 1422 | `opRemoveTeamModel` | `team_model` | loa.js:482 |
+| 1433 | `opWriteupField` |  | loa.js:656 |
+| 1445 | `opSaveDrawer` | `aim`, `line_of_argument`, `relate_outcome` | loa.js:712 |
+| 1476 | `opOrderStrategy` | `order_strategy` | studies-pdf.js:172 |
+| 1489 | `opStudyOrder` |  |  |
+| 1498 | `opBaselineCheck` | `baseline_rows` |  |
+| 1532 | `opRemoveStudy` | `study_remove` |  |
+| 1551 | `opStudyInfo` | `subgroup`, `appraisal`, `study_overview`, `companion` | studies-pdf.js:737 |
+| 1576 | `opAppraisalAnswer` | `appraisal_answer` | studies-pdf.js:804 |
+| 1620 | `opProvisionalAgreement` | `provisional_agreement` | compare.js:681 |
+| 1634 | `opPeerSetAside` | `peer_set_aside` | compare.js:646, compare.js:658 |
+| 1641 | `opImportPeerRelations` | `peer_relations` |  |
+| 1661 | `opImportPeerRow` | `peer_row_import` | compare.js:734 |
+| 1678 | `opMergePeerLogs` | `peer_logs` |  |
+| 1694 | `opPeerPlacement` | `peer_placement` |  |
+| 1741 | `opImportPeerConstruct` | `peer_import` |  |
+| 1853 | `opConfirmPeerRow` | `peer_row_match` | compare.js:725 |
+| 1869 | `opTrailReason` |  | audit-view.js:247 |
+| 1879 | `opDeleteTrailEntry` | `trail_delete` | audit-view.js:261 |
+| 1891 | `opItemReviewer` | `reviewer_change` | app.js:9 |
+| 1905 | `opReattributeAll` | `reviewer_bulk` | app.js:182 |
+| 1921 | `opProjectSetup` | `project_setup` | app.js:89 |
 

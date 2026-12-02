@@ -112,7 +112,8 @@ function rtHtml(cell, { gap = 4 } = {}) {
   if (cell === null) return '';
   const lines = rtLines(cell);
   if (!lines.length) return '-';
-  return lines.map((line, n) => `<div${n ? ` style="margin-top:${gap}px;"` : ''}>${line.map(rtPiece).map(p => {
+  // (pre-wrap: a line break typed inside a text shows as one, as in the Word file)
+  return lines.map((line, n) => `<div style="white-space:pre-wrap;${n ? ` margin-top:${gap}px;` : ''}">${line.map(rtPiece).map(p => {
     let h = escapeHtml(p.t);
     if (p.b) h = `<b>${h}</b>`;
     if (p.i) h = `<i>${h}</i>`;
@@ -1148,7 +1149,7 @@ async function downloadWordDoc() {
     constructor(o) { super(typeof o === 'string' ? xmlSafeText(o) : { ...o, text: xmlSafeText(o.text) }); }
   }
   // A text with line breaks as runs joined by breaks (Word reads "\n" inside a run as a space)
-  const brRuns = (text, opts) => String(text ?? '').split('\n').map((t, i) => new TextRun({ ...opts, text: t, ...(i ? { break: 1 } : {}) }));
+  const brRuns = (text, opts) => String(text ?? '').split(/\r\n|\r|\n/).map((t, i) => new TextRun({ ...opts, text: t, ...(i ? { break: 1 } : {}) }));
 
   const borderTopBottomThick = { style: BorderStyle.SINGLE, size: 12, color: "0F172A" };
   const borderHeaderBottom = { style: BorderStyle.SINGLE, size: 8, color: "0F172A" };
@@ -1311,7 +1312,7 @@ async function downloadWordDoc() {
       new Paragraph({
         children: [
           new TextRun({ text: "Phase 1 Research Aim / Review Question: ", bold: true, font: "Times New Roman", size: 22 }),
-          new TextRun({ text: state.loa.aim, italics: true, font: "Times New Roman", size: 22 })
+          ...brRuns(state.loa.aim, { italics: true, font: "Times New Roman", size: 22 })
         ],
         spacing: { after: 200 }
       })
@@ -1379,7 +1380,7 @@ async function downloadWordDoc() {
           ], spec.widths),
           ...spec.key.map(k => new Paragraph({ children: [new TextRun({ text: k, font: "Times New Roman", size: 18 })], spacing: { before: 40 } })),
           ...(spec.summaries.length ? [new Paragraph({ children: [new TextRun({ text: 'Appraisal summary', bold: true, font: "Times New Roman", size: 20 })], spacing: { before: 160 } }),
-            ...spec.summaries.map(t => new Paragraph({ children: [new TextRun({ text: t, font: "Times New Roman", size: 18 })], spacing: { before: 40 } }))] : [])
+            ...spec.summaries.map(t => new Paragraph({ children: brRuns(t, { font: "Times New Roman", size: 18 }), spacing: { before: 40 } }))] : [])
         ]),
 
         new Paragraph({ children: [new PageBreak()] }),

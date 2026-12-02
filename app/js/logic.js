@@ -139,7 +139,8 @@ function sanitizeProjectData(data) {
   const keyList = v => (Array.isArray(v) ? v.map(asKey) : v);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   // The name of something every object has ("toString", "constructor"…) is not an id: `id in map` would hold for it anywhere
-  const protoName = id => typeof id === 'string' && (id === '__proto__' || Object.prototype.hasOwnProperty.call(Object.prototype, id));
+  // ('prototype' too: the keys stripped above, so a map keyed by such an id would lose its entry)
+  const protoName = id => typeof id === 'string' && (id === '__proto__' || id === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, id));
   let dropped = 0;
   ['docs', 'annotations', 'clusters', 'logs'].forEach(k => {
     if (!Array.isArray(data[k])) return;
@@ -148,7 +149,7 @@ function sanitizeProjectData(data) {
     // a record whose id came already is left out (the first one stays), as two records cannot share one key
     const ok = data[k].filter(r => {
       if (!isObj(r) || !(typeof r.id === 'string' ? r.id.trim().length > 0 : Number.isFinite(r.id))) return false;
-      if (k !== 'logs') r.id = asKey(r.id);
+      r.id = asKey(r.id); // (an entry's id is looked up as text in the Audit Trail too)
       if (protoName(r.id) || seen.has(r.id)) return false;
       seen.add(r.id);
       return true;
@@ -163,10 +164,21 @@ function sanitizeProjectData(data) {
   list('annotations').forEach(a => {
     ['docId', 'clusterIds', 'parentIds'].forEach(k => { if (k in a) a[k] = k === 'docId' ? asKey(a[k]) : keyList(a[k]); });
     if ('passages' in a) a.passages = records(a.passages);
+    // A construct absorbed as a passage keeps a copy of itself, with its own ids
+    (Array.isArray(a.passages) ? a.passages : []).forEach(p => {
+      const snap = isObj(p.absorbed) && isObj(p.absorbed.snapshot) ? p.absorbed.snapshot : null;
+      if (!snap) return;
+      ['id', 'docId'].forEach(k => { if (k in snap) snap[k] = asKey(snap[k]); });
+      if ('clusterIds' in snap) snap.clusterIds = keyList(snap.clusterIds);
+    });
     ['clusterRelations', 'clusterComments', 'aspectUsedInLoa'].forEach(k => mapOf(a, k));
   });
-  list('clusters').forEach(c => { mapOf(c, 'cellStatus'); });
-  list('docs').forEach(d => { if ('conceptLinks' in d) d.conceptLinks = records(d.conceptLinks); });
+  list('clusters').forEach(c => {
+    mapOf(c, 'cellStatus');
+    if ('historyFrom' in c) c.historyFrom = keyList(c.historyFrom);
+    if (isObj(c.baselineChange)) ['fromDocId', 'toDocId'].forEach(k => { if (k in c.baselineChange) c.baselineChange[k] = asKey(c.baselineChange[k]); });
+  });
+  list('docs').forEach(d => { if ('conceptLinks' in d) d.conceptLinks = records(d.conceptLinks); mapOf(d, 'appraisalItems'); mapOf(d, 'appraisalSummary'); });
   if (isObj(data.loa)) ['links', 'teamModels', 'peerSetAside'].forEach(k => { if (k in data.loa) data.loa[k] = records(data.loa[k]); });
   list('clusters').forEach(c => { if ('baseDocId' in c) c.baseDocId = asKey(c.baseDocId); if ('seededFromId' in c) c.seededFromId = asKey(c.seededFromId); });
   list('docs').forEach(d => {

@@ -8,8 +8,8 @@
 // ========================================================
 document.getElementById('addPdfBtn').addEventListener('click', () => document.getElementById('pdfFileInput').click());
 document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
-  if (e.target.files.length > 0) await handleFiles(Array.from(e.target.files));
-  e.target.value = '';
+  // (emptied whatever happens, so the same file can be chosen again after a failed import)
+  try { if (e.target.files.length > 0) await handleFiles(Array.from(e.target.files)); } finally { e.target.value = ''; }
 });
 
 // Stores a PDF file for an existing study record (e.g. one restored from a backup). buffer / sha: when the caller has already
@@ -558,7 +558,12 @@ async function setPdfZoom(newScale) {
   if (state.activePdfDoc) {
     // Same PDF, new size: lay the pages out again without reading and parsing the file again
     const myToken = ++switchStudyToken;
-    if (!(await layoutPdfPages(state.activePdfDoc, () => myToken !== switchStudyToken))) return; // another study opened meanwhile: its place is its own
+    try {
+      if (!(await layoutPdfPages(state.activePdfDoc, () => myToken !== switchStudyToken))) return; // another study opened meanwhile: its place is its own
+    } catch (err) {
+      if (myToken !== switchStudyToken) return; // the PDF was closed or replaced during the zoom
+      throw err;
+    }
     renderHighlights();
     if (sidebarOwed) { sidebarOwed = false; updateSidebar(); } // a study being opened when the zoom took over its layout
   } else {
@@ -718,6 +723,17 @@ function populateMetaEditInputs() {
   document.getElementById('metaStudyOverview').value = doc.studyOverview || '';
 }
 
+// The writes of a study's info (Save Info, the dock's fields, each appraisal answer) run one after another, each making its copy
+// of the study only when its turn comes, so none writes back an older copy over the one before it (a title saved on leaving
+// its box as a CASP answer is changed, two answers changed quickly)
+/** @type {Promise<any>} */
+let studyInfoWrites = Promise.resolve();
+/** @template T @param {() => Promise<T>} fn @returns {Promise<T>} */
+function queueStudyInfoWrite(fn) {
+  const run = studyInfoWrites.then(fn);
+  studyInfoWrites = run.catch(() => {});
+  return run;
+}
 async function saveCurrentMeta() {
   // Every field of the dock is read and saved here, the text fields too: nothing is left waiting for commitMeta
   metaDirty = false; pendingSaveCleanups.delete(commitMeta);
@@ -746,11 +762,15 @@ async function saveCurrentMeta() {
   // written here is made from the study as that save left it, so it does not write the older appraisal back
   const earlier = [...savesInFlight];
   if (earlier.length) await Promise.all(earlier.map(pr => pr.catch(() => {})));
-  // Stored with an audit entry for each part that changed, in one transaction (opStudyInfo, logic.js)
-  const groupChanged = (doc.group || '') !== next.group;
-  const overviewChanged = (doc.studyOverview || '') !== next.studyOverview;
-  const fields = Object.fromEntries(Object.keys(next).filter(k => next[k] !== doc[k]).map(k => [k, next[k]])); // the dock's fields only
-  await runOperation(opStudyInfo(state, { docId: doc.id, fields }, { ...OP_NAMES, nameOf: getDisplayName }));
+  // Stored with an audit entry for each part that changed, in one transaction (opStudyInfo, logic.js), in turn with the
+  // study's other info writes (queueStudyInfoWrite)
+  let groupChanged = false, overviewChanged = false;
+  await queueStudyInfoWrite(() => {
+    groupChanged = (doc.group || '') !== next.group;
+    overviewChanged = (doc.studyOverview || '') !== next.studyOverview;
+    const fields = Object.fromEntries(Object.keys(next).filter(k => next[k] !== doc[k]).map(k => [k, next[k]])); // the dock's fields only
+    return runOperation(opStudyInfo(state, { docId: doc.id, fields }, { ...OP_NAMES, nameOf: getDisplayName }));
+  });
   if (groupChanged && typeof renderStudyVisibilityBar === 'function') renderStudyVisibilityBar();
   // Only the open study's header and sidebar are drawn: if another study was opened meanwhile, they already show it
   if (doc.id === state.activeDocId) {
@@ -780,8 +800,9 @@ function renderAppraisalDomains(doc) {
   updateStatus();
   // One answer, reason or summary text: the study's copy with it and its entry, in one transaction.
   // field: 'appraisalItems' (patch for question id) or 'appraisalSummary' (patch of the summary)
+  // (in turn with the other writes of the study's info: the copy is made from the study as the write before left it)
   const saveAnswer = async (field, id, patch, what, detail, from, to) => {
-    await runOperation(opAppraisalAnswer(state, { docId: doc.id, tool, field, id, patch, what, detail, from, to }, OP_NAMES));
+    await queueStudyInfoWrite(() => runOperation(opAppraisalAnswer(state, { docId: doc.id, tool, field, id, patch, what, detail, from, to }, OP_NAMES)));
     updateStatus();
   };
   const bindText = (el, get, save) => {

@@ -86,6 +86,13 @@ test('project files are sanitised: prototype keys at every depth, records withou
   assert.equal(nums.annotations[0].docId, '7');
   assert.equal(nums.clusters[0].baseDocId, '7');
   assert.equal(nums.loa.links[0].from, '3');
+  const more = L.sanitizeProjectData({ clusters: [{ id: 'prototype' }, { id: 'c', historyFrom: [4], baselineChange: { fromDocId: 1, toDocId: 2 } }], logs: [{ id: 7 }, { id: '7' }],
+    docs: [{ id: 'd', appraisalItems: [], appraisalSummary: null }] });
+  assert.deepEqual(plain(more.clusters.map(c => c.id)), ['c'], "'prototype' is not an id");
+  assert.deepEqual(plain(more.clusters[0].historyFrom), ['4']);
+  assert.equal(more.clusters[0].baselineChange.toDocId, '2');
+  assert.deepEqual(plain(more.logs.map(l => l.id)), ['7'], 'an entry id becomes text; the same id twice is kept once');
+  assert.deepEqual(plain(more.docs[0].appraisalItems), {});
 });
 
 test('flow columns: a chain of ⇄ / ⚡ relations takes the column of the construct it hangs from', () => {

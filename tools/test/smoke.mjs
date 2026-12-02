@@ -676,6 +676,23 @@ await group('[Studies] Appraisal: CASP 2024 judgement on each question, never a 
   check('JBI has no built-in questions (permission needed)', await p.evaluate(() => document.getElementById('metaDomainBox').classList.contains('hidden') && !APPRAISAL_CHECKLISTS.JBI));
   await p.selectOption('#metaAppraisalTool', 'CASP'); await settle(p);
   check('switching tool keeps the earlier answers', (await p.locator('#metaDomainList .dom-a').first().inputValue()) === 'cant_tell');
+  {
+    // Writes of one study's info run in turn: a title saved on leaving its box as an answer is changed, and two answers changed
+    // at once, all keep what the others wrote
+    const r = await p.evaluate(async () => {
+      document.getElementById('metaTitle').value = 'A title saved together with answers';
+      document.getElementById('metaTitle').dispatchEvent(new Event('input', { bubbles: true }));
+      const sels = document.querySelectorAll('#metaDomainList .dom-a');
+      const done = commitMeta();
+      sels[2].value = 'yes'; sels[2].dispatchEvent(new Event('change'));
+      sels[3].value = 'no'; sels[3].dispatchEvent(new Event('change'));
+      await done; await __mecIdle();
+      const d = (await dbGetAll('docs')).find(x => x.id === state.docs[0].id);
+      const items = d.appraisalItems.CASP;
+      return { title: d.title, q3: items.q3 && items.q3.a, q4: items.q4 && items.q4.a, q1: items.q1 && items.q1.a };
+    });
+    check('a study info save and two answers changed at once all keep what the others wrote', r.title === 'A title saved together with answers' && r.q3 === 'yes' && r.q4 === 'no' && r.q1 === 'cant_tell', JSON.stringify(r));
+  }
   await tab(p, 'pub'); await p.locator('[data-pub=table1]').click(); await settle(p);
   const t1 = await p.locator('#pubPreviewContainer').innerText();
   check('Table 1b lists judgement + reason, the questions and the summary', t1.includes('Table 1b') && t1.includes("Can't Tell — Aims stated only in the abstract") && t1.includes('Q10. How valuable is the research?') && t1.includes('Unknowns: Sampling frame not reported'));
@@ -1624,6 +1641,39 @@ await group('[Matrix] Cases from earlier reviews', async () => {
     if (needs(r)) {
       check('a row whose button has the focus is drawn again from the write', r.redrawn, JSON.stringify(r));
       check('…and the focus is back on that button', r.focusBack, JSON.stringify(r));
+    }
+  }
+  {
+    // A card's menu used in a row with several cards: the focus comes back to that card's menu, not the first one in the row
+    await tab(p, 'matrix'); await settle(p);
+    const r = await p.evaluate(async () => {
+      const tr = [...document.querySelectorAll('#matrixTable tbody tr[data-cluster-id]')].find(x => x.querySelectorAll('.matrix-cell-card[data-sec-card] select[data-action]').length > 1);
+      if (!tr) return { skip: true };
+      const sels = [...tr.querySelectorAll('.matrix-cell-card[data-sec-card] select[data-action]')];
+      const sel = sels[sels.length - 1];
+      const secId = sel.closest('.matrix-cell-card').dataset.secCard, id = tr.dataset.clusterId;
+      sel.focus();
+      if (document.activeElement !== sel) return { skip: true, why: 'the menu did not take the focus' };
+      await runOperation(opRowTeamStatus(state, { rowId: id, status: 'discuss', note: 'focus on the last card' }));
+      await __mecIdle();
+      const a = document.activeElement;
+      return { sameCard: !!a && a.tagName === 'SELECT' && !!a.closest(`.matrix-cell-card[data-sec-card="${CSS.escape(secId)}"]`) };
+    });
+    if (needs(r)) check('the focus comes back to the menu of the card that was used', r.sameCard, JSON.stringify(r));
+  }
+  {
+    // The note of an empty cell is reached with Tab and opened with Enter, as a card's note
+    await tab(p, 'matrix'); await settle(p);
+    const r = await p.evaluate(() => {
+      const v = document.querySelector('#matrixTable .empty-note-view');
+      return v ? { tab: v.tabIndex, key: v.dataset.keyclick } : { skip: true };
+    });
+    if (needs(r)) {
+      await p.evaluate(() => document.querySelector('#matrixTable .empty-note-view').focus());
+      await p.keyboard.press('Enter'); await settle(p);
+      const open = await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('empty-note'));
+      check('an empty cell\'s note takes the focus and opens with Enter', r.tab === 0 && open, JSON.stringify(r));
+      await p.keyboard.press('Tab'); await settle(p);
     }
   }
   {
